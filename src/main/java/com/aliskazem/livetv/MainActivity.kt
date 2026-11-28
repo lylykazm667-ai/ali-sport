@@ -3469,7 +3469,7 @@ class MainActivity : ComponentActivity() {
                     StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153582", active = true),
                     StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7256", active = true),
                     StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/149613", active = true),
-                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npx08Q922y3H/1055925.ts", active = true)
+                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npxQ8Q922y3H/1055925.ts", active = true)
                 ),
                 logoAssetName = "bs1",
                 badgeText = "beIN 1",
