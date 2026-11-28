@@ -4185,7 +4185,6 @@ fun AliKazemSportApp(
 
     val extractorsFactory = remember {
     DefaultExtractorsFactory()
-        .setTsExtractorFlags(TsExtractor.FLAG_ALLOW_NON_IDR_KEYFRAMES)
 }
 
 val mediaSourceFactory = remember(httpDataSourceFactory, extractorsFactory) {
