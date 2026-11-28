@@ -4240,61 +4240,63 @@ val mediaSourceFactory = remember(httpDataSourceFactory, extractorsFactory) {
     }
 
     LaunchedEffect(activeStreamUrl, reloadNonce) {
-        if (!activeStreamUrl.isNullOrBlank()) {
-            sharedExoPlayer.setMediaItem(MediaItem.fromUri(activeStreamUrl))
-            sharedExoPlayer.volume = if (isMuted) 0f else 1f
-            sharedExoPlayer.prepare()
-            sharedExoPlayer.playWhenReady = true
-        } else {
-            sharedExoPlayer.stop()
-        }
+    if (!activeStreamUrl.isNullOrBlank()) {
+        sharedExoPlayer.setMediaItem(MediaItem.fromUri(activeStreamUrl))
+        sharedExoPlayer.volume = if (isMuted) 0f else 1f
+        sharedExoPlayer.prepare()
+        sharedExoPlayer.playWhenReady = true
+    } else {
+        sharedExoPlayer.stop()
     }
+}
 
-    DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUrl) {
-        var sameServerRetryCount = 0
-        val listener = object : Player.Listener {
-            override fun onPlayerError(error: PlaybackException) {
-                val url = activeStreamUrl ?: return
-                if (sameServerRetryCount < 1) {
-                    sameServerRetryCount++
-                    sharedExoPlayer.stop()
-                    sharedExoPlayer.setMediaItem(MediaItem.fromUri(url))
-                    sharedExoPlayer.prepare()
-                    sharedExoPlayer.playWhenReady = true
-                } else {
-                    val activeCandidates = serverOptions.indices.filter { idx ->
-                        idx != safeServerIndex && serverOptions[idx].active
-                    }
-                    if (activeCandidates.isNotEmpty()) {
-                        val nextIdx = activeCandidates.firstOrNull { it > safeServerIndex }
-                            ?: activeCandidates.first()
-                        selectedServerIndex = nextIdx
-                    } else {
-                        sameServerRetryCount = 0
-                        sharedExoPlayer.stop()
-                        sharedExoPlayer.setMediaItem(MediaItem.fromUri(url))
-                        sharedExoPlayer.prepare()
-                        sharedExoPlayer.playWhenReady = true
-                    }
+DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUrl) {
+    var sameServerRetryCount = 0
+
+    val listener = object : Player.Listener {
+        override fun onPlayerError(error: PlaybackException) {
+            val url = activeStreamUrl ?: return
+
+            // إعادة محاولة واحدة فقط لنفس السيرفر قبل التفكير بالتبديل
+            if (sameServerRetryCount < 1) {
+                sameServerRetryCount++
+                sharedExoPlayer.stop()
+                sharedExoPlayer.setMediaItem(MediaItem.fromUri(url))
+                sharedExoPlayer.prepare()
+                sharedExoPlayer.playWhenReady = true
+            } else {
+                val activeCandidateIndices = serverOptions.indices.filter { idx ->
+                    idx != safeServerIndex && serverOptions[idx].active
                 }
-            }
 
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_READY) {
+                if (activeCandidateIndices.isNotEmpty()) {
+                    val nextIdx = activeCandidateIndices.firstOrNull { it > safeServerIndex }
+                        ?: activeCandidateIndices.first()
+                    selectedServerIndex = nextIdx
                     sameServerRetryCount = 0
-                } else if (playbackState == Player.STATE_ENDED && !activeStreamUrl.isNullOrBlank()) {
-                    sharedExoPlayer.seekToDefaultPosition()
-                    sharedExoPlayer.prepare()
-                    sharedExoPlayer.playWhenReady = true
+                } else {
+                    sameServerRetryCount = 0
+                    sharedExoPlayer.stop()
                 }
             }
         }
-        sharedExoPlayer.addListener(listener)
-        onDispose {
-            sharedExoPlayer.removeListener(listener)
+
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            if (playbackState == Player.STATE_READY) {
+                sameServerRetryCount = 0
+            } else if (playbackState == Player.STATE_ENDED && !activeStreamUrl.isNullOrBlank()) {
+                sharedExoPlayer.seekToDefaultPosition()
+                sharedExoPlayer.prepare()
+                sharedExoPlayer.playWhenReady = true
+            }
         }
     }
 
+    sharedExoPlayer.addListener(listener)
+    onDispose {
+        sharedExoPlayer.removeListener(listener)
+    }
+}
     DisposableEffect(sharedExoPlayer, overlayManager) {
         onDispose {
             overlayManager.destroy()
