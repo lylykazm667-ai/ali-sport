@@ -3622,14 +3622,19 @@ class MainActivity : ComponentActivity() {
         )
 
         val alwanChannels = listOf(
-            ChannelItem(
+                        ChannelItem(
                 id = "alwan-1",
                 name = "Alwan Sport 1",
                 url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237015",
                 backupUrl = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237016",
+                servers = listOf(
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237015", active = true),
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237016", active = true),
+                    StreamServerOption("http://link4king.xyz:8080/NsIbRaCHiD@2026/puksMLBPBxNo4LR/237013", active = true)
+                ),
                 logoAssetName = "alw1",
                 badgeText = "ALWAN 1",
-                badgeBg = Color(0xFF0D2818),
+                badgeBg = Color(0xFF002810),
                 badgeTextColor = Color(0xFF4ADE80)
             ),
             ChannelItem(
@@ -3637,9 +3642,14 @@ class MainActivity : ComponentActivity() {
                 name = "Alwan Sport 2",
                 url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237018",
                 backupUrl = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237019",
+                servers = listOf(
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237018", active = true),
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237019", active = true),
+                    StreamServerOption("http://link4king.xyz:8080/NsIbRaCHiD@2026/puksMLBPBxNo4LR/237014", active = true)
+                ),
                 logoAssetName = "alw2",
                 badgeText = "ALWAN 2",
-                badgeBg = Color(0xFF0D2818),
+                badgeBg = Color(0xFF002810),
                 badgeTextColor = Color(0xFF4ADE80)
             ),
             ChannelItem(
@@ -3647,9 +3657,14 @@ class MainActivity : ComponentActivity() {
                 name = "Alwan Sport 3",
                 url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237021",
                 backupUrl = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237022",
+                servers = listOf(
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237021", active = true),
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237022", active = true),
+                    StreamServerOption("http://link4king.xyz:8080/NsIbRaCHiD@2026/puksMLBPBxNo4LR/237017", active = true)
+                ),
                 logoAssetName = "alw3",
                 badgeText = "ALWAN 3",
-                badgeBg = Color(0xFF0D2818),
+                badgeBg = Color(0xFF002810),
                 badgeTextColor = Color(0xFF4ADE80)
             ),
             ChannelItem(
@@ -3657,9 +3672,14 @@ class MainActivity : ComponentActivity() {
                 name = "Alwan Sport 4",
                 url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237024",
                 backupUrl = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237025",
+                servers = listOf(
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237024", active = true),
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237025", active = true),
+                    StreamServerOption("http://link4king.xyz:8080/NsIbRaCHiD@2026/puksMLBPBxNo4LR/237020", active = true)
+                ),
                 logoAssetName = "alw4",
                 badgeText = "ALWAN 4",
-                badgeBg = Color(0xFF0D2818),
+                badgeBg = Color(0xFF002810),
                 badgeTextColor = Color(0xFF4ADE80)
             ),
             ChannelItem(
@@ -3667,19 +3687,29 @@ class MainActivity : ComponentActivity() {
                 name = "Alwan Sport 5",
                 url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237027",
                 backupUrl = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237028",
+                servers = listOf(
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237027", active = true),
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237028", active = true),
+                    StreamServerOption("http://link4king.xyz:8080/NsIbRaCHiD@2026/puksMLBPBxNo4LR/237023", active = true)
+                ),
                 logoAssetName = "alw5",
                 badgeText = "ALWAN 5",
-                badgeBg = Color(0xFF0D2818),
+                badgeBg = Color(0xFF002810),
                 badgeTextColor = Color(0xFF4ADE80)
             ),
             ChannelItem(
                 id = "alwan-6",
                 name = "Alwan Sport 6",
                 url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237029",
-                backupUrl = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237029",
+                backupUrl = "http://8k26.site:80/Amerpro1/MS754XT/1339218",
+                servers = listOf(
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237029", active = true),
+                    StreamServerOption("http://8k26.site:80/Amerpro1/MS754XT/1339218", active = true),
+                    StreamServerOption("http://link4king.xyz:8080/NsIbRaCHiD@2026/puksMLBPBxNo4LR/237026", active = true)
+                ),
                 logoAssetName = "alw6",
                 badgeText = "ALWAN 6",
-                badgeBg = Color(0xFF0D2818),
+                badgeBg = Color(0xFF002810),
                 badgeTextColor = Color(0xFF4ADE80)
             ),
             ChannelItem(
