@@ -4178,6 +4178,12 @@ fun AliKazemSportApp(
     val httpDataSourceFactory = remember {
     DefaultHttpDataSource.Factory()
         .setUserAgent("VLC/3.0.20 LibVLC/3.0.20")
+        .setDefaultRequestProperties(
+            mapOf(
+                "Referer" to "http://smart-eagle.uk/",
+                "Origin" to "http://smart-eagle.uk"
+            )
+        )
         .setConnectTimeoutMs(15000)
         .setReadTimeoutMs(20000)
         .setAllowCrossProtocolRedirects(true)
