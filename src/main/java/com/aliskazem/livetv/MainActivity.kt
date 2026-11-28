@@ -3463,6 +3463,12 @@ class MainActivity : ComponentActivity() {
                 name = "bein sport 1",
                 url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153582",
                 backupUrl = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7256",
+                servers = listOf(
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153582", active = true),
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7256", active = true),
+                    StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/149613", active = true),
+                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npx08Q922y3H/1055925.ts", active = true)
+                ),
                 logoAssetName = "bs1",
                 badgeText = "beIN 1",
                 badgeBg = Color(0xFF4C1D95)
@@ -3472,6 +3478,12 @@ class MainActivity : ComponentActivity() {
                 name = "bein sport 2",
                 url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153583",
                 backupUrl = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/55414",
+                servers = listOf(
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153583", active = true),
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/55414", active = true),
+                    StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/149614", active = true),
+                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npx08Q922y3H/1055926.ts", active = true)
+                ),
                 logoAssetName = "bs2",
                 badgeText = "beIN 2",
                 badgeBg = Color(0xFF4C1D95)
@@ -3481,6 +3493,12 @@ class MainActivity : ComponentActivity() {
                 name = "bein sport 3",
                 url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153584",
                 backupUrl = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/64692",
+                servers = listOf(
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153584", active = true),
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/64692", active = true),
+                    StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/149615", active = true),
+                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npx08Q922y3H/1055927.ts", active = true)
+                ),
                 logoAssetName = "bs3",
                 badgeText = "beIN 3",
                 badgeBg = Color(0xFF4C1D95)
@@ -3490,6 +3508,12 @@ class MainActivity : ComponentActivity() {
                 name = "bein sport 4",
                 url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7754",
                 backupUrl = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7262",
+                servers = listOf(
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7754", active = true),
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7262", active = true),
+                    StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/149616", active = true),
+                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npx08Q922y3H/1055928.ts", active = true)
+                ),
                 logoAssetName = "bs4",
                 badgeText = "beIN 4",
                 badgeBg = Color(0xFF4C1D95)
@@ -3499,6 +3523,12 @@ class MainActivity : ComponentActivity() {
                 name = "bein sport 5",
                 url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153587",
                 backupUrl = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7261",
+                servers = listOf(
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153587", active = true),
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7261", active = true),
+                    StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/149617", active = true),
+                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npx08Q922y3H/1055929.ts", active = true)
+                ),
                 logoAssetName = "bs5",
                 badgeText = "beIN 5",
                 badgeBg = Color(0xFF4C1D95)
@@ -3508,6 +3538,12 @@ class MainActivity : ComponentActivity() {
                 name = "bein sport 6",
                 url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153588",
                 backupUrl = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7260",
+                servers = listOf(
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153588", active = true),
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7260", active = true),
+                    StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/149618", active = true),
+                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npx08Q922y3H/1055930.ts", active = true)
+                ),
                 logoAssetName = "bs6",
                 badgeText = "beIN 6",
                 badgeBg = Color(0xFF4C1D95)
@@ -3517,6 +3553,12 @@ class MainActivity : ComponentActivity() {
                 name = "bein sport 7",
                 url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153589",
                 backupUrl = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7259",
+                servers = listOf(
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153589", active = true),
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7259", active = true),
+                    StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/149619", active = true),
+                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npx08Q922y3H/1055931.ts", active = true)
+                ),
                 logoAssetName = "bs7",
                 badgeText = "beIN 7",
                 badgeBg = Color(0xFF4C1D95)
@@ -3526,6 +3568,12 @@ class MainActivity : ComponentActivity() {
                 name = "bein sport 8",
                 url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153590",
                 backupUrl = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7258",
+                servers = listOf(
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153590", active = true),
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7258", active = true),
+                    StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/986965", active = true),
+                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npx08Q922y3H/1055932.ts", active = true)
+                ),
                 logoAssetName = "bs8",
                 badgeText = "beIN 8",
                 badgeBg = Color(0xFF4C1D95)
@@ -3535,6 +3583,12 @@ class MainActivity : ComponentActivity() {
                 name = "bein sport 9",
                 url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153591",
                 backupUrl = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7257",
+                servers = listOf(
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153591", active = true),
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7257", active = true),
+                    StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/987019", active = true),
+                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npx08Q922y3H/1055933.ts", active = true)
+                ),
                 logoAssetName = "bs9",
                 badgeText = "beIN 9",
                 badgeBg = Color(0xFF4C1D95)
@@ -3543,7 +3597,11 @@ class MainActivity : ComponentActivity() {
                 id = "bein-10",
                 name = "bein sport",
                 url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237786",
-                backupUrl = null,
+                backupUrl = "http://8k26.site:80/Amerpro1/M57S4XT/673514",
+                servers = listOf(
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237786", active = true),
+                    StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/673514", active = true)
+                ),
                 logoAssetName = "bs10",
                 badgeText = "beIN HD",
                 badgeBg = Color(0xFF4C1D95)
@@ -3552,7 +3610,11 @@ class MainActivity : ComponentActivity() {
                 id = "bein-news",
                 name = "bein sport news",
                 url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/102546",
-                backupUrl = null,
+                backupUrl = "http://8k26.site:80/Amerpro1/M57S4XT/271226",
+                servers = listOf(
+                    StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/102546", active = true),
+                    StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/271226", active = true)
+                ),
                 logoAssetName = "bs11",
                 badgeText = "beIN NEWS",
                 badgeBg = Color(0xFF4C1D95)
