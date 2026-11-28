@@ -4176,17 +4176,22 @@ fun AliKazemSportApp(
     }
 
     val httpDataSourceFactory = remember {
-        DefaultHttpDataSource.Factory()
-            .setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
-            .setConnectTimeoutMs(15000)
-            .setReadTimeoutMs(15000)
-            .setAllowCrossProtocolRedirects(true)
-    }
+    DefaultHttpDataSource.Factory()
+        .setUserAgent("VLC/3.0.20 LibVLC/3.0.20")
+        .setConnectTimeoutMs(15000)
+        .setReadTimeoutMs(20000)
+        .setAllowCrossProtocolRedirects(true)
+}
 
-    val mediaSourceFactory = remember(httpDataSourceFactory) {
-        DefaultMediaSourceFactory(context)
-            .setDataSourceFactory(httpDataSourceFactory)
-    }
+    val extractorsFactory = remember {
+    DefaultExtractorsFactory()
+        .setTsExtractorFlags(TsExtractor.FLAG_ALLOW_NON_IDR_KEYFRAMES)
+}
+
+val mediaSourceFactory = remember(httpDataSourceFactory, extractorsFactory) {
+    DefaultMediaSourceFactory(context, extractorsFactory)
+        .setDataSourceFactory(httpDataSourceFactory)
+}
 
     val sharedExoPlayer = remember {
         ExoPlayer.Builder(context)
