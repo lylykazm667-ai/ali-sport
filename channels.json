@@ -174,11 +174,11 @@
         {
           "id": "bein-10",
           "name": "beIN Sport HD",
-          "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237786",
-          "backupUrl": "http://8k26.site:80/Amerpro1/M57S4XT/673514",
+          "url": "http://8k26.site:80/Amerpro1/MS754XT/1052432",
+          "backupUrl": "http://8k26.site:80/Amerpro1/MS754XT/1488063",
           "servers": [
-            { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237786", "active": true },
-            { "url": "http://smart-eagle.uk/live/CarthagePro/npxQ8Q922y3H/1055924.ts", "active": true }
+            { "url": "http://8k26.site:80/Amerpro1/MS754XT/1052432", "active": true },
+            { "url": "http://8k26.site:80/Amerpro1/MS754XT/1488063", "active": true }
           ],
           "logoAssetName": "bs10",
           "badgeText": "beIN HD"
