@@ -41,13 +41,13 @@
   "categories": [
     {
       "id": "BEIN",
-      "name": "bein sport",
+      "name": "beIN Sport",
       "logoAssetName": "bein",
       "badgeText": "beIN\nSPORTS",
       "channels": [
         {
           "id": "bein-1",
-          "name": "bein sport 1",
+          "name": "beIN Sport 1",
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153582",
           "backupUrl": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7256",
           "logoAssetName": "bs1",
@@ -55,7 +55,7 @@
         },
         {
           "id": "bein-2",
-          "name": "bein sport 2",
+          "name": "beIN Sport 2",
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153583",
           "backupUrl": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/55414",
           "logoAssetName": "bs2",
@@ -63,7 +63,7 @@
         },
         {
           "id": "bein-3",
-          "name": "bein sport 3",
+          "name": "beIN Sport 3",
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153584",
           "backupUrl": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/64692",
           "logoAssetName": "bs3",
@@ -71,7 +71,7 @@
         },
         {
           "id": "bein-4",
-          "name": "bein sport 4",
+          "name": "beIN Sport 4",
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7754",
           "backupUrl": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7262",
           "logoAssetName": "bs4",
@@ -79,7 +79,7 @@
         },
         {
           "id": "bein-5",
-          "name": "bein sport 5",
+          "name": "beIN Sport 5",
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153587",
           "backupUrl": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7261",
           "logoAssetName": "bs5",
@@ -87,7 +87,7 @@
         },
         {
           "id": "bein-6",
-          "name": "bein sport 6",
+          "name": "beIN Sport 6",
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153588",
           "backupUrl": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7260",
           "logoAssetName": "bs6",
@@ -95,7 +95,7 @@
         },
         {
           "id": "bein-7",
-          "name": "bein sport 7",
+          "name": "beIN Sport 7",
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153589",
           "backupUrl": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7259",
           "logoAssetName": "bs7",
@@ -103,7 +103,7 @@
         },
         {
           "id": "bein-8",
-          "name": "bein sport 8",
+          "name": "beIN Sport 8",
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153590",
           "backupUrl": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7258",
           "logoAssetName": "bs8",
@@ -111,7 +111,7 @@
         },
         {
           "id": "bein-9",
-          "name": "bein sport 9",
+          "name": "beIN Sport 9",
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153591",
           "backupUrl": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7257",
           "logoAssetName": "bs9",
@@ -119,7 +119,7 @@
         },
         {
           "id": "bein-10",
-          "name": "bein sport",
+          "name": "beIN Sport HD",
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237786",
           "backupUrl": null,
           "logoAssetName": "bs10",
@@ -127,7 +127,7 @@
         },
         {
           "id": "bein-news",
-          "name": "bein sport news",
+          "name": "beIN Sport News",
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/102546",
           "backupUrl": null,
           "logoAssetName": "bs11",
@@ -235,7 +235,7 @@
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/102199",
           "backupUrl": null,
           "logoAssetName": "alk1",
-          "badgeText": "الكأس 1"
+          "badgeText": "Alkass 1"
         },
         {
           "id": "alkass-2",
@@ -243,7 +243,7 @@
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/102200",
           "backupUrl": null,
           "logoAssetName": "alk2",
-          "badgeText": "الكأس 2"
+          "badgeText": "Alkass 2"
         },
         {
           "id": "alkass-3",
@@ -251,7 +251,7 @@
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/102201",
           "backupUrl": null,
           "logoAssetName": "alk3",
-          "badgeText": "الكأس 3"
+          "badgeText": "Alkass 3"
         },
         {
           "id": "alkass-4",
@@ -259,7 +259,7 @@
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/102202",
           "backupUrl": null,
           "logoAssetName": "alk4",
-          "badgeText": "الكأس 4"
+          "badgeText": "Alkass 4"
         },
         {
           "id": "alkass-5",
@@ -267,7 +267,7 @@
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/102203",
           "backupUrl": null,
           "logoAssetName": "alk5",
-          "badgeText": "الكأس 5"
+          "badgeText": "Alkass 5"
         },
         {
           "id": "alkass-6",
@@ -275,7 +275,7 @@
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/164857",
           "backupUrl": null,
           "logoAssetName": "alk6",
-          "badgeText": "الكأس 6"
+          "badgeText": "Alkass 6"
         },
         {
           "id": "alkass-7",
@@ -283,7 +283,7 @@
           "url": "http://link4king.xyz:8080/NsIbRaCHiD@2026/puksMLBPBxNo4LR/270719",
           "backupUrl": null,
           "logoAssetName": "alk7",
-          "badgeText": "الكاس 7"
+          "badgeText": "Alkass 7"
         },
         {
           "id": "alkass-8",
@@ -291,7 +291,7 @@
           "url": "http://link4king.xyz:8080/NsIbRaCHiD@2026/puksMLBPBxNo4LR/270722",
           "backupUrl": null,
           "logoAssetName": "alk8",
-          "badgeText": "الكاس 8"
+          "badgeText": "Alkass 8"
         },
         {
           "id": "alkass-9",
@@ -299,7 +299,7 @@
           "url": "http://link4king.xyz:8080/NsIbRaCHiD@2026/puksMLBPBxNo4LR/270725",
           "backupUrl": null,
           "logoAssetName": "alk9",
-          "badgeText": "الكاس 9"
+          "badgeText": "Alkass 9"
         },
         {
           "id": "alkass-10",
@@ -307,7 +307,7 @@
           "url": "http://link4king.xyz:8080/NsIbRaCHiD@2026/puksMLBPBxNo4LR/270728",
           "backupUrl": null,
           "logoAssetName": "alk10",
-          "badgeText": "الكاس 10"
+          "badgeText": "Alkass 10"
         }
       ]
     },
@@ -315,7 +315,7 @@
       "id": "ABUDHABI",
       "name": "Abu Dhabi Sports",
       "logoAssetName": "abudhabi",
-      "badgeText": "أبوظبي الرياضية",
+      "badgeText": "AD SPORTS",
       "channels": [
         {
           "id": "ad-1",
@@ -323,7 +323,7 @@
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/3341",
           "backupUrl": null,
           "logoAssetName": "ad1",
-          "badgeText": "أبوظبي 1"
+          "badgeText": "AD 1"
         },
         {
           "id": "ad-2",
@@ -331,7 +331,7 @@
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/3340",
           "backupUrl": null,
           "logoAssetName": "ad2",
-          "badgeText": "أبوظبي 2"
+          "badgeText": "AD 2"
         },
         {
           "id": "adb-1",
@@ -379,7 +379,7 @@
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/236893",
           "backupUrl": null,
           "logoAssetName": "thmanyah",
-          "badgeText": "٨ ٣"
+          "badgeText": "▲ 3"
         }
       ]
     },
@@ -387,7 +387,7 @@
       "id": "ALRABIAA",
       "name": "Alrabiaa Sport",
       "logoAssetName": "alrabiaa_sport",
-      "badgeText": "الرابعة",
+      "badgeText": "ALRABIAA",
       "channels": [
         {
           "id": "rabiaa-1",
@@ -395,7 +395,7 @@
           "url": "http://8k26.site:80/Amerpro1/MS754XT/1027475",
           "backupUrl": null,
           "logoAssetName": "alr1",
-          "badgeText": "الرابعة 1"
+          "badgeText": "ALRABIAA 1"
         },
         {
           "id": "rabiaa-2",
@@ -403,19 +403,19 @@
           "url": "http://8k26.site:80/Amerpro1/MS754XT/1027474",
           "backupUrl": null,
           "logoAssetName": "alr2",
-          "badgeText": "الرابعة 2"
+          "badgeText": "ALRABIAA 2"
         }
       ]
     },
     {
       "id": "SPORTS_MIX",
-      "name": "القنوات الرياضية",
+      "name": "Sports Mix",
       "logoAssetName": "sport",
       "badgeText": "SPORT",
       "channels": [
         {
           "id": "iraq-sport",
-          "name": "العراقية الرياضية",
+          "name": "Iraq Sport",
           "url": "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2020102",
           "backupUrl": "http://195.128.27.253/sf8Yn3Df/kq7XqZy/1509075",
           "logoAssetName": "iraq",
@@ -423,7 +423,7 @@
         },
         {
           "id": "dubai-sport-1",
-          "name": "دبي الرياضية 1",
+          "name": "Dubai Sport 1",
           "url": "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2020171",
           "backupUrl": null,
           "logoAssetName": "dubai",
@@ -431,7 +431,7 @@
         },
         {
           "id": "dubai-sport-2",
-          "name": "دبي الرياضية 2",
+          "name": "Dubai Sport 2",
           "url": "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2020170",
           "backupUrl": null,
           "logoAssetName": "dubai",
@@ -439,7 +439,7 @@
         },
         {
           "id": "shasha-sport-1",
-          "name": "شاشا 1",
+          "name": "Shasha 1",
           "url": "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2100415",
           "backupUrl": null,
           "logoAssetName": "shasha",
@@ -447,7 +447,7 @@
         },
         {
           "id": "shasha-sport-2",
-          "name": "شاشا 2",
+          "name": "Shasha 2",
           "url": "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2100415",
           "backupUrl": null,
           "logoAssetName": "shasha",
@@ -455,7 +455,7 @@
         },
         {
           "id": "shahid-sport-1",
-          "name": "شاهد الرياضية 1",
+          "name": "Shahid Sport 1",
           "url": "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2095950",
           "backupUrl": null,
           "logoAssetName": "shahid",
@@ -463,7 +463,7 @@
         },
         {
           "id": "shahid-sport-2",
-          "name": "شاهد الرياضية 2",
+          "name": "Shahid Sport 2",
           "url": "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2095951",
           "backupUrl": null,
           "logoAssetName": "shahid",
