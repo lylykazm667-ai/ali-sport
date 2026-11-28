@@ -3450,10 +3450,9 @@ private class SystemOverlayPipManager(
 }
 
 class MainActivity : ComponentActivity() {
-        override fun onCreate(savedInstanceState: Bundle?) {
+            override fun onCreate(savedInstanceState: Bundle?) {
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
         super.onCreate(savedInstanceState)
-        MobileAds.initialize(this) {}
         AppContextHolder.appContext = applicationContext
         val appLogoAsset = "img_1793667103213"
 
