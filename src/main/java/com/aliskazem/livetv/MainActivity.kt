@@ -3845,9 +3845,9 @@ val rabiaaChannels = listOf(
 )
 
 val sportsMixChannels = listOf(
-    ChannelItem(
+        ChannelItem(
         id = "iraq-sport",
-        name = "العراقية الرياضية",
+        name = "Iraq Sport",
         url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2020102",
         backupUrl = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/1509075",
         logoAssetName = "iraq",
@@ -3857,7 +3857,7 @@ val sportsMixChannels = listOf(
     ),
     ChannelItem(
         id = "dubai-sport-1",
-        name = "دبي الرياضية 1",
+        name = "Dubai Sport 1",
         url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2020171",
         backupUrl = null,
         logoAssetName = "dubai",
@@ -3867,7 +3867,7 @@ val sportsMixChannels = listOf(
     ),
     ChannelItem(
         id = "dubai-sport-2",
-        name = "دبي الرياضية 2",
+        name = "Dubai Sport 2",
         url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2020170",
         backupUrl = null,
         logoAssetName = "dubai",
@@ -3877,7 +3877,7 @@ val sportsMixChannels = listOf(
     ),
     ChannelItem(
         id = "shasha-sport-1",
-        name = "شاشا 1",
+        name = "Shasha 1",
         url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2100415",
         backupUrl = null,
         logoAssetName = "shasha",
@@ -3887,7 +3887,7 @@ val sportsMixChannels = listOf(
     ),
     ChannelItem(
         id = "shasha-sport-2",
-        name = "شاشا 2",
+        name = "Shasha 2",
         url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2100415",
         backupUrl = null,
         logoAssetName = "shasha",
@@ -3897,7 +3897,7 @@ val sportsMixChannels = listOf(
     ),
     ChannelItem(
         id = "shahid-sport-1",
-        name = "شاهد الرياضية 1",
+        name = "Shahid Sport 1",
         url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2095950",
         backupUrl = null,
         logoAssetName = "shahid",
@@ -3907,7 +3907,7 @@ val sportsMixChannels = listOf(
     ),
     ChannelItem(
         id = "shahid-sport-2",
-        name = "شاهد الرياضية 2",
+        name = "Shahid Sport 2",
         url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2095951",
         backupUrl = null,
         logoAssetName = "shahid",
@@ -3916,7 +3916,6 @@ val sportsMixChannels = listOf(
         badgeTextColor = Color.White
     )
 )
-
 val categories = listOf(
             CategoryItem(
                 id = CategoryId.BEIN,
