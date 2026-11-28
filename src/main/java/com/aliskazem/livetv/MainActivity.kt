@@ -7148,3 +7148,31 @@ private fun rememberDrawableId(name: String): Int {
         else context.resources.getIdentifier(name, "drawable", context.packageName)
     }
 }
+
+
+@Composable
+fun BottomBannerAd(
+    adUnitId: String = "ca-app-pub-3940256099942544/6300978111",
+    modifier: Modifier = Modifier
+) {
+    val context: Context = LocalContext.current
+    val adView = remember {
+        MobileAds.initialize(context) {}
+        AdView(context).apply {
+            setAdSize(AdSize.BANNER)
+            this.adUnitId = adUnitId
+            loadAd(AdRequest.Builder().build())
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            adView.destroy()
+        }
+    }
+
+    AndroidView(
+        factory = { adView },
+        modifier = modifier.fillMaxWidth()
+    )
+}
