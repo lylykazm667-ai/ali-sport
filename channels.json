@@ -1,13 +1,13 @@
 {
   "version": 2,
   "bottomAd": {
-    "enabled": false,
+    "enabled": true,
     "title": "",
     "subtitle": "",
     "bannerUrl": "",
     "targetUrl": "",
-    "placeholderTitle": "مساحة إعلانية متاحة",
-    "placeholderSubtitle": "للتواصل وطلب إعلان أسبوعي داخل التطبيق"
+    "placeholderTitle": "متابعة المباريات والبث المباشر",
+    "placeholderSubtitle": "نتائج لحظية وجداول ترتيب لكل عشاق الرياضة"
   },
   "teamOverrides": {
     "manchester united": "مانشستر يونايتد",
@@ -36,7 +36,7 @@
     "IRAQ_SL": [
       {
         "position": 1,
-        "teamName": "الشرطة", 
+        "teamName": "الشرطة",
         "crestUrl": "",
         "played": 10,
         "won": 8,
