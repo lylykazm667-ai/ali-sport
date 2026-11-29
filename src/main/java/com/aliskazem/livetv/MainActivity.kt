@@ -1061,6 +1061,18 @@ private fun parseRemoteConfigJson(jsonText: String, fallbackCategories: List<Cat
         val playerOverrides = parseStringMap(root.optJSONObject("playerOverrides"))
         val extraLeagues = parseExtraLeagues(root.optJSONArray("extraLeagues"))
         val customStandings = parseCustomStandings(root.optJSONObject("customStandings"))
+        val adObj = root.optJSONObject("bottomAd")
+        val bottomAd = BottomAdConfig(
+            enabled = adObj?.optBoolean("enabled", false) ?: false,
+            title = adObj?.optString("title", "")?.trim().orEmpty(),
+            subtitle = adObj?.optString("subtitle", "")?.trim().orEmpty(),
+            bannerUrl = adObj?.optString("bannerUrl", "")?.trim()?.takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) },
+            targetUrl = adObj?.optString("targetUrl", "")?.trim()?.takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) },
+            placeholderTitle = adObj?.optString("placeholderTitle", "")?.trim()?.ifBlank { null }
+                ?: "علي كاظم سبورت • بث رياضي مباشر",
+            placeholderSubtitle = adObj?.optString("placeholderSubtitle", "")?.trim()?.ifBlank { null }
+                ?: "أبرز البطولات والقنوات والنتائج لحظة بلحظة"
+        )
 
         val catsArr = root.optJSONArray("categories")
         if (catsArr == null) {
@@ -1069,7 +1081,8 @@ private fun parseRemoteConfigJson(jsonText: String, fallbackCategories: List<Cat
                 teamOverrides = teamOverrides,
                 playerOverrides = playerOverrides,
                 extraLeagues = extraLeagues,
-                customStandings = customStandings
+                customStandings = customStandings,
+                bottomAd = bottomAd
             )
         }
 
