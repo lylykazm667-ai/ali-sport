@@ -327,12 +327,23 @@ data class ExtraLeagueConfig(
     val priority: Int = 50
 )
 
+data class BottomAdConfig(
+    val enabled: Boolean = false,
+    val title: String = "",
+    val subtitle: String = "",
+    val bannerUrl: String? = null,
+    val targetUrl: String? = null,
+    val placeholderTitle: String = "علي كاظم سبورت • بث رياضي مباشر",
+    val placeholderSubtitle: String = "أبرز البطولات والقنوات والنتائج لحظة بلحظة"
+)
+
 data class RemoteConfigData(
     val categories: List<CategoryItem>,
     val teamOverrides: Map<String, String> = emptyMap(),
     val playerOverrides: Map<String, String> = emptyMap(),
     val extraLeagues: List<ExtraLeagueConfig> = emptyList(),
-    val customStandings: Map<String, List<StandingRowItem>> = emptyMap()
+    val customStandings: Map<String, List<StandingRowItem>> = emptyMap(),
+    val bottomAd: BottomAdConfig = BottomAdConfig()
 )
 
 data class SocialAccountItem(
