@@ -235,7 +235,15 @@ data class ScorerRowItem(
     val goals: Int,
     val assists: Int = 0
 )
-
+data class BottomAdConfig(
+    val enabled: Boolean = false,
+    val title: String = "",
+    val subtitle: String = "",
+    val bannerUrl: String? = null,
+    val targetUrl: String? = null,
+    val placeholderTitle: String = "متابعة المباريات والبث المباشر",
+    val placeholderSubtitle: String = "نتائج لحظية وجداول ترتيب لكل عشاق الرياضة"
+)
 data class MatchEventDetail(
     val minute: String,
     val type: String,
