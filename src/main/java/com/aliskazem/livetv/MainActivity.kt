@@ -1166,10 +1166,14 @@ private fun parseRemoteConfigJson(jsonText: String, fallbackCategories: List<Cat
             teamOverrides = teamOverrides,
             playerOverrides = playerOverrides,
             extraLeagues = extraLeagues,
-            customStandings = customStandings
+            customStandings = customStandings,
+            bottomAd = bottomAd
         )
     } catch (_: Exception) {
-        RemoteConfigData(categories = fallbackCategories)
+                    RemoteConfigData(
+                categories = fallbackCategories,
+                bottomAd = BottomAdConfig()
+            )
     }
 }
 
