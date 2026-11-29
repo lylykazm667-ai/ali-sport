@@ -4130,8 +4130,7 @@ val todayStr = currentBaghdadTodayKey()
             }
         }
     }
-}
-@Composable
+}@Composable
 private fun BottomAdBanner(
     config: BottomAdConfig,
     modifier: Modifier = Modifier
