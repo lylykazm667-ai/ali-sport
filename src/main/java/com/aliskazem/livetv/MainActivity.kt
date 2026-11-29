@@ -4653,7 +4653,9 @@ DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUr
                 else -> AccountsTabView(accounts = accounts)
             }
 
-            BottomAdBanner(config = remoteConfig.bottomAd)
+                        BottomAdBanner(config = remoteConfig.bottomAd)
+                }
+            }
         }
     }
 }
