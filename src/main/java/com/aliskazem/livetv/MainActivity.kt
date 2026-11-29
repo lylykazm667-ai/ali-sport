@@ -1053,7 +1053,20 @@ private fun parseChannelServers(
     }
     return built
 }
-
+private fun parseBottomAdConfig(obj: JSONObject?): BottomAdConfig {
+    if (obj == null) return BottomAdConfig()
+    return BottomAdConfig(
+        enabled = obj.optBoolean("enabled", false),
+        title = obj.optString("title", "").trim(),
+        subtitle = obj.optString("subtitle", "").trim(),
+        bannerUrl = obj.optString("bannerUrl", "").trim().takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) },
+        targetUrl = obj.optString("targetUrl", "").trim().takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) },
+        placeholderTitle = obj.optString("placeholderTitle", "متابعة المباريات والبث المباشر").trim()
+            .ifBlank { "متابعة المباريات والبث المباشر" },
+        placeholderSubtitle = obj.optString("placeholderSubtitle", "نتائج لحظية وجداول ترتيب لكل عشاق الرياضة").trim()
+            .ifBlank { "نتائج لحظية وجداول ترتيب لكل عشاق الرياضة" }
+    )
+}
 private fun parseRemoteConfigJson(jsonText: String, fallbackCategories: List<CategoryItem>): RemoteConfigData {
     return try {
         val root = JSONObject(jsonText)
@@ -1061,6 +1074,7 @@ private fun parseRemoteConfigJson(jsonText: String, fallbackCategories: List<Cat
         val playerOverrides = parseStringMap(root.optJSONObject("playerOverrides"))
         val extraLeagues = parseExtraLeagues(root.optJSONArray("extraLeagues"))
         val customStandings = parseCustomStandings(root.optJSONObject("customStandings"))
+    val bottomAd = parseBottomAdConfig(root.optJSONObject("bottomAd"))
 
         val catsArr = root.optJSONArray("categories")
         if (catsArr == null) {
@@ -1069,7 +1083,8 @@ private fun parseRemoteConfigJson(jsonText: String, fallbackCategories: List<Cat
                 teamOverrides = teamOverrides,
                 playerOverrides = playerOverrides,
                 extraLeagues = extraLeagues,
-                customStandings = customStandings
+                customStandings = customStandings,
+                bottomAd = bottomAd
             )
         }
 
