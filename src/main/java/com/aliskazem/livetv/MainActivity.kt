@@ -1159,13 +1159,14 @@ private fun parseRemoteConfigJson(jsonText: String, fallbackCategories: List<Cat
             }
         }
 
-        RemoteConfigData(
-            categories = if (result.isNotEmpty()) result else fallbackCategories,
-            teamOverrides = teamOverrides,
-            playerOverrides = playerOverrides,
-            extraLeagues = extraLeagues,
-            customStandings = customStandings
-        )
+                RemoteConfigData(
+                categories = if (result.isNotEmpty()) result else fallbackCategories,
+                teamOverrides = teamOverrides,
+                playerOverrides = playerOverrides,
+                extraLeagues = extraLeagues,
+                customStandings = customStandings,
+                bottomAd = bottomAd
+            )
     } catch (_: Exception) {
         RemoteConfigData(categories = fallbackCategories)
     }
