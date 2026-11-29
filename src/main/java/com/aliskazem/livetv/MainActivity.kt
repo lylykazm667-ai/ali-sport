@@ -1,4 +1,4 @@
-Package com.aliskazem.livetv
+package com.aliskazem.livetv
 
 import android.app.Activity
 import android.content.Context
