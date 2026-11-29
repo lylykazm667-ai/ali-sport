@@ -4142,6 +4142,16 @@ private fun BottomAdBanner(
     val displaySubtitle = if (hasAd && !config.subtitle.isNullOrBlank()) config.subtitle else config.placeholderSubtitle
     val targetUrl = if (hasAd) config.targetUrl?.trim()?.takeIf { it.isNotBlank() } else null
 
+    var adBitmap by remember(config.bannerUrl) {
+        mutableStateOf(config.bannerUrl?.let { CrestMemoryCache.get(it) })
+    }
+
+    LaunchedEffect(config.bannerUrl) {
+        if (adBitmap == null && !config.bannerUrl.isNullOrBlank()) {
+            adBitmap = fetchBitmapFromUrl(config.bannerUrl)
+        }
+    }
+
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -4187,9 +4197,10 @@ private fun BottomAdBanner(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                if (hasAd && !config.bannerUrl.isNullOrBlank()) {
-                    AsyncImage(
-                        model = config.bannerUrl,
+                val loadedBmp = adBitmap
+                if (hasAd && loadedBmp != null) {
+                    Image(
+                        bitmap = loadedBmp.asImageBitmap(),
                         contentDescription = displayTitle,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
