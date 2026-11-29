@@ -1,4 +1,4 @@
-package com.aliskazem.livetv
+Package com.aliskazem.livetv
 
 import android.app.Activity
 import android.content.Context
@@ -15,7 +15,6 @@ import android.view.Gravity
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -79,13 +78,13 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
@@ -132,7 +131,7 @@ private const val MATCH_DETAILS_CACHE_PREFIX = "match_details_v2_"
 private const val TEAM_SEASON_CACHE_PREFIX = "team_season_v2_"
 
 enum class CategoryId {
-    BEIN, ALWAN, ALKASS, ABUDHABI, ALRABIAA, THMANYAH, SPORTS_MIX
+        BEIN, ALWAN, ALKASS, ABUDHABI, ALRABIAA, THMANYAH, SPORTS_MIX
 }
 
 enum class MatchFeedStatus {
@@ -800,7 +799,6 @@ private fun resolveCategoryId(raw: String, index: Int): CategoryId {
         "ABUDHABI" -> CategoryId.ABUDHABI
         "THMANYAH" -> CategoryId.THMANYAH
         "ALRABIAA" -> CategoryId.ALRABIAA
-        "SPORTS_MIX" -> CategoryId.SPORTS_MIX
         else -> CategoryId.entries.getOrElse(index) { CategoryId.BEIN }
     }
 }
@@ -1161,14 +1159,14 @@ private fun parseRemoteConfigJson(jsonText: String, fallbackCategories: List<Cat
             }
         }
 
-        RemoteConfigData(
-            categories = if (result.isNotEmpty()) result else fallbackCategories,
-            teamOverrides = teamOverrides,
-            playerOverrides = playerOverrides,
-            extraLeagues = extraLeagues,
-            customStandings = customStandings,
-            bottomAd = bottomAd
-        )
+                RemoteConfigData(
+                categories = if (result.isNotEmpty()) result else fallbackCategories,
+                teamOverrides = teamOverrides,
+                playerOverrides = playerOverrides,
+                extraLeagues = extraLeagues,
+                customStandings = customStandings,
+                bottomAd = bottomAd
+            )
     } catch (_: Exception) {
         RemoteConfigData(categories = fallbackCategories)
     }
@@ -1619,8 +1617,8 @@ private fun detectLeagueCode(
     }
     val lower = foldSpecialLatinChars(rawName)
     extraLeagues.firstOrNull { ex ->
-        (ex.name.isNotBlank() && (rawName.contains(ex.name) || lower.contains(foldSpecialLatinChars(ex.name)))) ||
-            (ex.shortLabel.isNotBlank() && (rawName.contains(ex.shortLabel) || lower.contains(foldSpecialLatinChars(ex.shortLabel))))
+        ex.name.isNotBlank() && (rawName.contains(ex.name) || lower.contains(foldSpecialLatinChars(ex.name))) ||
+            ex.shortLabel.isNotBlank() && (rawName.contains(ex.shortLabel) || lower.contains(foldSpecialLatinChars(ex.shortLabel)))
     }?.let { return it.code }
 
     return when {
@@ -3477,7 +3475,7 @@ private class SystemOverlayPipManager(
 }
 
 class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
+            override fun onCreate(savedInstanceState: Bundle?) {
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
         super.onCreate(savedInstanceState)
         AppContextHolder.appContext = applicationContext
@@ -3508,7 +3506,7 @@ class MainActivity : ComponentActivity() {
                     StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153583", active = true),
                     StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/55414", active = true),
                     StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/149614", active = true),
-                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npxQ8Q922y3H/1055926.ts", active = true)
+                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npx08Q922y3H/1055926.ts", active = true)
                 ),
                 logoAssetName = "bs2",
                 badgeText = "beIN 2",
@@ -3523,7 +3521,7 @@ class MainActivity : ComponentActivity() {
                     StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153584", active = true),
                     StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/64692", active = true),
                     StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/149615", active = true),
-                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npxQ8Q922y3H/1055927.ts", active = true)
+                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npx08Q922y3H/1055927.ts", active = true)
                 ),
                 logoAssetName = "bs3",
                 badgeText = "beIN 3",
@@ -3538,7 +3536,7 @@ class MainActivity : ComponentActivity() {
                     StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7754", active = true),
                     StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7262", active = true),
                     StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/149616", active = true),
-                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npxQ8Q922y3H/1055928.ts", active = true)
+                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npx08Q922y3H/1055928.ts", active = true)
                 ),
                 logoAssetName = "bs4",
                 badgeText = "beIN 4",
@@ -3553,7 +3551,7 @@ class MainActivity : ComponentActivity() {
                     StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153587", active = true),
                     StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7261", active = true),
                     StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/149617", active = true),
-                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npxQ8Q922y3H/1055929.ts", active = true)
+                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npx08Q922y3H/1055929.ts", active = true)
                 ),
                 logoAssetName = "bs5",
                 badgeText = "beIN 5",
@@ -3568,7 +3566,7 @@ class MainActivity : ComponentActivity() {
                     StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153588", active = true),
                     StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7260", active = true),
                     StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/149618", active = true),
-                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npxQ8Q922y3H/1055930.ts", active = true)
+                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npx08Q922y3H/1055930.ts", active = true)
                 ),
                 logoAssetName = "bs6",
                 badgeText = "beIN 6",
@@ -3583,7 +3581,7 @@ class MainActivity : ComponentActivity() {
                     StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153589", active = true),
                     StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7259", active = true),
                     StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/149619", active = true),
-                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npxQ8Q922y3H/1055931.ts", active = true)
+                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npx08Q922y3H/1055931.ts", active = true)
                 ),
                 logoAssetName = "bs7",
                 badgeText = "beIN 7",
@@ -3598,7 +3596,7 @@ class MainActivity : ComponentActivity() {
                     StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153590", active = true),
                     StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7258", active = true),
                     StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/986965", active = true),
-                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npxQ8Q922y3H/1055932.ts", active = true)
+                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npx08Q922y3H/1055932.ts", active = true)
                 ),
                 logoAssetName = "bs8",
                 badgeText = "beIN 8",
@@ -3613,7 +3611,7 @@ class MainActivity : ComponentActivity() {
                     StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/153591", active = true),
                     StreamServerOption("http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7257", active = true),
                     StreamServerOption("http://8k26.site:80/Amerpro1/M57S4XT/987019", active = true),
-                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npxQ8Q922y3H/1055933.ts", active = true)
+                    StreamServerOption("http://smart-eagle.uk/live/CarthagePro/npx08Q922y3H/1055933.ts", active = true)
                 ),
                 logoAssetName = "bs9",
                 badgeText = "beIN 9",
@@ -3648,7 +3646,7 @@ class MainActivity : ComponentActivity() {
         )
 
         val alwanChannels = listOf(
-            ChannelItem(
+                        ChannelItem(
                 id = "alwan-1",
                 name = "Alwan Sport 1",
                 url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237015",
@@ -3739,41 +3737,41 @@ class MainActivity : ComponentActivity() {
                 badgeTextColor = Color(0xFF4ADE80)
             ),
             ChannelItem(
-                id = "alwan-7",
-                name = "Alwan Sport 7",
-                url = "http://8k26.site:80/Amrpro1/M57S4XT/1339219",
-                logoAssetName = "alw7",
-                badgeText = "ALWAN 7",
-                badgeBg = Color(0xFF00281E),
-                badgeTextColor = Color(0xFFFFD859)
-            ),
-            ChannelItem(
-                id = "alwan-8",
-                name = "Alwan Sport 8",
-                url = "http://8k26.site:80/Amrpro1/M57S4XT/1339220",
-                logoAssetName = "alw8",
-                badgeText = "ALWAN 8",
-                badgeBg = Color(0xFF00281E),
-                badgeTextColor = Color(0xFFFFD859)
-            ),
-            ChannelItem(
-                id = "alwan-9",
-                name = "Alwan Sport 9",
-                url = "http://8k26.site:80/Amrpro1/M57S4XT/1339221",
-                logoAssetName = "alw9",
-                badgeText = "ALWAN 9",
-                badgeBg = Color(0xFF00281E),
-                badgeTextColor = Color(0xFFFFD859)
-            ),
-            ChannelItem(
-                id = "alwan-10",
-                name = "Alwan Sport 10",
-                url = "http://8k26.site:80/Amrpro1/M57S4XT/1339222",
-                logoAssetName = "alw10",
-                badgeText = "ALWAN 10",
-                badgeBg = Color(0xFF00281E),
-                badgeTextColor = Color(0xFFFFD859)
-            )
+        id = "alwan-7",
+        name = "Alwan Sport 7",
+        url = "http://8k26.site:80/Amrpro1/M57S4XT/1339219",
+        logoAssetName = "alw7",
+        badgeText = "ALWAN 7",
+        badgeBg = Color(0xFF00281E),
+        badgeTextColor = Color(0xFFFFD859)
+    ),
+    ChannelItem(
+        id = "alwan-8",
+        name = "Alwan Sport 8",
+        url = "http://8k26.site:80/Amrpro1/M57S4XT/1339220",
+        logoAssetName = "alw8",
+        badgeText = "ALWAN 8",
+        badgeBg = Color(0xFF00281E),
+        badgeTextColor = Color(0xFFFFD859)
+    ),
+    ChannelItem(
+        id = "alwan-9",
+        name = "Alwan Sport 9",
+        url = "http://8k26.site:80/Amrpro1/M57S4XT/1339221",
+        logoAssetName = "alw9",
+        badgeText = "ALWAN 9",
+        badgeBg = Color(0xFF00281E),
+        badgeTextColor = Color(0xFFFFD859)
+    ),
+    ChannelItem(
+        id = "alwan-10",
+        name = "Alwan Sport 10",
+        url = "http://8k26.site:80/Amrpro1/M57S4XT/1339222",
+        logoAssetName = "alw10",
+        badgeText = "ALWAN 10",
+        badgeBg = Color(0xFF00281E),
+        badgeTextColor = Color(0xFFFFD859)
+    )
         )
 
         val alkassChannels = listOf(
@@ -3834,29 +3832,29 @@ class MainActivity : ComponentActivity() {
                 badgeBg = Color(0xFF881337)
             ),
             ChannelItem(
-                id = "alkass-8",
-                name = "Alkass Sport 8",
-                url = "http://link4king.xyz:8080/NsTbRaCHID@2026/puksWLBPBxNo4LR/270722",
-                logoAssetName = "alk8",
-                badgeText = "الكأس 8",
-                badgeBg = Color(0xFF881337)
-            ),
-            ChannelItem(
-                id = "alkass-9",
-                name = "Alkass Sport 9",
-                url = "http://link4king.xyz:8080/NsTbRaCHID@2026/puksWLBPBxNo4LR/270725",
-                logoAssetName = "alk9",
-                badgeText = "الكأس 9",
-                badgeBg = Color(0xFF881337)
-            ),
-            ChannelItem(
-                id = "alkass-10",
-                name = "Alkass Sport 10",
-                url = "http://link4king.xyz:8080/NsTbRaCHID@2026/puksWLBPBxNo4LR/270728",
-                logoAssetName = "alk10",
-                badgeText = "الكأس 10",
-                badgeBg = Color(0xFF881337)
-            )
+        id = "alkass-8",
+        name = "Alkass Sport 8",
+        url = "http://link4king.xyz:8080/NsTbRaCHID@2026/puksWLBPBxNo4LR/270722",
+        logoAssetName = "alk8",
+        badgeText = "الكأس 8",
+        badgeBg = Color(0xFF881337)
+    ),
+    ChannelItem(
+        id = "alkass-9",
+        name = "Alkass Sport 9",
+        url = "http://link4king.xyz:8080/NsTbRaCHID@2026/puksWLBPBxNo4LR/270725",
+        logoAssetName = "alk9",
+        badgeText = "الكأس 9",
+        badgeBg = Color(0xFF881337)
+    ),
+    ChannelItem(
+        id = "alkass-10",
+        name = "Alkass Sport 10",
+        url = "http://link4king.xyz:8080/NsTbRaCHID@2026/puksWLBPBxNo4LR/270728",
+        logoAssetName = "alk10",
+        badgeText = "الكأس 10",
+        badgeBg = Color(0xFF881337)
+    )
         )
 
         val abudhabiChannels = listOf(
@@ -3910,120 +3908,131 @@ class MainActivity : ComponentActivity() {
                 logoAssetName = "thmanyah",
                 badgeText = "▲ 2",
                 badgeBg = Color(0xFF0A1710)
-            ),
-            ChannelItem(
-                id = "thmanyah-3",
-                name = "Thmanyah 3",
-                url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/236893",
-                logoAssetName = "thmanyah",
-                badgeText = "▲ 3",
-                badgeBg = Color(0xFF0A1710)
-            )
+                    ),
+        ChannelItem(
+            id = "thmanyah-3",
+            name = "Thmanyah 3",
+            url = "http://legendking.net:8080/yzidalaoui/1EHOeGLDvDas1Ba/236893",
+            logoAssetName = "thmanyah",
+            badgeText = "٨ ٣",
+            badgeBg = Color(0xFF0A1710)
         )
+    )
 
-        val rabiaaChannels = listOf(
-            ChannelItem(
-                id = "rabiaa-1",
-                name = "Alrabiaa Sport 1",
+val rabiaaChannels = listOf(
+    ChannelItem(
+        id = "rabiaa-1",
+        name = "Alrabiaa Sport 1",
+        url = "http://8k26.site:80/Amerpro1/MS754XT/1027475",
+        backupUrl = "http://8k26.site:80/Amerpro1/MS754XT/1027475",
+        servers = listOf(
+            StreamServerOption(
                 url = "http://8k26.site:80/Amerpro1/MS754XT/1027475",
-                backupUrl = "http://8k26.site:80/Amerpro1/MS754XT/1027475",
-                servers = listOf(
-                    StreamServerOption("http://8k26.site:80/Amerpro1/MS754XT/1027475", active = true),
-                    StreamServerOption("http://8k26.site:80/Amerpro1/MS754XT/1027475", active = true)
-                ),
-                logoAssetName = "alr1",
-                badgeText = "الرابعة 1",
-                badgeBg = Color(0xFF0B1C14)
+                active = true
             ),
-            ChannelItem(
-                id = "rabiaa-2",
-                name = "Alrabiaa Sport 2",
+            StreamServerOption(
+                url = "http://8k26.site:80/Amerpro1/MS754XT/1027475",
+                active = true
+            )
+        ),
+        logoAssetName = "alr1",
+        badgeText = "الرابعة 1",
+        badgeBg = Color(0xFF0B1C14)
+    ),
+    ChannelItem(
+        id = "rabiaa-2",
+        name = "Alrabiaa Sport 2",
+        url = "http://8k26.site:80/Amerpro1/MS754XT/1027474",
+        backupUrl = "http://8k26.site:80/Amerpro1/MS754XT/1027474",
+        servers = listOf(
+            StreamServerOption(
                 url = "http://8k26.site:80/Amerpro1/MS754XT/1027474",
-                backupUrl = "http://8k26.site:80/Amerpro1/MS754XT/1027474",
-                servers = listOf(
-                    StreamServerOption("http://8k26.site:80/Amerpro1/MS754XT/1027474", active = true),
-                    StreamServerOption("http://8k26.site:80/Amerpro1/MS754XT/1027474", active = true)
-                ),
+                active = true
+            ),
+            StreamServerOption(
+                url = "http://8k26.site:80/Amerpro1/MS754XT/1027474",
+                active = true
+            )
+        ),
                 logoAssetName = "alr2",
-                badgeText = "الرابعة 2",
-                badgeBg = Color(0xFF001C14)
-            )
-        )
+        badgeText = "الرابعة 2",
+        badgeBg = Color(0xFF001C14)
+    )
+)
 
-        val sportsMixChannels = listOf(
-            ChannelItem(
-                id = "iraq-sport",
-                name = "Iraq Sport",
-                url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2020102",
-                backupUrl = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/1509075",
-                logoAssetName = "iraq",
-                badgeText = "IRAQ",
-                badgeBg = Color(0xFF1B5E20),
-                badgeTextColor = Color.White
-            ),
-            ChannelItem(
-                id = "dubai-sport-1",
-                name = "Dubai Sport 1",
-                url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2020171",
-                backupUrl = null,
-                logoAssetName = "dubai",
-                badgeText = "DUBAI 1",
-                badgeBg = Color(0xFF0D47A1),
-                badgeTextColor = Color.White
-            ),
-            ChannelItem(
-                id = "dubai-sport-2",
-                name = "Dubai Sport 2",
-                url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2020170",
-                backupUrl = null,
-                logoAssetName = "dubai",
-                badgeText = "DUBAI 2",
-                badgeBg = Color(0xFF0D47A1),
-                badgeTextColor = Color.White
-            ),
-            ChannelItem(
-                id = "shasha-sport-1",
-                name = "Shasha 1",
-                url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2100415",
-                backupUrl = null,
-                logoAssetName = "shasha",
-                badgeText = "SHASHA 1",
-                badgeBg = Color(0xFF311B92),
-                badgeTextColor = Color.White
-            ),
-            ChannelItem(
-                id = "shasha-sport-2",
-                name = "Shasha 2",
-                url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2100415",
-                backupUrl = null,
-                logoAssetName = "shasha",
-                badgeText = "SHASHA 2",
-                badgeBg = Color(0xFF311B92),
-                badgeTextColor = Color.White
-            ),
-            ChannelItem(
-                id = "shahid-sport-1",
-                name = "Shahid Sport 1",
-                url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2095950",
-                backupUrl = null,
-                logoAssetName = "shahid",
-                badgeText = "SHAHID 1",
-                badgeBg = Color(0xFF00695C),
-                badgeTextColor = Color.White
-            ),
-            ChannelItem(
-                id = "shahid-sport-2",
-                name = "Shahid Sport 2",
-                url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2095951",
-                backupUrl = null,
-                logoAssetName = "shahid",
-                badgeText = "SHAHID 2",
-                badgeBg = Color(0xFF00695C),
-                badgeTextColor = Color.White
-            )
-        )
-
-        val categories = listOf(
+val sportsMixChannels = listOf(
+        ChannelItem(
+        id = "iraq-sport",
+        name = "Iraq Sport",
+        url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2020102",
+        backupUrl = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/1509075",
+        logoAssetName = "iraq",
+        badgeText = "IRAQ",
+        badgeBg = Color(0xFF1B5E20),
+        badgeTextColor = Color.White
+    ),
+    ChannelItem(
+        id = "dubai-sport-1",
+        name = "Dubai Sport 1",
+        url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2020171",
+        backupUrl = null,
+        logoAssetName = "dubai",
+        badgeText = "DUBAI 1",
+        badgeBg = Color(0xFF0D47A1),
+        badgeTextColor = Color.White
+    ),
+    ChannelItem(
+        id = "dubai-sport-2",
+        name = "Dubai Sport 2",
+        url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2020170",
+        backupUrl = null,
+        logoAssetName = "dubai",
+        badgeText = "DUBAI 2",
+        badgeBg = Color(0xFF0D47A1),
+        badgeTextColor = Color.White
+    ),
+    ChannelItem(
+        id = "shasha-sport-1",
+        name = "Shasha 1",
+        url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2100415",
+        backupUrl = null,
+        logoAssetName = "shasha",
+        badgeText = "SHASHA 1",
+        badgeBg = Color(0xFF311B92),
+        badgeTextColor = Color.White
+    ),
+    ChannelItem(
+        id = "shasha-sport-2",
+        name = "Shasha 2",
+        url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2100415",
+        backupUrl = null,
+        logoAssetName = "shasha",
+        badgeText = "SHASHA 2",
+        badgeBg = Color(0xFF311B92),
+        badgeTextColor = Color.White
+    ),
+    ChannelItem(
+        id = "shahid-sport-1",
+        name = "Shahid Sport 1",
+        url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2095950",
+        backupUrl = null,
+        logoAssetName = "shahid",
+        badgeText = "SHAHID 1",
+        badgeBg = Color(0xFF00695C),
+        badgeTextColor = Color.White
+    ),
+    ChannelItem(
+        id = "shahid-sport-2",
+        name = "Shahid Sport 2",
+        url = "http://195.128.27.253/sf8Yn3Df/kq7XqZy/2095951",
+        backupUrl = null,
+        logoAssetName = "shahid",
+        badgeText = "SHAHID 2",
+        badgeBg = Color(0xFF00695C),
+        badgeTextColor = Color.White
+    )
+)
+val categories = listOf(
             CategoryItem(
                 id = CategoryId.BEIN,
                 name = "bein sport",
@@ -4063,28 +4072,28 @@ class MainActivity : ComponentActivity() {
                 logoAssetName = "thmanyah",
                 badgeText = "▲",
                 badgeBg = Color(0xFF0A1710),
-                channels = thmanyahChannels
-            ),
+                            channels = thmanyahChannels
+        ),
             CategoryItem(
-                id = CategoryId.ALRABIAA,
-                name = "Alrabiaa Sport",
-                logoAssetName = "alrabiaa_sport",
-                badgeText = "ALRABIAA",
-                badgeBg = Color(0xFF0B1C14),
-                channels = rabiaaChannels
-            ),
-            CategoryItem(
-                id = CategoryId.SPORTS_MIX,
-                name = "القنوات الرياضية",
-                logoAssetName = "sport",
-                badgeText = "SPORT",
-                badgeBg = Color(0xFF1B5E20),
-                badgeTextColor = Color.White,
-                channels = sportsMixChannels
-            )
+        id = CategoryId.ALRABIAA,
+        name = "Alrabiaa Sport",
+        logoAssetName = "alrabiaa_sport",
+        badgeText = "ALRABIAA",
+        badgeBg = Color(0xFF0B1C14),
+                    channels = rabiaaChannels
+        ),
+        CategoryItem(
+            id = CategoryId.SPORTS_MIX,
+            name = "القنوات الرياضية",
+            logoAssetName = "sport",
+            badgeText = "SPORT",
+            badgeBg = Color(0xFF1B5E20),
+            badgeTextColor = Color.White,
+            channels = sportsMixChannels
         )
+    )
 
-        val todayStr = currentBaghdadTodayKey()
+val todayStr = currentBaghdadTodayKey()
 
         val fallbackMatches = listOf(
             LiveMatchItem(
@@ -4122,16 +4131,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
 @Composable
 private fun BottomAdBanner(
     config: BottomAdConfig,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val hasAd = config.enabled && (config.title.isNotBlank() || !config.bannerUrl.isNullOrBlank())
-    val displayTitle = if (hasAd && config.title.isNotBlank()) config.title else config.placeholderTitle
-    val displaySubtitle = if (hasAd && config.subtitle.isNotBlank()) config.subtitle else config.placeholderSubtitle
+    val hasAd = config.enabled && (!config.title.isNullOrBlank() || !config.bannerUrl.isNullOrBlank())
+    val displayTitle = if (hasAd && !config.title.isNullOrBlank()) config.title else config.placeholderTitle
+    val displaySubtitle = if (hasAd && !config.subtitle.isNullOrBlank()) config.subtitle else config.placeholderSubtitle
     val targetUrl = if (hasAd) config.targetUrl?.trim()?.takeIf { it.isNotBlank() } else null
 
     var adBitmap by remember(config.bannerUrl) {
@@ -4314,7 +4322,7 @@ fun AliKazemSportApp(
         serverOptions.getOrNull(safeServerIndex)?.url ?: ch.url
     }
 
-    val loadControl = remember {
+        val loadControl = remember {
         DefaultLoadControl.Builder()
             .setBufferDurationsMs(
                 15000,
@@ -4327,27 +4335,27 @@ fun AliKazemSportApp(
     }
 
     val httpDataSourceFactory = remember {
-        DefaultHttpDataSource.Factory()
-            .setUserAgent("VLC/3.0.20 LibVLC/3.0.20")
-            .setDefaultRequestProperties(
-                mapOf(
-                    "Referer" to "http://smart-eagle.uk/",
-                    "Origin" to "http://smart-eagle.uk"
-                )
+    DefaultHttpDataSource.Factory()
+        .setUserAgent("VLC/3.0.20 LibVLC/3.0.20")
+        .setDefaultRequestProperties(
+            mapOf(
+                "Referer" to "http://smart-eagle.uk/",
+                "Origin" to "http://smart-eagle.uk"
             )
-            .setConnectTimeoutMs(15000)
-            .setReadTimeoutMs(20000)
-            .setAllowCrossProtocolRedirects(true)
-    }
+        )
+        .setConnectTimeoutMs(15000)
+        .setReadTimeoutMs(20000)
+        .setAllowCrossProtocolRedirects(true)
+}
 
     val extractorsFactory = remember {
-        DefaultExtractorsFactory()
-    }
+    DefaultExtractorsFactory()
+}
 
-    val mediaSourceFactory = remember(httpDataSourceFactory, extractorsFactory) {
-        DefaultMediaSourceFactory(context, extractorsFactory)
-            .setDataSourceFactory(httpDataSourceFactory)
-    }
+val mediaSourceFactory = remember(httpDataSourceFactory, extractorsFactory) {
+    DefaultMediaSourceFactory(context, extractorsFactory)
+        .setDataSourceFactory(httpDataSourceFactory)
+}
 
     val sharedExoPlayer = remember {
         ExoPlayer.Builder(context)
@@ -4397,63 +4405,63 @@ fun AliKazemSportApp(
     }
 
     LaunchedEffect(activeStreamUrl, reloadNonce) {
-        if (!activeStreamUrl.isNullOrBlank()) {
-            sharedExoPlayer.setMediaItem(MediaItem.fromUri(activeStreamUrl))
-            sharedExoPlayer.volume = if (isMuted) 0f else 1f
-            sharedExoPlayer.prepare()
-            sharedExoPlayer.playWhenReady = true
-        } else {
-            sharedExoPlayer.stop()
-        }
+    if (!activeStreamUrl.isNullOrBlank()) {
+        sharedExoPlayer.setMediaItem(MediaItem.fromUri(activeStreamUrl))
+        sharedExoPlayer.volume = if (isMuted) 0f else 1f
+        sharedExoPlayer.prepare()
+        sharedExoPlayer.playWhenReady = true
+    } else {
+        sharedExoPlayer.stop()
     }
+}
 
-    DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUrl) {
-        var sameServerRetryCount = 0
+DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUrl) {
+    var sameServerRetryCount = 0
 
-        val listener = object : Player.Listener {
-            override fun onPlayerError(error: PlaybackException) {
-                val url = activeStreamUrl ?: return
+    val listener = object : Player.Listener {
+        override fun onPlayerError(error: PlaybackException) {
+            val url = activeStreamUrl ?: return
 
-                if (sameServerRetryCount < 1) {
-                    sameServerRetryCount++
-                    sharedExoPlayer.stop()
-                    sharedExoPlayer.setMediaItem(MediaItem.fromUri(url))
-                    sharedExoPlayer.prepare()
-                    sharedExoPlayer.playWhenReady = true
-                } else {
-                    val activeCandidateIndices = serverOptions.indices.filter { idx ->
-                        idx != safeServerIndex && serverOptions[idx].active
-                    }
-
-                    if (activeCandidateIndices.isNotEmpty()) {
-                        val nextIdx = activeCandidateIndices.firstOrNull { it > safeServerIndex }
-                            ?: activeCandidateIndices.first()
-                        selectedServerIndex = nextIdx
-                        sameServerRetryCount = 0
-                    } else {
-                        sameServerRetryCount = 0
-                        sharedExoPlayer.stop()
-                    }
+            // إعادة محاولة واحدة فقط لنفس السيرفر قبل التفكير بالتبديل
+            if (sameServerRetryCount < 1) {
+                sameServerRetryCount++
+                sharedExoPlayer.stop()
+                sharedExoPlayer.setMediaItem(MediaItem.fromUri(url))
+                sharedExoPlayer.prepare()
+                sharedExoPlayer.playWhenReady = true
+            } else {
+                val activeCandidateIndices = serverOptions.indices.filter { idx ->
+                    idx != safeServerIndex && serverOptions[idx].active
                 }
-            }
 
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_READY) {
+                if (activeCandidateIndices.isNotEmpty()) {
+                    val nextIdx = activeCandidateIndices.firstOrNull { it > safeServerIndex }
+                        ?: activeCandidateIndices.first()
+                    selectedServerIndex = nextIdx
                     sameServerRetryCount = 0
-                } else if (playbackState == Player.STATE_ENDED && !activeStreamUrl.isNullOrBlank()) {
-                    sharedExoPlayer.seekToDefaultPosition()
-                    sharedExoPlayer.prepare()
-                    sharedExoPlayer.playWhenReady = true
+                } else {
+                    sameServerRetryCount = 0
+                    sharedExoPlayer.stop()
                 }
             }
         }
 
-        sharedExoPlayer.addListener(listener)
-        onDispose {
-            sharedExoPlayer.removeListener(listener)
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            if (playbackState == Player.STATE_READY) {
+                sameServerRetryCount = 0
+            } else if (playbackState == Player.STATE_ENDED && !activeStreamUrl.isNullOrBlank()) {
+                sharedExoPlayer.seekToDefaultPosition()
+                sharedExoPlayer.prepare()
+                sharedExoPlayer.playWhenReady = true
+            }
         }
     }
 
+    sharedExoPlayer.addListener(listener)
+    onDispose {
+        sharedExoPlayer.removeListener(listener)
+    }
+}
     DisposableEffect(sharedExoPlayer, overlayManager) {
         onDispose {
             overlayManager.destroy()
@@ -4609,47 +4617,44 @@ fun AliKazemSportApp(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                        when (selectedTab) {
-                            2 -> {
-                                if (activeCategory == null) {
-                                    CategoriesGridView(
-                                        categories = liveCategories,
-                                        onSelectCategory = { cat -> activeCategoryId = cat.id }
-                                    )
-                                } else {
-                                    CategoryChannelsGridView(
-                                        category = activeCategory,
-                                        selectedChannel = selectedChannel,
-                                        isArabic = isArabic,
-                                        onBackToCategories = { activeCategoryId = null },
-                                        onSelectChannel = { ch ->
-                                            val availableServers = ch.effectiveServers()
-                                            val activeIndices = availableServers.indices.filter { availableServers[it].active }
-                                            selectedServerIndex = if (activeIndices.isNotEmpty()) {
-                                                activeIndices[Random.nextInt(activeIndices.size)]
-                                            } else {
-                                                0
-                                            }
-                                            selectedChannelId = ch.id
-                                            isMiniWindow = false
-                                            applyScreenOrientationForMode(activity, isLandscapeStream = true)
+                    when (selectedTab) {
+                        2 -> {
+                            if (activeCategory == null) {
+                                CategoriesGridView(
+                                    categories = liveCategories,
+                                    onSelectCategory = { cat -> activeCategoryId = cat.id }
+                                )
+                            } else {
+                                CategoryChannelsGridView(
+                                    category = activeCategory,
+                                    selectedChannel = selectedChannel,
+                                    isArabic = isArabic,
+                                    onBackToCategories = { activeCategoryId = null },
+                                    onSelectChannel = { ch ->
+                                        val availableServers = ch.effectiveServers()
+                                        val activeIndices = availableServers.indices.filter { availableServers[it].active }
+                                        selectedServerIndex = if (activeIndices.isNotEmpty()) {
+                                            activeIndices[Random.nextInt(activeIndices.size)]
+                                        } else {
+                                            0
                                         }
-                                    )
-                                }
+                                        selectedChannelId = ch.id
+                                        isMiniWindow = false
+                                        applyScreenOrientationForMode(activity, isLandscapeStream = true)
+                                    }
+                                )
                             }
-                            1 -> MatchesAndStandingsView(
-                                fallbackMatches = fallbackMatches,
-                                remoteConfig = remoteConfig,
-                                isArabic = isArabic
-                            )
-                            else -> AccountsTabView(accounts = accounts)
                         }
-                    }
+                                        1 -> MatchesAndStandingsView(
+                    fallbackMatches = fallbackMatches,
+                    remoteConfig = remoteConfig,
+                    isArabic = isArabic
+                )
 
-                    BottomAdBanner(config = remoteConfig.bottomAd)
-                }
+                else -> AccountsTabView(accounts = accounts)
             }
+
+            BottomAdBanner(config = remoteConfig.bottomAd)
         }
     }
 }
@@ -5702,11 +5707,9 @@ private fun MatchesAndStandingsView(
             } else if (matches.isEmpty()) {
                 isLoadingMatches = true
             }
-
-            val currentDays = buildBaghdadDays()
-            val fromDate = currentDays.firstOrNull()?.key ?: currentBaghdadTodayKey()
-            val toDate = currentDays.lastOrNull()?.key ?: fromDate
-
+            val daysRange = buildBaghdadDays()
+            val fromDate = daysRange.first().key
+            val toDate = daysRange.last().key
             val fetched = fetchMatchesFiltered(
                 dateFrom = fromDate,
                 dateTo = toDate,
@@ -5718,128 +5721,151 @@ private fun MatchesAndStandingsView(
                 saveMatchesCache(context, fetched)
             } else if (matches.isEmpty()) {
                 matches = fallbackMatches
+                    .filter { !isExcludedCompetition(it.league, it.leagueCode) }
+                    .map { m ->
+                        m.copy(
+                            homeTeam = translateTeamName(m.homeTeamRaw ?: m.homeTeam, remoteConfig.teamOverrides, isArabic = true),
+                            awayTeam = translateTeamName(m.awayTeamRaw ?: m.awayTeam, remoteConfig.teamOverrides, isArabic = true)
+                        )
+                    }
             }
-
             isLoadingMatches = false
             isRefreshing = false
         }
     }
 
-    fun loadStandings(leagueCode: String, manual: Boolean = false) {
+    fun loadStandings(code: String) {
         scope.launch {
-            val cached = loadStandingsCache(context, leagueCode)
-            if (cached.isNotEmpty()) {
-                standingsRows = cached
-            }
-            if (manual || cached.isEmpty()) {
+            val cachedRows = loadStandingsCache(context, code)
+            if (cachedRows.isNotEmpty()) {
+                standingsRows = cachedRows
+                isLoadingStandings = false
+            } else {
+                standingsRows = emptyList()
                 isLoadingStandings = true
             }
-            val rows = fetchStandingsForLeague(
-                leagueCode = leagueCode,
+            val fetched = fetchStandingsForLeague(
+                leagueCode = code,
                 teamOverrides = remoteConfig.teamOverrides,
                 customStandings = remoteConfig.customStandings
             )
-            if (rows.isNotEmpty()) {
-                standingsRows = rows
-                saveStandingsCache(context, leagueCode, rows)
-            } else if (cached.isEmpty()) {
-                standingsRows = emptyList()
+            if (fetched.isNotEmpty()) {
+                standingsRows = fetched
+                saveStandingsCache(context, code, fetched)
             }
             isLoadingStandings = false
         }
     }
 
-    fun loadScorers(leagueCode: String, manual: Boolean = false) {
+    fun loadScorers(code: String) {
         scope.launch {
-            val cached = loadScorersCache(context, leagueCode)
-            if (cached.isNotEmpty()) {
-                scorersRows = cached
-            }
-            if (manual || cached.isEmpty()) {
+            val cachedRows = loadScorersCache(context, code)
+            if (cachedRows.isNotEmpty()) {
+                scorersRows = cachedRows
+                isLoadingScorers = false
+            } else {
+                scorersRows = emptyList()
                 isLoadingScorers = true
             }
-            val rows = fetchTopScorersForLeague(
-                leagueCode = leagueCode,
+            val fetched = fetchTopScorersForLeague(
+                leagueCode = code,
                 playerOverrides = remoteConfig.playerOverrides,
                 teamOverrides = remoteConfig.teamOverrides
             )
-            if (rows.isNotEmpty()) {
-                scorersRows = rows
-                saveScorersCache(context, leagueCode, rows)
-            } else if (cached.isEmpty()) {
-                scorersRows = emptyList()
+            if (fetched.isNotEmpty()) {
+                scorersRows = fetched
+                saveScorersCache(context, code, fetched)
             }
             isLoadingScorers = false
         }
     }
 
-    fun loadAssisters(leagueCode: String, manual: Boolean = false) {
+    fun loadAssisters(code: String) {
         scope.launch {
-            val cached = loadAssistsCache(context, leagueCode)
-            if (cached.isNotEmpty()) {
-                assistersRows = cached
-            }
-            if (manual || cached.isEmpty()) {
+            val cachedRows = loadAssistsCache(context, code)
+            if (cachedRows.isNotEmpty()) {
+                assistersRows = cachedRows
+                isLoadingAssisters = false
+            } else {
+                assistersRows = emptyList()
                 isLoadingAssisters = true
             }
-            val rows = fetchTopAssistersForLeague(
-                leagueCode = leagueCode,
+            val fetched = fetchTopAssistersForLeague(
+                leagueCode = code,
                 playerOverrides = remoteConfig.playerOverrides,
                 teamOverrides = remoteConfig.teamOverrides
             )
-            if (rows.isNotEmpty()) {
-                assistersRows = rows
-                saveAssistsCache(context, leagueCode, rows)
-            } else if (cached.isEmpty()) {
-                assistersRows = emptyList()
+            if (fetched.isNotEmpty()) {
+                assistersRows = fetched
+                saveAssistsCache(context, code, fetched)
             }
             isLoadingAssisters = false
         }
     }
 
-    LaunchedEffect(Unit) {
+    var tick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(subMode, selectedStandingLeague, remoteConfig) {
         while (true) {
-            val nowKey = currentBaghdadTodayKey()
-            if (nowKey != lastObservedTodayKey) {
-                val previousToday = lastObservedTodayKey
-                lastObservedTodayKey = nowKey
+            delay(45000)
+            tick++
+            val latestToday = currentBaghdadTodayKey()
+            if (latestToday != lastObservedTodayKey) {
+                lastObservedTodayKey = latestToday
                 dayTick++
-                if (selectedDayKey == previousToday) {
-                    selectedDayKey = nowKey
-                }
-                loadMatches(manual = false)
+                selectedDayKey = latestToday
             }
-            delay(30_000L)
+            if (subMode == 0) {
+                loadMatches(manual = false)
+            } else if (subMode == 1) {
+                loadStandings(selectedStandingLeague.code)
+            }
         }
     }
 
-    LaunchedEffect(remoteConfig.teamOverrides, remoteConfig.extraLeagues) {
+    LaunchedEffect(remoteConfig) {
         loadMatches(manual = false)
-    }
-
-    LaunchedEffect(selectedStandingLeague.code, remoteConfig.teamOverrides, remoteConfig.customStandings) {
-        loadStandings(selectedStandingLeague.code, manual = false)
-    }
-
-    LaunchedEffect(selectedScorerLeague.code, showAssistsMode, remoteConfig.playerOverrides, remoteConfig.teamOverrides) {
-        if (showAssistsMode) {
-            loadAssisters(selectedScorerLeague.code, manual = false)
-        } else {
-            loadScorers(selectedScorerLeague.code, manual = false)
+        when (subMode) {
+            1 -> loadStandings(selectedStandingLeague.code)
+            2 -> {
+                if (showAssistsMode) loadAssisters(selectedScorerLeague.code)
+                else loadScorers(selectedScorerLeague.code)
+            }
         }
     }
 
-    val filteredMatches = remember(matches, selectedDayKey) {
-        matches.filter { it.baghdadDate == selectedDayKey }
+    LaunchedEffect(subMode, selectedStandingLeague) {
+        if (subMode == 1) {
+            loadStandings(selectedStandingLeague.code)
+        }
     }
 
-    val groupedMatchEntries = remember(filteredMatches, remoteConfig.extraLeagues) {
-        groupMatchesByLeagueOrdered(filteredMatches, remoteConfig.extraLeagues)
+    LaunchedEffect(subMode, selectedScorerLeague, showAssistsMode) {
+        if (subMode == 2) {
+            if (showAssistsMode) loadAssisters(selectedScorerLeague.code)
+            else loadScorers(selectedScorerLeague.code)
+        }
     }
 
-    if (selectedMatchForDetails != null) {
+    val dayMatches = remember(matches, selectedDayKey) {
+        matches.filter {
+            it.baghdadDate == selectedDayKey &&
+                !isExcludedCompetition(it.league, it.leagueCode) &&
+                !isExcludedCompetition(it.homeTeam) &&
+                !isExcludedCompetition(it.awayTeam)
+        }
+    }
+
+    val orderedEntries = remember(dayMatches, remoteConfig.extraLeagues) {
+        groupMatchesByLeagueOrdered(dayMatches, remoteConfig.extraLeagues)
+    }
+
+    val selectedDayInfo = dayOptions.find { it.key == selectedDayKey }
+        ?: dayOptions.find { it.key == todayKey }
+        ?: dayOptions.first()
+
+    selectedMatchForDetails?.let { matchToOpen ->
         MatchDetailsDialog(
-            match = selectedMatchForDetails!!,
+            match = matchToOpen,
             remoteConfig = remoteConfig,
             isArabic = isArabic,
             onSelectPlayer = { q -> selectedPlayerQuery = q },
@@ -5847,8 +5873,7 @@ private fun MatchesAndStandingsView(
         )
     }
 
-    if (selectedTeamForSchedule != null) {
-        val teamRow = selectedTeamForSchedule!!
+    selectedTeamForSchedule?.let { teamRow ->
         TeamSeasonScheduleDialog(
             teamNameDisplay = teamRow.teamName,
             rawTeamName = teamRow.rawTeamName,
@@ -5860,9 +5885,9 @@ private fun MatchesAndStandingsView(
         )
     }
 
-    if (selectedPlayerQuery != null) {
+    selectedPlayerQuery?.let { playerQ ->
         PlayerStatsDialog(
-            query = selectedPlayerQuery!!,
+            query = playerQ,
             remoteConfig = remoteConfig,
             isArabic = isArabic,
             onDismiss = { selectedPlayerQuery = null }
@@ -5873,73 +5898,33 @@ private fun MatchesAndStandingsView(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(PanelBg)
-                .border(1.dp, BorderGreen, RoundedCornerShape(16.dp))
-                .padding(5.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .border(1.dp, BorderGreen, RoundedCornerShape(14.dp))
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            val tabs = listOf(
+            val subTabs = listOf(
                 0 to (if (isArabic) "المباريات" else "Matches"),
                 1 to (if (isArabic) "الترتيب" else "Standings"),
                 2 to (if (isArabic) "الهدافون" else "Top Scorers")
             )
-            tabs.forEach { (idx, title) ->
-                val isSelected = subMode == idx
+            subTabs.forEach { (mode, title) ->
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (isSelected) ActiveGreen else Color.Transparent)
-                        .clickable { subMode = idx }
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (subMode == mode) ActiveGreen else Color.Transparent)
+                        .clickable { subMode = mode }
                         .padding(vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = title,
-                        color = if (isSelected) Color.White else TextMuted,
+                        color = if (subMode == mode) Color.White else TextMuted,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(TileInnerBg)
-                    .border(1.dp, BorderGreen, RoundedCornerShape(10.dp))
-                    .clickable {
-                        when (subMode) {
-                            0 -> loadMatches(manual = true)
-                            1 -> loadStandings(selectedStandingLeague.code, manual = true)
-                            else -> {
-                                if (showAssistsMode) {
-                                    loadAssisters(selectedScorerLeague.code, manual = true)
-                                } else {
-                                    loadScorers(selectedScorerLeague.code, manual = true)
-                                }
-                            }
-                        }
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                if (isRefreshing) {
-                    CircularProgressIndicator(
-                        color = ActiveGreen,
-                        strokeWidth = 2.dp,
-                        modifier = Modifier.size(16.dp)
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = if (isArabic) "تحديث" else "Refresh",
-                        tint = ActiveGreen,
-                        modifier = Modifier.size(17.dp)
+                        maxLines = 1
                     )
                 }
             }
@@ -5952,104 +5937,299 @@ private fun MatchesAndStandingsView(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(PanelBg)
+                        .border(1.dp, BorderGreen, RoundedCornerShape(16.dp))
                         .horizontalScroll(rememberScrollState())
-                        .padding(bottom = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     dayOptions.forEach { day ->
-                        val selected = day.key == selectedDayKey
-                        val isToday = day.key == todayKey
+                        val active = day.key == selectedDayKey
                         Column(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(if (selected) ActiveGreen else PanelBg)
-                                .border(
-                                    1.dp,
-                                    if (selected) ActiveGreen else BorderGreen,
-                                    RoundedCornerShape(12.dp)
-                                )
+                                .background(if (active) ActiveGreen else Color.Transparent)
                                 .clickable { selectedDayKey = day.key }
-                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            val topTitle = when {
-                                isToday -> if (isArabic) "اليوم" else "Today"
-                                isArabic -> day.dayTitleAr
-                                else -> day.dayTitleEn
-                            }
-                            val bottomDate = if (isArabic) day.dateLabelAr else day.dateLabelEn
                             Text(
-                                text = topTitle,
-                                color = if (selected) Color.White else TextWhite,
+                                text = if (isArabic) day.dayTitleAr else day.dayTitleEn,
+                                color = if (active) Color.White else TextMuted,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 11.sp,
-                                maxLines = 1
+                                fontSize = 12.sp
                             )
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = bottomDate,
-                                color = if (selected) Color.White.copy(alpha = 0.9f) else TextMuted,
-                                fontSize = 10.sp,
-                                maxLines = 1
+                                text = if (isArabic) day.dateLabelAr else day.dateLabelEn,
+                                color = if (active) Color.White.copy(alpha = 0.85f) else TextMuted.copy(alpha = 0.7f),
+                                fontSize = 10.sp
                             )
                         }
                     }
                 }
 
-                if (isLoadingMatches && groupedMatchEntries.isEmpty()) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = ActiveGreen)
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = if (isArabic) "مباريات ${selectedDayInfo.dayTitleAr}" else "${selectedDayInfo.dayTitleEn} Matches",
+                        color = TextWhite,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    )
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = if (isArabic) "${dayMatches.size} مباراة" else "${dayMatches.size} matches",
+                            color = ActiveGreen,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(ActiveGreen.copy(alpha = 0.16f))
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+
+                        Box(
+                            modifier = Modifier
+                                .size(30.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(PanelBg)
+                                .border(1.dp, BorderGreen, RoundedCornerShape(8.dp))
+                                .clickable { loadMatches(manual = true) },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = if (isArabic) "تحديث" else "Refresh",
+                                tint = ActiveGreen,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
                     }
-                } else if (groupedMatchEntries.isEmpty()) {
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                if (isLoadingMatches || isRefreshing) {
                     Box(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(20.dp))
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(color = ActiveGreen)
+                    }
+                } else if (orderedEntries.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
                             .background(PanelBg)
-                            .border(1.dp, BorderGreen, RoundedCornerShape(20.dp))
-                            .padding(20.dp),
+                            .border(1.dp, BorderGreen, RoundedCornerShape(16.dp))
+                            .padding(24.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = if (isArabic) {
-                                "لا توجد مباريات للبطولات المعتمدة في هذا اليوم"
-                            } else {
-                                "No matches for tracked competitions on this day"
-                            },
+                            text = if (isArabic) "لا توجد مباريات لهذا اليوم ضمن البطولات المعتمدة" else "No matches scheduled for this day",
                             color = TextMuted,
-                            fontSize = 14.sp,
+                            fontSize = 13.sp,
                             textAlign = TextAlign.Center
                         )
                     }
                 } else {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        contentPadding = PaddingValues(bottom = 12.dp)
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        contentPadding = PaddingValues(bottom = 20.dp)
                     ) {
                         items(
-                            items = groupedMatchEntries,
+                            items = orderedEntries,
                             key = { entry ->
                                 when (entry) {
-                                    is MatchFeedListEntry.LeagueHeader -> "hdr_${selectedDayKey}_${entry.leagueKey}"
+                                    is MatchFeedListEntry.LeagueHeader -> "hdr_${entry.leagueKey}"
                                     is MatchFeedListEntry.MatchCard -> "m_${entry.match.id}"
                                 }
                             }
                         ) { entry ->
                             when (entry) {
                                 is MatchFeedListEntry.LeagueHeader -> {
-                                    LeagueSectionHeaderCard(
-                                        entry = entry,
-                                        isArabic = isArabic
-                                    )
+                                    val hdrName = if (isArabic) entry.leagueNameAr else entry.leagueNameEn
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(top = 4.dp)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(TileBg)
+                                            .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
+                                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            RemoteCrestBadge(
+                                                crestUrl = entry.leagueLogoUrl,
+                                                fallbackLabel = hdrName,
+                                                modifier = Modifier.size(22.dp),
+                                                leagueCode = entry.leagueCode
+                                            )
+                                            Text(
+                                                text = hdrName,
+                                                color = ActiveGreen,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                fontSize = 13.sp
+                                            )
+                                        }
+
+                                        Text(
+                                            text = "${entry.matchesCount}",
+                                            color = TextWhite,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 11.sp,
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(PanelBg)
+                                                .padding(horizontal = 8.dp, vertical = 3.dp)
+                                        )
+                                    }
                                 }
+
                                 is MatchFeedListEntry.MatchCard -> {
-                                    MatchScheduleCard(
-                                        match = entry.match,
-                                        teamOverrides = remoteConfig.teamOverrides,
-                                        extraLeagues = remoteConfig.extraLeagues,
-                                        isArabic = isArabic,
-                                        onClick = { selectedMatchForDetails = entry.match }
-                                    )
+                                    val match = entry.match
+                                    val statusBadge = remember(match, tick, isArabic) {
+                                        buildMatchStatusBadge(match, isArabic)
+                                    }
+                                    val isStartedOrFinished = match.status == MatchFeedStatus.LIVE ||
+                                        match.status == MatchFeedStatus.HALFTIME ||
+                                        match.status == MatchFeedStatus.FINISHED ||
+                                        statusBadge.isLive ||
+                                        statusBadge.label == "انتهت" ||
+                                        statusBadge.label == "FT"
+
+                                    val homeNum = match.homeScore ?: 0
+                                    val awayNum = match.awayScore ?: 0
+                                    val centerDisplay = if (isStartedOrFinished) {
+                                        "$homeNum - $awayNum"
+                                    } else {
+                                        match.timeText
+                                    }
+
+                                    val homeLbl = translateTeamName(match.homeTeamRaw ?: match.homeTeam, remoteConfig.teamOverrides, isArabic)
+                                    val awayLbl = translateTeamName(match.awayTeamRaw ?: match.awayTeam, remoteConfig.teamOverrides, isArabic)
+                                    val leagueLbl = translateCompetitionName(match.league, match.leagueCode, remoteConfig.extraLeagues, isArabic)
+
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(16.dp))
+                                            .background(PanelBg)
+                                            .border(1.dp, BorderGreen, RoundedCornerShape(16.dp))
+                                            .clickable { selectedMatchForDetails = match }
+                                            .padding(12.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Text(
+                                                text = leagueLbl,
+                                                color = TextMuted,
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 11.sp,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+
+                                            Text(
+                                                text = statusBadge.label,
+                                                color = if (statusBadge.isLive) Color.White else ActiveGreen,
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 11.sp,
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .background(
+                                                        if (statusBadge.isLive) LiveRed else ActiveGreen.copy(alpha = 0.15f)
+                                                    )
+                                                    .padding(horizontal = 9.dp, vertical = 4.dp)
+                                            )
+                                        }
+
+                                        Spacer(modifier = Modifier.height(10.dp))
+
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                RemoteCrestBadge(
+                                                    crestUrl = match.homeCrestUrl,
+                                                    fallbackLabel = homeLbl
+                                                )
+                                                Text(
+                                                    text = homeLbl,
+                                                    color = TextWhite,
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 13.sp,
+                                                    maxLines = 2,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+
+                                            Text(
+                                                text = centerDisplay,
+                                                color = if (isStartedOrFinished) ActiveGreen else TextWhite,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                fontSize = 13.sp,
+                                                modifier = Modifier
+                                                    .padding(horizontal = 8.dp)
+                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .background(TileInnerBg)
+                                                    .border(1.dp, BorderGreen, RoundedCornerShape(8.dp))
+                                                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                                            )
+
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Text(
+                                                    text = awayLbl,
+                                                    color = TextWhite,
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 13.sp,
+                                                    textAlign = TextAlign.End,
+                                                    maxLines = 2,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                RemoteCrestBadge(
+                                                    crestUrl = match.awayCrestUrl,
+                                                    fallbackLabel = awayLbl
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -6061,236 +6241,154 @@ private fun MatchesAndStandingsView(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(bottom = 10.dp),
+                        .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    standingLeagues.forEach { lg ->
-                        val selected = lg.code == selectedStandingLeague.code
-                        val label = if (isArabic) lg.shortLabelAr else lg.shortLabelEn
-                        Box(
+                    standingLeagues.forEach { league ->
+                        val selected = league.code == selectedStandingLeague.code
+                        val labelTxt = if (isArabic) league.shortLabelAr else league.shortLabelEn
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(if (selected) ActiveGreen else PanelBg)
-                                .border(
-                                    1.dp,
-                                    if (selected) ActiveGreen else BorderGreen,
-                                    RoundedCornerShape(12.dp)
-                                )
-                                .clickable { selectedStandingLeague = lg }
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                            contentAlignment = Alignment.Center
+                                .border(1.dp, if (selected) ActiveGreen else BorderGreen, RoundedCornerShape(12.dp))
+                                .clickable { selectedStandingLeague = league }
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
                         ) {
+                            RemoteCrestBadge(
+                                crestUrl = resolveLeagueLogoUrl(league.code, remoteConfig.extraLeagues),
+                                fallbackLabel = labelTxt,
+                                modifier = Modifier.size(18.dp),
+                                leagueCode = league.code
+                            )
                             Text(
-                                text = label,
-                                color = if (selected) Color.White else TextWhite,
+                                text = labelTxt,
+                                color = if (selected) Color.White else TextMuted,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 11.sp,
-                                maxLines = 1
+                                fontSize = 12.sp
                             )
                         }
                     }
                 }
 
+                Spacer(modifier = Modifier.height(10.dp))
+
                 if (isLoadingStandings && standingsRows.isEmpty()) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
                         CircularProgressIndicator(color = ActiveGreen)
                     }
                 } else if (standingsRows.isEmpty()) {
                     Box(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(20.dp))
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
                             .background(PanelBg)
-                            .border(1.dp, BorderGreen, RoundedCornerShape(20.dp))
-                            .padding(20.dp),
+                            .border(1.dp, BorderGreen, RoundedCornerShape(16.dp))
+                            .padding(24.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = if (isArabic) "جدول الترتيب غير متاح حالياً" else "Standings unavailable right now",
+                            text = if (isArabic) "لا توجد بيانات ترتيب متاحة لهذه البطولة حالياً" else "No standings data available for this league",
                             color = TextMuted,
-                            fontSize = 14.sp,
+                            fontSize = 13.sp,
                             textAlign = TextAlign.Center
                         )
                     }
                 } else {
-                    Column(
+                    Row(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(18.dp))
-                            .background(PanelBg)
-                            .border(1.dp, BorderGreen, RoundedCornerShape(18.dp))
-                            .padding(10.dp)
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(TileBg)
+                            .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
+                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(TileInnerBg)
-                                .padding(horizontal = 8.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "#",
-                                color = TextMuted,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.width(26.dp),
-                                textAlign = TextAlign.Center
-                            )
-                            Text(
-                                text = if (isArabic) "الفريق" else "Team",
-                                color = TextMuted,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text(
-                                text = if (isArabic) "لعب" else "P",
-                                color = TextMuted,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.width(28.dp),
-                                textAlign = TextAlign.Center
-                            )
-                            Text(
-                                text = if (isArabic) "ف" else "W",
-                                color = TextMuted,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.width(26.dp),
-                                textAlign = TextAlign.Center
-                            )
-                            Text(
-                                text = if (isArabic) "ت" else "D",
-                                color = TextMuted,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.width(26.dp),
-                                textAlign = TextAlign.Center
-                            )
-                            Text(
-                                text = if (isArabic) "خ" else "L",
-                                color = TextMuted,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.width(26.dp),
-                                textAlign = TextAlign.Center
-                            )
-                            Text(
-                                text = if (isArabic) "فارق" else "GD",
-                                color = TextMuted,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.width(34.dp),
-                                textAlign = TextAlign.Center
-                            )
-                            Text(
-                                text = if (isArabic) "نقاط" else "PTS",
-                                color = ActiveGreen,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                modifier = Modifier.width(34.dp),
-                                textAlign = TextAlign.Center
-                            )
-                        }
+                        Text("#", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(18.dp))
+                        Text(if (isArabic) "الفريق" else "Team", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Text(if (isArabic) "لعب" else "P", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(24.dp), textAlign = TextAlign.Center)
+                        Text(if (isArabic) "ف" else "W", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(20.dp), textAlign = TextAlign.Center)
+                        Text(if (isArabic) "ت" else "D", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(20.dp), textAlign = TextAlign.Center)
+                        Text(if (isArabic) "خ" else "L", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(20.dp), textAlign = TextAlign.Center)
+                        Text(if (isArabic) "له" else "GF", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(24.dp), textAlign = TextAlign.Center)
+                        Text(if (isArabic) "عليه" else "GA", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
+                        Text(if (isArabic) "فارق" else "GD", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
+                        Text(if (isArabic) "نقاط" else "PTS", color = ActiveGreen, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.width(30.dp), textAlign = TextAlign.Center)
+                    }
 
-                        Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
 
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                            contentPadding = PaddingValues(bottom = 8.dp)
-                        ) {
-                            items(standingsRows, key = { "${selectedStandingLeague.code}_${it.position}_${it.teamName}" }) { row ->
-                                val teamDisplay = translateTeamName(
-                                    row.rawTeamName ?: row.teamName,
-                                    remoteConfig.teamOverrides,
-                                    isArabic = isArabic
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        contentPadding = PaddingValues(bottom = 20.dp)
+                    ) {
+                        items(standingsRows, key = { "${it.position}_${it.teamName}" }) { row ->
+                            val gdLabel = if (row.goalDiff > 0) "+${row.goalDiff}" else "${row.goalDiff}"
+                            val gdColor = when {
+                                row.goalDiff > 0 -> ActiveGreen
+                                row.goalDiff < 0 -> LiveRed
+                                else -> TextMuted
+                            }
+                            val teamLbl = translateTeamName(row.rawTeamName ?: row.teamName, remoteConfig.teamOverrides, isArabic)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(PanelBg)
+                                    .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
+                                    .clickable { selectedTeamForSchedule = row }
+                                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "${row.position}",
+                                    color = if (row.position <= 4) ActiveGreen else TextMuted,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.width(18.dp)
                                 )
-                                val gdFormatted = if (row.goalDiff > 0) "+${row.goalDiff}" else "${row.goalDiff}"
                                 Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(TileBg)
-                                        .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
-                                        .clickable { selectedTeamForSchedule = row }
-                                        .padding(horizontal = 8.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                    modifier = Modifier.weight(1f)
                                 ) {
-                                    Text(
-                                        text = "${row.position}",
-                                        color = if (row.position <= 4) ActiveGreen else TextWhite,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        modifier = Modifier.width(26.dp),
-                                        textAlign = TextAlign.Center
-                                    )
-                                    Row(
-                                        modifier = Modifier.weight(1f),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        RemoteCrestBadge(
-                                            crestUrl = row.crestUrl,
-                                            fallbackLabel = teamDisplay,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                        Text(
-                                            text = teamDisplay,
-                                            color = TextWhite,
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                    Text(
-                                        text = "${row.played}",
-                                        color = TextMuted,
-                                        fontSize = 11.sp,
-                                        modifier = Modifier.width(28.dp),
-                                        textAlign = TextAlign.Center
+                                    RemoteCrestBadge(
+                                        crestUrl = row.crestUrl,
+                                        fallbackLabel = teamLbl,
+                                        modifier = Modifier.size(18.dp)
                                     )
                                     Text(
-                                        text = "${row.won}",
+                                        text = teamLbl,
                                         color = TextWhite,
-                                        fontSize = 11.sp,
-                                        modifier = Modifier.width(26.dp),
-                                        textAlign = TextAlign.Center
-                                    )
-                                    Text(
-                                        text = "${row.draw}",
-                                        color = TextMuted,
-                                        fontSize = 11.sp,
-                                        modifier = Modifier.width(26.dp),
-                                        textAlign = TextAlign.Center
-                                    )
-                                    Text(
-                                        text = "${row.lost}",
-                                        color = TextMuted,
-                                        fontSize = 11.sp,
-                                        modifier = Modifier.width(26.dp),
-                                        textAlign = TextAlign.Center
-                                    )
-                                    Text(
-                                        text = gdFormatted,
-                                        color = if (row.goalDiff > 0) ActiveGreen else TextMuted,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier.width(34.dp),
-                                        textAlign = TextAlign.Center
-                                    )
-                                    Text(
-                                        text = "${row.points}",
-                                        color = ActiveGreen,
                                         fontSize = 12.sp,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        modifier = Modifier.width(34.dp),
-                                        textAlign = TextAlign.Center
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
+                                Text("${row.played}", color = TextMuted, fontSize = 11.sp, modifier = Modifier.width(24.dp), textAlign = TextAlign.Center)
+                                Text("${row.won}", color = TextMuted, fontSize = 11.sp, modifier = Modifier.width(20.dp), textAlign = TextAlign.Center)
+                                Text("${row.draw}", color = TextMuted, fontSize = 11.sp, modifier = Modifier.width(20.dp), textAlign = TextAlign.Center)
+                                Text("${row.lost}", color = TextMuted, fontSize = 11.sp, modifier = Modifier.width(20.dp), textAlign = TextAlign.Center)
+                                Text("${row.goalsFor}", color = TextWhite, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(24.dp), textAlign = TextAlign.Center)
+                                Text("${row.goalsAgainst}", color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
+                                Text(gdLabel, color = gdColor, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
+                                Text(
+                                    text = "${row.points}",
+                                    color = ActiveGreen,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    modifier = Modifier.width(30.dp),
+                                    textAlign = TextAlign.Center
+                                )
                             }
                         }
                     }
@@ -6301,17 +6399,57 @@ private fun MatchesAndStandingsView(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    scorerLeagues.forEach { league ->
+                        val selected = league.code == selectedScorerLeague.code
+                        val labelTxt = if (isArabic) league.shortLabelAr else league.shortLabelEn
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (selected) ActiveGreen else PanelBg)
+                                .border(1.dp, if (selected) ActiveGreen else BorderGreen, RoundedCornerShape(12.dp))
+                                .clickable { selectedScorerLeague = league }
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                        ) {
+                            RemoteCrestBadge(
+                                crestUrl = resolveLeagueLogoUrl(league.code, remoteConfig.extraLeagues),
+                                fallbackLabel = labelTxt,
+                                modifier = Modifier.size(18.dp),
+                                leagueCode = league.code
+                            )
+                            Text(
+                                text = labelTxt,
+                                color = if (selected) Color.White else TextMuted,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(PanelBg)
+                        .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
+                        .padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (!showAssistsMode) ActiveGreen else PanelBg)
-                            .border(1.dp, if (!showAssistsMode) ActiveGreen else BorderGreen, RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(if (!showAssistsMode) ActiveGreen else Color.Transparent)
                             .clickable { showAssistsMode = false }
-                            .padding(vertical = 8.dp),
+                            .padding(vertical = 7.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -6324,15 +6462,14 @@ private fun MatchesAndStandingsView(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (showAssistsMode) ActiveGreen else PanelBg)
-                            .border(1.dp, if (showAssistsMode) ActiveGreen else BorderGreen, RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(if (showAssistsMode) ActiveGreen else Color.Transparent)
                             .clickable { showAssistsMode = true }
-                            .padding(vertical = 8.dp),
+                            .padding(vertical = 7.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = if (isArabic) "صناع الأهداف" else "Assists",
+                            text = if (isArabic) "الأسيست" else "Top Assists",
                             color = if (showAssistsMode) Color.White else TextMuted,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp
@@ -6340,197 +6477,131 @@ private fun MatchesAndStandingsView(
                     }
                 }
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(bottom = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    scorerLeagues.forEach { lg ->
-                        val selected = lg.code == selectedScorerLeague.code
-                        val label = if (isArabic) lg.shortLabelAr else lg.shortLabelEn
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(if (selected) ActiveGreen else PanelBg)
-                                .border(
-                                    1.dp,
-                                    if (selected) ActiveGreen else BorderGreen,
-                                    RoundedCornerShape(12.dp)
-                                )
-                                .clickable { selectedScorerLeague = lg }
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = label,
-                                color = if (selected) Color.White else TextWhite,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 11.sp,
-                                maxLines = 1
-                            )
-                        }
-                    }
-                }
+                Spacer(modifier = Modifier.height(10.dp))
 
-                val activeRows = if (showAssistsMode) assistersRows else scorersRows
+                val activeList = if (showAssistsMode) assistersRows else scorersRows
                 val activeLoading = if (showAssistsMode) isLoadingAssisters else isLoadingScorers
 
-                if (activeLoading && activeRows.isEmpty()) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = ActiveGreen)
-                    }
-                } else if (activeRows.isEmpty()) {
+                if (activeLoading && activeList.isEmpty()) {
                     Box(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(20.dp))
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(color = ActiveGreen)
+                    }
+                } else if (activeList.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
                             .background(PanelBg)
-                            .border(1.dp, BorderGreen, RoundedCornerShape(20.dp))
-                            .padding(20.dp),
+                            .border(1.dp, BorderGreen, RoundedCornerShape(16.dp))
+                            .padding(24.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = if (isArabic) "قائمة الإحصائيات غير متاحة حالياً" else "Statistics unavailable right now",
+                            text = if (showAssistsMode) {
+                                if (isArabic) "لا توجد بيانات صناعة أهداف متاحة حالياً" else "No assists data available"
+                            } else {
+                                if (isArabic) "لا توجد بيانات هدافين متاحة حالياً" else "No top scorers data available"
+                            },
                             color = TextMuted,
-                            fontSize = 14.sp,
+                            fontSize = 13.sp,
                             textAlign = TextAlign.Center
                         )
                     }
                 } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(18.dp))
-                            .background(PanelBg)
-                            .border(1.dp, BorderGreen, RoundedCornerShape(18.dp))
-                            .padding(10.dp)
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        contentPadding = PaddingValues(bottom = 20.dp)
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(TileInnerBg)
-                                .padding(horizontal = 10.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "#",
-                                color = TextMuted,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.width(28.dp),
-                                textAlign = TextAlign.Center
-                            )
-                            Text(
-                                text = if (isArabic) "اللاعب" else "Player",
-                                color = TextMuted,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text(
-                                text = if (showAssistsMode) {
-                                    if (isArabic) "اسيست" else "AST"
-                                } else {
-                                    if (isArabic) "الأهداف" else "GOALS"
-                                },
-                                color = ActiveGreen,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                modifier = Modifier.width(54.dp),
-                                textAlign = TextAlign.Center
-                            )
-                        }
+                        items(activeList, key = { "${it.rank}_${it.playerName}_${it.teamName}" }) { scorer ->
+                            val playerLbl = translatePlayerName(scorer.rawPlayerName ?: scorer.playerName, remoteConfig.playerOverrides, remoteConfig.teamOverrides, isArabic)
+                            val teamLbl = translateTeamName(scorer.rawTeamName ?: scorer.teamName, remoteConfig.teamOverrides, isArabic)
+                            val metricValue = if (showAssistsMode) scorer.assists else scorer.goals
+                            val metricLabel = if (showAssistsMode) {
+                                if (isArabic) "أسيست" else "AST"
+                            } else {
+                                if (isArabic) "أهداف" else "GLS"
+                            }
 
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                            contentPadding = PaddingValues(bottom = 8.dp)
-                        ) {
-                            items(
-                                activeRows,
-                                key = { "${selectedScorerLeague.code}_${if (showAssistsMode) "a" else "g"}_${it.rank}_${it.playerName}" }
-                            ) { row ->
-                                val playerDisplay = translatePlayerName(
-                                    row.rawPlayerName ?: row.playerName,
-                                    remoteConfig.playerOverrides,
-                                    remoteConfig.teamOverrides,
-                                    isArabic = isArabic
-                                )
-                                val teamDisplay = translateTeamName(
-                                    row.rawTeamName ?: row.teamName,
-                                    remoteConfig.teamOverrides,
-                                    isArabic = isArabic
-                                )
-                                val metricValue = if (showAssistsMode) row.assists else row.goals
-
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(PanelBg)
+                                    .border(1.dp, BorderGreen, RoundedCornerShape(14.dp))
+                                    .clickable {
+                                        selectedPlayerQuery = SelectedPlayerQuery(
+                                            playerId = scorer.playerId,
+                                            rawPlayerName = scorer.rawPlayerName ?: scorer.playerName,
+                                            rawTeamName = scorer.rawTeamName ?: scorer.teamName,
+                                            leagueCode = selectedScorerLeague.code
+                                        )
+                                    }
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
                                 Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(TileBg)
-                                        .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
-                                        .clickable {
-                                            selectedPlayerQuery = SelectedPlayerQuery(
-                                                playerId = row.playerId,
-                                                rawPlayerName = row.rawPlayerName ?: row.playerName,
-                                                rawTeamName = row.rawTeamName ?: row.teamName,
-                                                leagueCode = selectedScorerLeague.code
-                                            )
-                                        }
-                                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier.weight(1f)
                                 ) {
                                     Text(
-                                        text = "${row.rank}",
-                                        color = if (row.rank <= 3) ActiveGreen else TextWhite,
-                                        fontSize = 12.sp,
+                                        text = "${scorer.rank}",
+                                        color = if (scorer.rank <= 3) ActiveGreen else TextMuted,
                                         fontWeight = FontWeight.ExtraBold,
-                                        modifier = Modifier.width(28.dp),
-                                        textAlign = TextAlign.Center
+                                        fontSize = 13.sp,
+                                        modifier = Modifier.width(22.dp)
                                     )
+
+                                    RemoteCrestBadge(
+                                        crestUrl = scorer.teamCrestUrl,
+                                        fallbackLabel = teamLbl,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = playerDisplay,
+                                            text = playerLbl,
                                             color = TextWhite,
-                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
+                                            fontSize = 13.sp,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                        ) {
-                                            RemoteCrestBadge(
-                                                crestUrl = row.teamCrestUrl,
-                                                fallbackLabel = teamDisplay,
-                                                modifier = Modifier.size(15.dp)
-                                            )
-                                            Text(
-                                                text = teamDisplay,
-                                                color = TextMuted,
-                                                fontSize = 10.sp,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
+                                        Text(
+                                            text = teamLbl,
+                                            color = TextMuted,
+                                            fontSize = 11.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
                                     }
+                                }
+
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(TileInnerBg)
+                                        .border(1.dp, BorderGreen, RoundedCornerShape(10.dp))
+                                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                                ) {
                                     Text(
                                         text = "$metricValue",
                                         color = ActiveGreen,
-                                        fontSize = 13.sp,
                                         fontWeight = FontWeight.ExtraBold,
-                                        modifier = Modifier
-                                            .width(54.dp)
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .background(TileInnerBg)
-                                            .padding(vertical = 4.dp),
-                                        textAlign = TextAlign.Center
+                                        fontSize = 14.sp
+                                    )
+                                    Text(
+                                        text = metricLabel,
+                                        color = TextMuted,
+                                        fontSize = 10.sp
                                     )
                                 }
                             }
@@ -6542,234 +6613,56 @@ private fun MatchesAndStandingsView(
     }
 }
 
-@Composable
-private fun LeagueSectionHeaderCard(
-    entry: MatchFeedListEntry.LeagueHeader,
-    isArabic: Boolean
-) {
-    val title = if (isArabic) entry.leagueNameAr else entry.leagueNameEn
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 4.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(TileInnerBg)
-            .border(1.dp, BorderGreen, RoundedCornerShape(14.dp))
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.weight(1f)
-        ) {
-            RemoteCrestBadge(
-                crestUrl = entry.leagueLogoUrl,
-                fallbackLabel = title,
-                leagueCode = entry.leagueCode,
-                modifier = Modifier.size(24.dp)
-            )
-            Text(
-                text = title,
-                color = TextWhite,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 13.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
+private data class MatchStatusBadge(val label: String, val isLive: Boolean)
 
-        Text(
-            text = if (isArabic) "${entry.matchesCount} مباريات" else "${entry.matchesCount} matches",
-            color = ActiveGreen,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold
-        )
+private fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): MatchStatusBadge {
+    if (match.status == MatchFeedStatus.FINISHED) {
+        return MatchStatusBadge(if (isArabic) "انتهت" else "FT", isLive = false)
     }
-}
-
-private data class MatchStatusBadgeUi(
-    val label: String,
-    val isLive: Boolean
-)
-
-private fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): MatchStatusBadgeUi {
-    return when (match.status) {
-        MatchFeedStatus.LIVE -> {
-            val minLabel = match.minute?.takeIf { it.isNotBlank() }?.let { raw ->
-                if (raw.endsWith("'")) raw else "$raw'"
-            }
-            val text = if (isArabic) {
-                if (minLabel != null) "مباشر $minLabel" else "مباشر"
-            } else {
-                if (minLabel != null) "LIVE $minLabel" else "LIVE"
-            }
-            MatchStatusBadgeUi(label = text, isLive = true)
+    if (match.status == MatchFeedStatus.HALFTIME) {
+        return MatchStatusBadge(if (isArabic) "استراحة" else "HT", isLive = true)
+    }
+    if (match.status == MatchFeedStatus.LIVE) {
+        val minText = match.minute?.takeIf { it.isNotBlank() }?.let {
+            if (it.endsWith("'") || it.contains("+")) it else "$it'"
         }
-        MatchFeedStatus.HALFTIME -> MatchStatusBadgeUi(
-            label = if (isArabic) "استراحة" else "HT",
+        return MatchStatusBadge(
+            label = if (minText != null) (if (isArabic) "مباشر $minText" else "LIVE $minText")
+            else (if (isArabic) "مباشر" else "LIVE"),
             isLive = true
         )
-        MatchFeedStatus.FINISHED -> MatchStatusBadgeUi(
-            label = if (isArabic) "انتهت" else "FT",
-            isLive = false
-        )
-        MatchFeedStatus.SCHEDULED -> MatchStatusBadgeUi(
-            label = if (isArabic) "لم تبدأ" else "Upcoming",
-            isLive = false
-        )
     }
-}
 
-@Composable
-private fun MatchScheduleCard(
-    match: LiveMatchItem,
-    teamOverrides: Map<String, String>,
-    extraLeagues: List<ExtraLeagueConfig>,
-    isArabic: Boolean,
-    onClick: () -> Unit
-) {
-    val homeDisplay = translateTeamName(match.homeTeamRaw ?: match.homeTeam, teamOverrides, isArabic)
-    val awayDisplay = translateTeamName(match.awayTeamRaw ?: match.awayTeam, teamOverrides, isArabic)
-    val leagueDisplay = translateCompetitionName(match.league, match.leagueCode, extraLeagues, isArabic)
-    val statusBadge = buildMatchStatusBadge(match, isArabic)
-    val hasScore = match.status != MatchFeedStatus.SCHEDULED && (match.homeScore != null || match.awayScore != null)
+    val startInstant = try {
+        Instant.parse(match.utcIso)
+    } catch (_: Exception) {
+        null
+    }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(PanelBg)
-            .border(
-                1.dp,
-                if (statusBadge.isLive) ActiveGreen.copy(alpha = 0.7f) else BorderGreen,
-                RoundedCornerShape(18.dp)
-            )
-            .clickable(onClick = onClick)
-            .padding(12.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.weight(1f)
-            ) {
-                RemoteCrestBadge(
-                    crestUrl = match.leagueLogoUrl,
-                    fallbackLabel = leagueDisplay,
-                    leagueCode = match.leagueCode,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = leagueDisplay,
-                    color = ActiveGreen,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Text(
-                text = statusBadge.label,
-                color = if (statusBadge.isLive) Color.White else TextMuted,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(if (statusBadge.isLive) LiveRed else TileInnerBg)
-                    .padding(horizontal = 8.dp, vertical = 3.dp)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                RemoteCrestBadge(
-                    crestUrl = match.homeCrestUrl,
-                    fallbackLabel = homeDisplay,
-                    modifier = Modifier.size(28.dp)
-                )
-                Text(
-                    text = homeDisplay,
-                    color = TextWhite,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .padding(horizontal = 8.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(TileInnerBg)
-                    .border(1.dp, BorderGreen, RoundedCornerShape(10.dp))
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
-            ) {
-                if (hasScore) {
-                    Text(
-                        text = "${match.homeScore ?: 0} - ${match.awayScore ?: 0}",
-                        color = ActiveGreen,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                    Text(
-                        text = match.timeText,
-                        color = TextMuted,
-                        fontSize = 10.sp
-                    )
-                } else {
-                    Text(
-                        text = match.timeText,
-                        color = TextWhite,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold
-                    )
+    if (startInstant != null) {
+        val nowInstant = Instant.now()
+        val elapsedMinutes = java.time.Duration.between(startInstant, nowInstant).toMinutes()
+        if (elapsedMinutes >= 0) {
+            return when {
+                elapsedMinutes <= 47 -> {
+                    val m = elapsedMinutes.coerceAtLeast(1)
+                    MatchStatusBadge(if (isArabic) "مباشر $m'" else "LIVE $m'", isLive = true)
+                }
+                elapsedMinutes in 48..62 -> {
+                    MatchStatusBadge(if (isArabic) "استراحة" else "HT", isLive = true)
+                }
+                elapsedMinutes in 63..115 -> {
+                    val m = (elapsedMinutes - 15).coerceAtLeast(46).coerceAtMost(90)
+                    MatchStatusBadge(if (isArabic) "مباشر $m'" else "LIVE $m'", isLive = true)
+                }
+                else -> {
+                    MatchStatusBadge(if (isArabic) "انتهت" else "FT", isLive = false)
                 }
             }
-
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.End
-            ) {
-                Text(
-                    text = awayDisplay,
-                    color = TextWhite,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.End,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                RemoteCrestBadge(
-                    crestUrl = match.awayCrestUrl,
-                    fallbackLabel = awayDisplay,
-                    modifier = Modifier.size(28.dp)
-                )
-            }
         }
     }
+
+    return MatchStatusBadge(if (isArabic) "لم تبدأ" else "Upcoming", isLive = false)
 }
 
 @Composable
@@ -6780,37 +6673,34 @@ private fun TopNavTab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val bgColor = if (selected) ActiveGreen else Color.Transparent
-    val contentColor = if (selected) Color.White else TextMuted
-
-    Row(
+    Box(
         modifier = modifier
-            .height(44.dp)
-            .clip(RoundedCornerShape(15.dp))
-            .background(bgColor)
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (selected) ActiveGreen else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
+            .padding(vertical = 10.dp, horizontal = 6.dp),
+        contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = iconGlyph,
-            color = contentColor,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            softWrap = false
-        )
-        Spacer(modifier = Modifier.width(5.dp))
-        Text(
-            text = label,
-            color = contentColor,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Text(
+                text = iconGlyph,
+                color = if (selected) Color.White else TextMuted,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = label,
+                color = if (selected) Color.White else TextMuted,
+                fontWeight = FontWeight.Bold,
+                fontSize = 12.sp,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -6822,17 +6712,17 @@ private fun CategoriesGridView(
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(bottom = 20.dp)
     ) {
         items(categories, key = { it.id.name }) { category ->
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(PanelBg)
-                    .border(1.dp, BorderGreen, RoundedCornerShape(22.dp))
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(TileBg)
+                    .border(1.5.dp, BorderGreen, RoundedCornerShape(20.dp))
                     .clickable { onSelectCategory(category) }
                     .padding(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -6840,10 +6730,9 @@ private fun CategoriesGridView(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(116.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(TileBg)
-                        .border(1.dp, BorderGreen, RoundedCornerShape(16.dp)),
+                        .height(104.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(TileInnerBg),
                     contentAlignment = Alignment.Center
                 ) {
                     BrandLogoBadge(
@@ -6851,8 +6740,7 @@ private fun CategoriesGridView(
                         logoUrl = category.logoUrl,
                         badgeText = category.badgeText,
                         badgeBg = category.badgeBg,
-                        badgeTextColor = category.badgeTextColor,
-                        isLarge = true
+                        badgeTextColor = category.badgeTextColor
                     )
                 }
 
@@ -6861,14 +6749,11 @@ private fun CategoriesGridView(
                 Text(
                     text = category.name,
                     color = TextWhite,
+                    fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center
+                    overflow = TextOverflow.Ellipsis
                 )
-
-                Spacer(modifier = Modifier.height(4.dp))
             }
         }
     }
@@ -6886,49 +6771,52 @@ private fun CategoryChannelsGridView(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(16.dp))
                 .background(PanelBg)
-                .border(1.dp, BorderGreen, RoundedCornerShape(18.dp))
+                .border(1.dp, BorderGreen, RoundedCornerShape(16.dp))
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
+                    .background(ActiveGreen.copy(alpha = 0.16f))
                     .clickable(onClick = onBackToCategories)
-                    .padding(horizontal = 6.dp, vertical = 4.dp)
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = if (isArabic) "رجوع" else "Back",
                     tint = ActiveGreen,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
-                Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = if (isArabic) "الباقات" else "Categories",
+                    text = if (isArabic) "الباقات" else "Packages",
                     color = ActiveGreen,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp
                 )
             }
 
             Text(
                 text = category.name,
                 color = TextWhite,
-                fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                fontSize = 15.sp
             )
 
             Text(
-                text = if (isArabic) "${category.channels.size} قنوات" else "${category.channels.size} ch",
+                text = "${category.channels.size}",
                 color = TextMuted,
+                fontWeight = FontWeight.Bold,
                 fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(TileInnerBg)
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
             )
         }
 
@@ -6937,21 +6825,21 @@ private fun CategoryChannelsGridView(
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(bottom = 20.dp)
         ) {
             items(category.channels, key = { it.id }) { channel ->
                 val isSelected = selectedChannel?.id == channel.id
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(PanelBg)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(TileBg)
                         .border(
-                            width = if (isSelected) 2.dp else 1.dp,
+                            width = if (isSelected) 2.dp else 1.5.dp,
                             color = if (isSelected) ActiveGreen else BorderGreen,
-                            shape = RoundedCornerShape(22.dp)
+                            shape = RoundedCornerShape(20.dp)
                         )
                         .clickable { onSelectChannel(channel) }
                         .padding(10.dp),
@@ -6960,19 +6848,17 @@ private fun CategoryChannelsGridView(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(104.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(TileBg)
-                            .border(1.dp, BorderGreen, RoundedCornerShape(16.dp)),
+                            .height(96.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(TileInnerBg),
                         contentAlignment = Alignment.Center
                     ) {
                         BrandLogoBadge(
                             assetName = channel.logoAssetName,
-                            logoUrl = channel.logoUrl,
+                            logoUrl = channel.logoUrl ?: category.logoUrl,
                             badgeText = channel.badgeText,
                             badgeBg = channel.badgeBg,
-                            badgeTextColor = channel.badgeTextColor,
-                            isLarge = false
+                            badgeTextColor = channel.badgeTextColor
                         )
                     }
 
@@ -6980,15 +6866,12 @@ private fun CategoryChannelsGridView(
 
                     Text(
                         text = channel.name,
-                        color = if (isSelected) ActiveGreen else TextWhite,
+                        color = TextWhite,
+                        fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center
+                        overflow = TextOverflow.Ellipsis
                     )
-
-                    Spacer(modifier = Modifier.height(4.dp))
                 }
             }
         }
@@ -7011,24 +6894,12 @@ private fun FullScreenStreamPlayer(
     onSelectServer: (Int) -> Unit,
     onBackToChannels: () -> Unit
 ) {
-    val view = LocalView.current
-    val context = LocalContext.current
-    val activity = context as? Activity
     var controlsVisible by remember { mutableStateOf(true) }
-
-    val serverList = remember(channel) {
-        channel.effectiveServers()
-    }
-
-    LaunchedEffect(controlsVisible, selectedServerIndex, channel.id) {
-        if (controlsVisible) {
-            delay(4500)
-            controlsVisible = false
-        }
-    }
-
-    DisposableEffect(view, activity) {
-        val window = activity?.window
+    var isBuffering by remember { mutableStateOf(true) }
+    var hasError by remember { mutableStateOf(false) }
+    val view = LocalView.current
+    DisposableEffect(view) {
+        val window = (view.context as? Activity)?.window
         val controller = window?.let { WindowCompat.getInsetsController(it, view) }
         controller?.systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -7036,6 +6907,41 @@ private fun FullScreenStreamPlayer(
 
         onDispose {
             controller?.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+    val serverOptions = remember(channel) {
+        channel.effectiveServers()
+    }
+    val activeServerIndices = remember(serverOptions) {
+        serverOptions.indices.filter { serverOptions[it].active }
+    }
+    val displayServerIndices = remember(serverOptions, activeServerIndices) {
+        if (activeServerIndices.isNotEmpty()) activeServerIndices else serverOptions.indices.toList()
+    }
+
+    LaunchedEffect(exoPlayer) {
+        isBuffering = exoPlayer.playbackState == Player.STATE_BUFFERING
+        hasError = exoPlayer.playerError != null
+        val listener = object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                isBuffering = playbackState == Player.STATE_BUFFERING
+                if (playbackState == Player.STATE_READY) {
+                    hasError = false
+                }
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                hasError = true
+                isBuffering = false
+            }
+        }
+        exoPlayer.addListener(listener)
+    }
+
+    LaunchedEffect(controlsVisible, isBuffering, hasError) {
+        if (controlsVisible && !isBuffering && !hasError) {
+            delay(4500)
+            controlsVisible = false
         }
     }
 
@@ -7065,209 +6971,201 @@ private fun FullScreenStreamPlayer(
                 }
             },
             update = { playerView ->
-                if (playerView.player !== exoPlayer) {
-                    playerView.player = exoPlayer
-                }
-                if (playerView.resizeMode != resizeModeValue) {
-                    playerView.resizeMode = resizeModeValue
-                }
+                playerView.player = exoPlayer
+                playerView.resizeMode = resizeModeValue
             },
             modifier = Modifier.fillMaxSize()
         )
 
-        if (controlsVisible) {
-            Row(
+        if (isBuffering && !hasError) {
+            CircularProgressIndicator(
+                color = ActiveGreen,
+                modifier = Modifier.align(Alignment.Center)
+            )
+        }
+
+        if (hasError) {
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.TopCenter)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(Color.Black.copy(alpha = 0.78f), Color.Transparent)
-                        )
-                    )
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .align(Alignment.Center)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.Black.copy(alpha = 0.82f))
+                    .border(1.dp, BorderGreen, RoundedCornerShape(16.dp))
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                Text(
+                    text = if (isArabic) "تعذر تشغيل السيرفر حالياً" else "Stream unavailable on this server",
+                    color = TextWhite,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(10.dp))
-                            .background(Color.Black.copy(alpha = 0.65f))
-                            .border(1.dp, ActiveGreen.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
-                            .clickable {
-                                controlsVisible = true
-                                onBackToChannels()
-                            }
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        contentAlignment = Alignment.Center
+                            .background(ActiveGreen)
+                            .clickable(onClick = onReload)
+                            .padding(horizontal = 14.dp, vertical = 7.dp)
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = if (isArabic) "رجوع" else "Back",
-                                tint = ActiveGreen,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = if (isArabic) "إعادة المحاولة" else "Retry",
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp
+                        )
+                    }
+                    if (displayServerIndices.size > 1) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(PanelBg)
+                                .border(1.dp, ActiveGreen, RoundedCornerShape(10.dp))
+                                .clickable {
+                                    val pos = displayServerIndices.indexOf(selectedServerIndex)
+                                    val nextIdx = if (pos >= 0) {
+                                        displayServerIndices[(pos + 1) % displayServerIndices.size]
+                                    } else {
+                                        displayServerIndices.first()
+                                    }
+                                    onSelectServer(nextIdx)
+                                }
+                                .padding(horizontal = 14.dp, vertical = 7.dp)
+                        ) {
                             Text(
-                                text = if (isArabic) "رجوع" else "Back",
-                                color = Color.White,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
+                                text = if (isArabic) "تبديل السيرفر" else "Switch Server",
+                                color = ActiveGreen,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp
                             )
                         }
                     }
-
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color.Black.copy(alpha = 0.65f))
-                            .border(1.dp, BorderGreen, RoundedCornerShape(10.dp))
-                            .clickable {
-                                controlsVisible = true
-                                onEnterMiniWindow()
-                            }
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = if (isArabic) "نافذة مصغرة" else "PiP",
-                            color = ActiveGreen,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-
-                Text(
-                    text = channel.name,
-                    color = Color.White,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color.Black.copy(alpha = 0.65f))
-                            .border(1.dp, BorderGreen, RoundedCornerShape(10.dp))
-                            .clickable {
-                                controlsVisible = true
-                                onCycleScaleMode()
-                            }
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = if (isArabic) scaleMode.labelAr else scaleMode.labelEn,
-                            color = TextWhite,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (isMuted) LiveRed.copy(alpha = 0.85f) else Color.Black.copy(alpha = 0.65f))
-                            .border(1.dp, BorderGreen, RoundedCornerShape(10.dp))
-                            .clickable {
-                                controlsVisible = true
-                                onToggleMute()
-                            }
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = if (isMuted) {
-                                if (isArabic) "كتم" else "Muted"
-                            } else {
-                                if (isArabic) "صوت" else "Sound"
-                            },
-                            color = Color.White,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(ActiveGreen.copy(alpha = 0.85f))
-                            .clickable {
-                                controlsVisible = true
-                                onReload()
-                            }
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = if (isArabic) "تحديث" else "Reload",
-                            color = Color.White,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
                 }
             }
+        }
 
-            if (serverList.size > 1) {
+                if (controlsVisible) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 14.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Color.Black.copy(alpha = 0.72f))
-                        .border(1.dp, BorderGreen, RoundedCornerShape(14.dp))
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .fillMaxWidth()
+                        .align(Alignment.TopCenter)
+                        .background(Color.Black.copy(alpha = 0.62f))
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    serverList.forEachIndexed { idx, srv ->
-                        val isActiveSrv = idx == selectedServerIndex
-                        val isEnabled = srv.active
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable(onClick = onBackToChannels)
+                            .padding(horizontal = 6.dp, vertical = 4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = if (isArabic) "رجوع" else "Back",
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = channel.name,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         Box(
                             modifier = Modifier
+                                .size(34.dp)
                                 .clip(RoundedCornerShape(9.dp))
-                                .background(
-                                    when {
-                                        isActiveSrv -> ActiveGreen
-                                        !isEnabled -> TileInnerBg.copy(alpha = 0.5f)
-                                        else -> TileInnerBg
-                                    }
-                                )
-                                .border(
-                                    1.dp,
-                                    if (isActiveSrv) ActiveGreen else BorderGreen,
-                                    RoundedCornerShape(9.dp)
-                                )
-                                .clickable(enabled = isEnabled) {
-                                    controlsVisible = true
-                                    onSelectServer(idx)
-                                }
-                                .padding(horizontal = 10.dp, vertical = 5.dp),
+                                .background(Color(0xFF1A241E).copy(alpha = 0.85f))
+                                .clickable(onClick = onReload),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = if (isArabic) "سيرفر ${idx + 1}" else "Server ${idx + 1}",
-                                color = when {
-                                    isActiveSrv -> Color.White
-                                    !isEnabled -> TextMuted.copy(alpha = 0.45f)
-                                    else -> TextWhite
-                                },
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold
+                                text = "↻",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp
                             )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(Color(0xFF1A241E).copy(alpha = 0.85f))
+                                .clickable(onClick = onCycleScaleMode)
+                                .padding(horizontal = 11.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = if (isArabic) scaleMode.labelAr else scaleMode.labelEn,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                maxLines = 1
+                            )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(ActiveGreen)
+                                .clickable(onClick = onEnterMiniWindow),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "⧉",
+                                color = Color.White,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 14.sp
+                            )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(if (isMuted) LiveRed else Color(0xFF1A241E).copy(alpha = 0.85f))
+                                .clickable(onClick = onToggleMute),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = if (isMuted) "🔇" else "🔊",
+                                color = Color.White,
+                                fontSize = 14.sp
+                            )
+                        }
+
+                        displayServerIndices.asReversed().forEachIndexed { revIdx, actualIdx ->
+                            val activeSrv = actualIdx == selectedServerIndex
+                            val serverNumber = displayServerIndices.size - revIdx
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(RoundedCornerShape(9.dp))
+                                    .background(if (activeSrv) ActiveGreen else Color(0xFF1A241E).copy(alpha = 0.85f))
+                                    .clickable { onSelectServer(actualIdx) },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "$serverNumber",
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 13.sp
+                                )
+                            }
                         }
                     }
                 }
@@ -7280,75 +7178,54 @@ private fun FullScreenStreamPlayer(
 private fun AccountsTabView(accounts: List<SocialAccountItem>) {
     val context = LocalContext.current
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .clip(RoundedCornerShape(22.dp))
-            .background(PanelBg)
-            .border(1.dp, BorderGreen, RoundedCornerShape(22.dp))
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        modifier = Modifier.fillMaxSize(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(bottom = 20.dp)
     ) {
-        accounts.forEach { acc ->
-            Row(
+        items(accounts, key = { it.id }) { acc ->
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(20.dp))
                     .background(TileBg)
-                    .border(1.dp, BorderGreen, RoundedCornerShape(18.dp))
+                    .border(1.5.dp, BorderGreen, RoundedCornerShape(20.dp))
                     .clickable {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(acc.url))
                         context.startActivity(intent)
                     }
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .padding(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(104.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(TileInnerBg),
+                    contentAlignment = Alignment.Center
                 ) {
                     BrandLogoBadge(
                         assetName = acc.logoAssetName,
                         logoUrl = acc.logoUrl,
                         badgeText = acc.fallbackGlyph,
                         badgeBg = acc.badgeBg,
-                        badgeTextColor = acc.badgeTextColor,
-                        isLarge = false
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = acc.title,
-                            color = TextWhite,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = acc.url,
-                            color = TextMuted,
-                            fontSize = 11.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(ActiveGreen)
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                ) {
-                    Text(
-                        text = "فتح",
-                        color = Color.White,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
+                        badgeTextColor = acc.badgeTextColor
                     )
                 }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Text(
+                    text = acc.title,
+                    color = TextWhite,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
@@ -7360,8 +7237,7 @@ private fun BrandLogoBadge(
     logoUrl: String? = null,
     badgeText: String,
     badgeBg: Color,
-    badgeTextColor: Color = Color.White,
-    isLarge: Boolean
+    badgeTextColor: Color
 ) {
     val drawableId = rememberDrawableId(assetName)
     var remoteBitmap by remember(logoUrl) {
@@ -7374,61 +7250,41 @@ private fun BrandLogoBadge(
         }
     }
 
-    val loadedRemote = remoteBitmap
-
-    if (loadedRemote != null) {
-        Box(
-            modifier = Modifier
-                .size(if (isLarge) 84.dp else 56.dp)
-                .clip(RoundedCornerShape(if (isLarge) 18.dp else 13.dp))
-                .background(badgeBg),
-            contentAlignment = Alignment.Center
-        ) {
-            Image(
-                bitmap = loadedRemote.asImageBitmap(),
-                contentDescription = badgeText,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
-        return
-    }
-
     if (drawableId != 0) {
+        Image(
+            painter = painterResource(id = drawableId),
+            contentDescription = badgeText,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(8.dp)
+        )
+    } else if (remoteBitmap != null) {
+        Image(
+            bitmap = remoteBitmap!!.asImageBitmap(),
+            contentDescription = badgeText,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(8.dp)
+        )
+    } else {
         Box(
             modifier = Modifier
-                .size(if (isLarge) 84.dp else 56.dp)
-                .clip(RoundedCornerShape(if (isLarge) 18.dp else 13.dp))
-                .background(badgeBg),
+                .clip(RoundedCornerShape(12.dp))
+                .background(badgeBg)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center
         ) {
-            Image(
-                painter = painterResource(id = drawableId),
-                contentDescription = badgeText,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
+            Text(
+                text = badgeText,
+                color = badgeTextColor,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 15.sp,
+                textAlign = TextAlign.Center,
+                lineHeight = 17.sp
             )
         }
-        return
-    }
-
-    Box(
-        modifier = Modifier
-            .size(if (isLarge) 82.dp else 54.dp)
-            .clip(RoundedCornerShape(if (isLarge) 18.dp else 13.dp))
-            .background(badgeBg),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = badgeText,
-            color = badgeTextColor,
-            fontSize = if (isLarge) 15.sp else 11.sp,
-            fontWeight = FontWeight.ExtraBold,
-            textAlign = TextAlign.Center,
-            lineHeight = if (isLarge) 17.sp else 13.sp,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }
 
@@ -7440,4 +7296,3 @@ private fun rememberDrawableId(name: String): Int {
         else context.resources.getIdentifier(name, "drawable", context.packageName)
     }
 }
-
