@@ -4131,6 +4131,132 @@ val todayStr = currentBaghdadTodayKey()
         }
     }
 }
+@Composable
+private fun BottomAdBanner(
+    config: BottomAdConfig,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val hasAd = config.enabled && (!config.title.isNullOrBlank() || !config.bannerUrl.isNullOrBlank())
+    val displayTitle = if (hasAd && !config.title.isNullOrBlank()) config.title else config.placeholderTitle
+    val displaySubtitle = if (hasAd && !config.subtitle.isNullOrBlank()) config.subtitle else config.placeholderSubtitle
+    val targetUrl = if (hasAd) config.targetUrl?.trim()?.takeIf { it.isNotBlank() } else null
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .let { base ->
+                if (targetUrl != null) {
+                    base.clickable {
+                        runCatching {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl)).apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            context.startActivity(intent)
+                        }
+                    }
+                } else {
+                    base
+                }
+            },
+        shape = RoundedCornerShape(14.dp),
+        color = Color(0xFF121826),
+        tonalElevation = 2.dp,
+        shadowElevation = 4.dp,
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (hasAd) Color(0xFF2DD4BF).copy(alpha = 0.45f) else Color(0xFF263248)
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(Color(0xFF0EA5E9), Color(0xFF10B981))
+                        )
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                if (hasAd && !config.bannerUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        model = config.bannerUrl,
+                        contentDescription = displayTitle,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Text(
+                        text = "AK",
+                        color = Color.White,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 13.sp
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = displayTitle,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    if (hasAd) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(Color(0xFF1E293B))
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                text = "إعلان",
+                                color = Color(0xFF38BDF8),
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                }
+                Text(
+                    text = displaySubtitle,
+                    color = Color(0xFF94A3B8),
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            if (targetUrl != null) {
+                Text(
+                    text = "زيارة",
+                    color = Color(0xFF34D399),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
 
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
