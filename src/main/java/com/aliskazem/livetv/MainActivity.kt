@@ -342,7 +342,8 @@ data class RemoteConfigData(
     val teamOverrides: Map<String, String> = emptyMap(),
     val playerOverrides: Map<String, String> = emptyMap(),
     val extraLeagues: List<ExtraLeagueConfig> = emptyList(),
-    val customStandings: Map<String, List<StandingRowItem>> = emptyMap()
+    val customStandings: Map<String, List<StandingRowItem>> = emptyMap(),
+    val bottomAd: BottomAdConfig = BottomAdConfig()
 )
 
 data class SocialAccountItem(
