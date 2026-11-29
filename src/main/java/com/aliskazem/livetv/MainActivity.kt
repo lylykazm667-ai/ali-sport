@@ -4634,15 +4634,16 @@ DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUr
                                 )
                             }
                         }
-                        1 -> MatchesAndStandingsView(
-                            fallbackMatches = fallbackMatches,
-                            remoteConfig = remoteConfig,
-                            isArabic = isArabic
-                        )
-                        else -> AccountsTabView(accounts = accounts)
-                    }
-                }
+                                        1 -> MatchesAndStandingsView(
+                    fallbackMatches = fallbackMatches,
+                    remoteConfig = remoteConfig,
+                    isArabic = isArabic
+                )
+
+                else -> AccountsTabView(accounts = accounts)
             }
+
+            BottomAdBanner(config = remoteConfig.bottomAd)
         }
     }
 }
