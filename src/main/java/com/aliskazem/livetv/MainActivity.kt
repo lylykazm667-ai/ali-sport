@@ -4129,8 +4129,6 @@ val todayStr = currentBaghdadTodayKey()
                     accounts = SOCIAL_ACCOUNTS
                 )
             }
-        }
-    }
 }
 @Composable
 private fun BottomAdBanner(
