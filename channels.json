@@ -1,14 +1,14 @@
 {
   "version": 2,
   "bottomAd": {
-    "enabled": true,
-    "title": "مساحة إعلانية متاحة",
-    "subtitle": "للتواصل وطلب إعلان أسبوعي داخل التطبيق",
-    "bannerUrl": "",
-    "targetUrl": "https://www.tiktok.com/@ali.kazem70",
-    "placeholderTitle": "مساحة إعلانية متاحة",
-    "placeholderSubtitle": "للتواصل وطلب إعلان أسبوعي داخل التطبيق"
-  },
+  "enabled": true,
+  "title": "تابع حسابي على تيك توك",
+  "subtitle": "ملخصات الأهداف واللقطات الرياضية أولاً بأول — اضغط هنا",
+  "bannerUrl": "",
+  "targetUrl": "https://www.tiktok.com/@ali.kazem70",
+  "placeholderTitle": "تابع حسابي على تيك توك",
+  "placeholderSubtitle": "ملخصات الأهداف واللقطات الرياضية أولاً بأول — اضغط هنا"
+},
   "teamOverrides": {
     "manchester united": "مانشستر يونايتد",
     "real madrid": "ريال مدريد"
