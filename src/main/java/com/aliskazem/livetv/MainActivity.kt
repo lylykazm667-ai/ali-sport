@@ -7285,3 +7285,27 @@ private fun rememberDrawableId(name: String): Int {
         else context.resources.getIdentifier(name, "drawable", context.packageName)
     }
 }
+data class RemoteUpdateConfig(
+    val enabled: Boolean = false,
+    val latestVersionCode: Int = 0,
+    val latestVersionName: String = "",
+    val title: String = "",
+    val url: String = ""
+)
+
+suspend fun fetchRemoteUpdateConfig(configUrl: String): RemoteUpdateConfig? =
+    withContext(Dispatchers.IO) {
+        try {
+            val raw = URL(configUrl).readText()
+            val json = JSONObject(raw)
+            RemoteUpdateConfig(
+                enabled = json.optBoolean("enabled", false),
+                latestVersionCode = json.optInt("latest_version_code", 0),
+                latestVersionName = json.optString("latest_version_name", ""),
+                title = json.optString("title", "يتوفر تحديث جديد للتطبيق"),
+                url = json.optString("url", "https://alikazem2077-dev.github.io/ali-store/")
+            )
+        } catch (_: Exception) {
+            null
+        }
+    }
