@@ -4282,7 +4282,7 @@ fun AliKazemSportApp(
         serverOptions.getOrNull(safeServerIndex)?.url ?: ch.url
     }
 
-        val loadControl = remember {
+    val loadControl = remember {
         DefaultLoadControl.Builder()
             .setBufferDurationsMs(
                 15000,
@@ -4295,27 +4295,27 @@ fun AliKazemSportApp(
     }
 
     val httpDataSourceFactory = remember {
-    DefaultHttpDataSource.Factory()
-        .setUserAgent("VLC/3.0.20 LibVLC/3.0.20")
-        .setDefaultRequestProperties(
-            mapOf(
-                "Referer" to "http://smart-eagle.uk/",
-                "Origin" to "http://smart-eagle.uk"
+        DefaultHttpDataSource.Factory()
+            .setUserAgent("VLC/3.0.20 LibVLC/3.0.20")
+            .setDefaultRequestProperties(
+                mapOf(
+                    "Referer" to "http://smart-eagle.uk/",
+                    "Origin" to "http://smart-eagle.uk"
+                )
             )
-        )
-        .setConnectTimeoutMs(15000)
-        .setReadTimeoutMs(20000)
-        .setAllowCrossProtocolRedirects(true)
-}
+            .setConnectTimeoutMs(15000)
+            .setReadTimeoutMs(20000)
+            .setAllowCrossProtocolRedirects(true)
+    }
 
     val extractorsFactory = remember {
-    DefaultExtractorsFactory()
-}
+        DefaultExtractorsFactory()
+    }
 
-val mediaSourceFactory = remember(httpDataSourceFactory, extractorsFactory) {
-    DefaultMediaSourceFactory(context, extractorsFactory)
-        .setDataSourceFactory(httpDataSourceFactory)
-}
+    val mediaSourceFactory = remember(httpDataSourceFactory, extractorsFactory) {
+        DefaultMediaSourceFactory(context, extractorsFactory)
+            .setDataSourceFactory(httpDataSourceFactory)
+    }
 
     val sharedExoPlayer = remember {
         ExoPlayer.Builder(context)
@@ -4365,63 +4365,63 @@ val mediaSourceFactory = remember(httpDataSourceFactory, extractorsFactory) {
     }
 
     LaunchedEffect(activeStreamUrl, reloadNonce) {
-    if (!activeStreamUrl.isNullOrBlank()) {
-        sharedExoPlayer.setMediaItem(MediaItem.fromUri(activeStreamUrl))
-        sharedExoPlayer.volume = if (isMuted) 0f else 1f
-        sharedExoPlayer.prepare()
-        sharedExoPlayer.playWhenReady = true
-    } else {
-        sharedExoPlayer.stop()
+        if (!activeStreamUrl.isNullOrBlank()) {
+            sharedExoPlayer.setMediaItem(MediaItem.fromUri(activeStreamUrl))
+            sharedExoPlayer.volume = if (isMuted) 0f else 1f
+            sharedExoPlayer.prepare()
+            sharedExoPlayer.playWhenReady = true
+        } else {
+            sharedExoPlayer.stop()
+        }
     }
-}
 
-DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUrl) {
-    var sameServerRetryCount = 0
+    DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUrl) {
+        var sameServerRetryCount = 0
 
-    val listener = object : Player.Listener {
-        override fun onPlayerError(error: PlaybackException) {
-            val url = activeStreamUrl ?: return
+        val listener = object : Player.Listener {
+            override fun onPlayerError(error: PlaybackException) {
+                val url = activeStreamUrl ?: return
 
-        
-            if (sameServerRetryCount < 1) {
-                sameServerRetryCount++
-                sharedExoPlayer.stop()
-                sharedExoPlayer.setMediaItem(MediaItem.fromUri(url))
-                sharedExoPlayer.prepare()
-                sharedExoPlayer.playWhenReady = true
-            } else {
-                val activeCandidateIndices = serverOptions.indices.filter { idx ->
-                    idx != safeServerIndex && serverOptions[idx].active
-                }
-
-                if (activeCandidateIndices.isNotEmpty()) {
-                    val nextIdx = activeCandidateIndices.firstOrNull { it > safeServerIndex }
-                        ?: activeCandidateIndices.first()
-                    selectedServerIndex = nextIdx
-                    sameServerRetryCount = 0
-                } else {
-                    sameServerRetryCount = 0
+                if (sameServerRetryCount < 1) {
+                    sameServerRetryCount++
                     sharedExoPlayer.stop()
+                    sharedExoPlayer.setMediaItem(MediaItem.fromUri(url))
+                    sharedExoPlayer.prepare()
+                    sharedExoPlayer.playWhenReady = true
+                } else {
+                    val activeCandidateIndices = serverOptions.indices.filter { idx ->
+                        idx != safeServerIndex && serverOptions[idx].active
+                    }
+
+                    if (activeCandidateIndices.isNotEmpty()) {
+                        val nextIdx = activeCandidateIndices.firstOrNull { it > safeServerIndex }
+                            ?: activeCandidateIndices.first()
+                        selectedServerIndex = nextIdx
+                        sameServerRetryCount = 0
+                    } else {
+                        sameServerRetryCount = 0
+                        sharedExoPlayer.stop()
+                    }
+                }
+            }
+
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_READY) {
+                    sameServerRetryCount = 0
+                } else if (playbackState == Player.STATE_ENDED && !activeStreamUrl.isNullOrBlank()) {
+                    sharedExoPlayer.seekToDefaultPosition()
+                    sharedExoPlayer.prepare()
+                    sharedExoPlayer.playWhenReady = true
                 }
             }
         }
 
-        override fun onPlaybackStateChanged(playbackState: Int) {
-            if (playbackState == Player.STATE_READY) {
-                sameServerRetryCount = 0
-            } else if (playbackState == Player.STATE_ENDED && !activeStreamUrl.isNullOrBlank()) {
-                sharedExoPlayer.seekToDefaultPosition()
-                sharedExoPlayer.prepare()
-                sharedExoPlayer.playWhenReady = true
-            }
+        sharedExoPlayer.addListener(listener)
+        onDispose {
+            sharedExoPlayer.removeListener(listener)
         }
     }
 
-    sharedExoPlayer.addListener(listener)
-    onDispose {
-        sharedExoPlayer.removeListener(listener)
-    }
-}
     DisposableEffect(sharedExoPlayer, overlayManager) {
         onDispose {
             overlayManager.destroy()
@@ -4541,99 +4541,100 @@ DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUr
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
-Box(
-    modifier = Modifier
-        .fillMaxSize()
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(bottom = 74.dp)
-    ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(PanelBg)
-                            .border(1.dp, BorderGreen, RoundedCornerShape(20.dp))
-                            .padding(6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        TopNavTab(
-                            label = if (isArabic) "قنوات البث" else "Live TV",
-                            iconGlyph = "▣",
-                            selected = selectedTab == 2,
-                            onClick = { selectedTab = 2 },
-                            modifier = Modifier.weight(0.95f)
-                        )
-                        TopNavTab(
-                            label = if (isArabic) "جدول المباريات" else "Matches",
-                            iconGlyph = "▦",
-                            selected = selectedTab == 1,
-                            onClick = { selectedTab = 1 },
-                            modifier = Modifier.weight(1.25f)
-                        )
-                        TopNavTab(
-                            label = if (isArabic) "حساباتي" else "Accounts",
-                            iconGlyph = "⑂",
-                            selected = selectedTab == 0,
-                            onClick = { selectedTab = 0 },
-                            modifier = Modifier.weight(0.95f)
-                        )
-                    }
 
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                                        when (selectedTab) {
-                        2 -> {
-                            if (activeCategory == null) {
-                                CategoriesGridView(
-                                    categories = liveCategories,
-                                    onSelectCategory = { cat -> activeCategoryId = cat.id }
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(bottom = 74.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .background(PanelBg)
+                                    .border(1.dp, BorderGreen, RoundedCornerShape(20.dp))
+                                    .padding(6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                TopNavTab(
+                                    label = if (isArabic) "قنوات البث" else "Live TV",
+                                    iconGlyph = "▣",
+                                    selected = selectedTab == 2,
+                                    onClick = { selectedTab = 2 },
+                                    modifier = Modifier.weight(0.95f)
                                 )
-                            } else {
-                                CategoryChannelsGridView(
-                                    category = activeCategory,
-                                    selectedChannel = selectedChannel,
-                                    isArabic = isArabic,
-                                    onBackToCategories = { activeCategoryId = null },
-                                    onSelectChannel = { ch ->
-                                        val availableServers = ch.effectiveServers()
-                                        val activeIndices = availableServers.indices.filter { availableServers[it].active }
-                                        selectedServerIndex = if (activeIndices.isNotEmpty()) {
-                                            activeIndices[Random.nextInt(activeIndices.size)]
-                                        } else {
-                                            0
-                                        }
-                                        selectedChannelId = ch.id
-                                        isMiniWindow = false
-                                        applyScreenOrientationForMode(activity, isLandscapeStream = true)
-                                    }
+                                TopNavTab(
+                                    label = if (isArabic) "جدول المباريات" else "Matches",
+                                    iconGlyph = "▦",
+                                    selected = selectedTab == 1,
+                                    onClick = { selectedTab = 1 },
+                                    modifier = Modifier.weight(1.25f)
+                                )
+                                TopNavTab(
+                                    label = if (isArabic) "حساباتي" else "Accounts",
+                                    iconGlyph = "⑂",
+                                    selected = selectedTab == 0,
+                                    onClick = { selectedTab = 0 },
+                                    modifier = Modifier.weight(0.95f)
                                 )
                             }
+
+                            Spacer(modifier = Modifier.height(14.dp))
+
+                            when (selectedTab) {
+                                2 -> {
+                                    if (activeCategory == null) {
+                                        CategoriesGridView(
+                                            categories = liveCategories,
+                                            onSelectCategory = { cat -> activeCategoryId = cat.id }
+                                        )
+                                    } else {
+                                        CategoryChannelsGridView(
+                                            category = activeCategory,
+                                            selectedChannel = selectedChannel,
+                                            isArabic = isArabic,
+                                            onBackToCategories = { activeCategoryId = null },
+                                            onSelectChannel = { ch ->
+                                                val availableServers = ch.effectiveServers()
+                                                val activeIndices = availableServers.indices.filter { availableServers[it].active }
+                                                selectedServerIndex = if (activeIndices.isNotEmpty()) {
+                                                    activeIndices[Random.nextInt(activeIndices.size)]
+                                                } else {
+                                                    0
+                                                }
+                                                selectedChannelId = ch.id
+                                                isMiniWindow = false
+                                                applyScreenOrientationForMode(activity, isLandscapeStream = true)
+                                            }
+                                        )
+                                    }
+                                }
+                                1 -> {
+                                    MatchesAndStandingsView(
+                                        fallbackMatches = fallbackMatches,
+                                        remoteConfig = remoteConfig,
+                                        isArabic = isArabic
+                                    )
+                                }
+                                else -> {
+                                    AccountsTabView(accounts = accounts)
+                                }
+                            }
                         }
-                        1 -> {
-                            MatchesAndStandingsView(
-                                fallbackMatches = fallbackMatches,
-                                remoteConfig = remoteConfig,
-                                isArabic = isArabic
-                            )
-                        }
-                        else -> {
-                            AccountsTabView(accounts = accounts)
-                        }
+
+                        BottomPromoBanner(
+                            bottomAd = remoteConfig.bottomAd,
+                            isArabic = isArabic,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .align(Alignment.BottomCenter)
+                        )
                     }
-    }
-    }
-            BottomPromoBanner(
-        bottomAd = remoteConfig.bottomAd,
-        isArabic = isArabic,
-        modifier = Modifier
-    .fillMaxWidth()
-    .align(Alignment.BottomCenter)
-    )
-    }
+                }
+            }
+        }
     }
 }
 
@@ -6543,52 +6544,52 @@ private fun MatchesAndStandingsView(
                                         modifier = Modifier.size(22.dp)
                                     )
 
-                            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = playerLbl,
-                    color = TextWhite,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 11.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = teamLbl,
-                    color = TextMuted,
-                    fontSize = 11.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = playerLbl,
+                                            color = TextWhite,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 11.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = teamLbl,
+                                            color = TextMuted,
+                                            fontSize = 11.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
 
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(TileInnerBg)
-                    .border(1.dp, BorderGreen, RoundedCornerShape(10.dp))
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
-            ) {
-                Text(
-                    text = "$metricValue",
-                    color = ActiveGreen,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 14.sp
-                )
-                Text(
-                    text = metricLabel,
-                    color = TextMuted,
-                    fontSize = 10.sp
-                )
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(TileInnerBg)
+                                        .border(1.dp, BorderGreen, RoundedCornerShape(10.dp))
+                                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                                ) {
+                                    Text(
+                                        text = "$metricValue",
+                                        color = ActiveGreen,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 14.sp
+                                    )
+                                    Text(
+                                        text = metricLabel,
+                                        color = TextMuted,
+                                        fontSize = 10.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
-}
-}
-}
-}
-}
-}
 }
 
 private data class MatchStatusBadge(val label: String, val isLive: Boolean)
@@ -7013,7 +7014,7 @@ private fun FullScreenStreamPlayer(
             }
         }
 
-                if (controlsVisible) {
+        if (controlsVisible) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(
                     modifier = Modifier
@@ -7264,4 +7265,3 @@ private fun rememberDrawableId(name: String): Int {
         else context.resources.getIdentifier(name, "drawable", context.packageName)
     }
 }
-    
