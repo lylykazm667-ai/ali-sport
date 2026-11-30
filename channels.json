@@ -3,11 +3,11 @@
   "bottomAd": {
   "enabled": true,
   "title": "تابع حسابي على تيك توك",
-  "subtitle": "ملخصات الأهداف واللقطات الرياضية أولاً بأول — اضغط هنا",
+  "subtitle": "أهداف ولقطات رياضية أولاً بأول",
   "bannerUrl": "",
   "targetUrl": "https://www.tiktok.com/@ali.kazem70",
   "placeholderTitle": "تابع حسابي على تيك توك",
-  "placeholderSubtitle": "ملخصات الأهداف واللقطات الرياضية أولاً بأول — اضغط هنا"
+  "placeholderSubtitle": "أهداف ولقطات رياضية أولاً بأول"
 },
   "teamOverrides": {
     "manchester united": "مانشستر يونايتد",
