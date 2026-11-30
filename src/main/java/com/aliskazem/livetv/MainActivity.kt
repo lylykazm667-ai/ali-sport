@@ -4261,6 +4261,13 @@ fun AliKazemSportApp(
     LaunchedEffect(Unit) {
         remoteConfig = fetchRemoteConfig(context, REMOTE_CHANNELS_JSON_URL, remoteConfig.categories)
     }
+    val updateConfig by produceState<RemoteUpdateConfig?>(initialValue = null) {
+    value = fetchRemoteUpdateConfig(REMOTE_UPDATE_URL)
+}
+
+val showUpdateBanner = updateConfig?.let { cfg ->
+    cfg.enabled && cfg.latestVersionCode > BuildConfig.VERSION_CODE && cfg.url.isNotBlank()
+} == true
 
     val liveCategories = remoteConfig.categories
 
@@ -4476,6 +4483,36 @@ fun AliKazemSportApp(
                 )
             } else {
                 Column(modifier = Modifier.fillMaxSize()) {
+                                    if (showUpdateBanner) {
+                    Surface(
+                        color = Color(0xFF16A34A),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = updateConfig?.title?.takeIf { it.isNotBlank() } ?: "يتوفر تحديث جديد للتطبيق",
+                                color = Color.White,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Button(
+                                onClick = {
+                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(updateConfig!!.url))
+                                    context.startActivity(intent)
+                                }
+                            ) {
+                                Text("تحديث")
+                            }
+                        }
+                    }
+                }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
