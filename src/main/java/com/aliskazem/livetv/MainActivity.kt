@@ -5712,7 +5712,19 @@ private fun MatchesAndStandingsView(
             isRefreshing = false
         }
     }
+val hasLiveMatches = remember(matches) {
+    matches.any { it.status == MatchFeedStatus.LIVE || it.status == MatchFeedStatus.HALFTIME }
+}
 
+LaunchedEffect(selectedDayKey, hasLiveMatches) {
+    loadMatches(manual = false)
+
+    while (isActive) {
+        val pollIntervalMs = if (hasLiveMatches) 12_000L else 60_000L
+        delay(pollIntervalMs)
+        loadMatches(manual = false)
+    }
+}
     fun loadStandings(code: String) {
         scope.launch {
             val cachedRows = loadStandingsCache(context, code)
