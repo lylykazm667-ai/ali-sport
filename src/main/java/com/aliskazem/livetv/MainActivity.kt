@@ -5719,7 +5719,7 @@ val hasLiveMatches = remember(matches) {
 LaunchedEffect(selectedDayKey, hasLiveMatches) {
     loadMatches(manual = false)
 
-    while (isActive) {
+    while (true) {
         val pollIntervalMs = if (hasLiveMatches) 12_000L else 60_000L
         delay(pollIntervalMs)
         loadMatches(manual = false)
