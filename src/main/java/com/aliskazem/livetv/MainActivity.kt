@@ -4157,7 +4157,7 @@ private fun BottomPromoBanner(
             if (isArabic) "للتواصل وطلب إعلان أسبوعي داخل التطبيق" else "Contact to book a weekly ad inside the app"
         }
     }
-    val linkUrl = bottomAd.targetUrl.trim().orEmpty()
+    val linkUrl = bottomAd.targetUrl?.trim().orEmpty()
 
     Box(
         modifier = modifier
