@@ -4385,7 +4385,7 @@ DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUr
         override fun onPlayerError(error: PlaybackException) {
             val url = activeStreamUrl ?: return
 
-            // إعادة محاولة واحدة فقط لنفس السيرفر قبل التفكير بالتبديل
+        
             if (sameServerRetryCount < 1) {
                 sameServerRetryCount++
                 sharedExoPlayer.stop()
