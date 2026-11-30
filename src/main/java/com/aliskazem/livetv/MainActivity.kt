@@ -6588,14 +6588,6 @@ private fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): Matc
     if (match.status == MatchFeedStatus.HALFTIME) {
         return MatchStatusBadge(if (isArabic) "انتهاء الشوط الأول" else "HT", isLive = true)
     }
-    if (match.status == MatchFeedStatus.LIVE) {
-        val rawText = match.statusText.trim().takeIf { it.isNotBlank() }?.let {
-            if (it.equals("LIVE", ignoreCase = true) || it.equals("مباشر", ignoreCase = true)) null else it
-        }
-        if (rawText != null) {
-            return MatchStatusBadge(label = rawText, isLive = true)
-        }
-    }
 
     val startInstant = try {
         Instant.parse(match.utcIso)
@@ -6628,7 +6620,6 @@ private fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): Matc
 
     return MatchStatusBadge(if (isArabic) "لم تبدأ" else "NS", isLive = false)
 }
-
 
 @Composable
 private fun TopNavTab(
