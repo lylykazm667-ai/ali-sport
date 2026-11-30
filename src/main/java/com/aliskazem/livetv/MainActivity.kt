@@ -113,6 +113,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.alikazem.livetv.BuildConfig
 
 private const val FOOTBALL_DATA_API_KEY = "b11ae4a8257e485a83389f1ef51b8df8"
 private val REGIONAL_API_FOOTBALL_KEYS = listOf(
@@ -123,6 +124,7 @@ private val SEASONS_TO_TRY = listOf(2026, 2025)
 
 private const val REMOTE_CHANNELS_JSON_URL =
     "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/refs/heads/main/channels.json"
+private const val REMOTE_UPDATE_URL = "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/update.json"
 private const val CHANNELS_CACHE_PREFS = "alikazem_channels_cache"
 private const val CHANNELS_CACHE_KEY = "channels_json_v2"
 private const val MATCHES_CACHE_KEY = "matches_feed_cache_v3"
