@@ -4265,8 +4265,30 @@ fun AliKazemSportApp(
     value = fetchRemoteUpdateConfig(REMOTE_UPDATE_URL)
 }
 
+val currentVersionCode = remember(context) {
+    try {
+        val pInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.packageManager.getPackageInfo(
+                context.packageName,
+                PackageManager.PackageInfoFlags.of(0L)
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            context.packageManager.getPackageInfo(context.packageName, 0)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            pInfo.longVersionCode.toInt()
+        } else {
+            @Suppress("DEPRECATION")
+            pInfo.versionCode
+        }
+    } catch (_: Exception) {
+        0
+    }
+}
+
 val showUpdateBanner = updateConfig?.let { cfg ->
-    cfg.enabled && cfg.latestVersionCode > BuildConfig.VERSION_CODE && cfg.url.isNotBlank()
+    cfg.enabled && cfg.latestVersionCode > currentVersionCode && cfg.url.isNotBlank()
 } == true
 
     val liveCategories = remoteConfig.categories
