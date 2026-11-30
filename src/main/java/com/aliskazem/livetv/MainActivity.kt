@@ -4159,25 +4159,25 @@ private fun BottomPromoBanner(
     }
     val linkUrl = bottomAd.targetUrl?.trim().orEmpty()
 
-    Surface(
+        Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 8.dp)
-            .let { base ->
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color(0xFF0F1A15))
+            .border(1.dp, Color(0xFF1F4D36), RoundedCornerShape(18.dp))
+            .then(
                 if (linkUrl.isNotEmpty()) {
-                    base.clickable {
+                    Modifier.clickable {
                         try {
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(linkUrl)))
                         } catch (_: Exception) {
                         }
                     }
                 } else {
-                    base
+                    Modifier
                 }
-            },
-        shape = RoundedCornerShape(18.dp),
-        color = Color(0xFF0F1A15),
-        border = BorderStroke(1.dp, Color(0xFF1F4D36))
+            )
     ) {
         Row(
             modifier = Modifier
@@ -4225,7 +4225,6 @@ private fun BottomPromoBanner(
             }
         }
     }
-}
 
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
