@@ -4225,6 +4225,7 @@ private fun BottomPromoBanner(
             }
         }
     }
+}
 
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
