@@ -6544,7 +6544,7 @@ private fun MatchesAndStandingsView(
                                         modifier = Modifier.size(22.dp)
                                     )
 
-                Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = playerLbl,
                     color = TextWhite,
@@ -6584,6 +6584,8 @@ private fun MatchesAndStandingsView(
             }
         }
     }
+}
+}
 }
 }
 }
