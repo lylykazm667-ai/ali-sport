@@ -4141,93 +4141,88 @@ val todayStr = currentBaghdadTodayKey()
 @Composable
 private fun BottomPromoBanner(
     bottomAd: BottomAdConfig,
-    isArabic: Boolean
+    isArabic: Boolean,
+    modifier: Modifier = Modifier
 ) {
     if (!bottomAd.enabled) return
 
     val context = LocalContext.current
-    val mainTitle = bottomAd.title.ifBlank { bottomAd.placeholderTitle }
-    val subTitle = bottomAd.subtitle.ifBlank { bottomAd.placeholderSubtitle }
-    val hasTargetLink = !bottomAd.targetUrl.isNullOrBlank()
+    val displayTitle = bottomAd.title.ifBlank {
+        bottomAd.placeholderTitle.ifBlank {
+            if (isArabic) "مساحة إعلانية متاحة" else "Ad Space Available"
+        }
+    }
+    val displaySubtitle = bottomAd.subtitle.ifBlank {
+        bottomAd.placeholderSubtitle.ifBlank {
+            if (isArabic) "للتواصل وطلب إعلان أسبوعي داخل التطبيق" else "Contact to book a weekly ad inside the app"
+        }
+    }
+    val linkUrl = bottomAd.targetUrl?.trim().orEmpty()
 
-    Row(
-        modifier = Modifier
+    Surface(
+        modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(PanelBg)
-            .border(1.dp, BorderGreen, RoundedCornerShape(16.dp))
-            .then(
-                if (hasTargetLink) {
-                    Modifier.clickable {
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .let { base ->
+                if (linkUrl.isNotEmpty()) {
+                    base.clickable {
                         try {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(bottomAd.targetUrl)))
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(linkUrl)))
                         } catch (_: Exception) {
                         }
                     }
                 } else {
-                    Modifier
+                    base
                 }
-            )
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+            },
+        shape = RoundedCornerShape(18.dp),
+        color = Color(0xFF0F1A15),
+        border = BorderStroke(1.dp, Color(0xFF1F4D36))
     ) {
-        Box(
+        Row(
             modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(ActiveGreen.copy(alpha = 0.16f))
-                .border(1.dp, ActiveGreen.copy(alpha = 0.45f), RoundedCornerShape(10.dp)),
-            contentAlignment = Alignment.Center
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            if (!bottomAd.bannerUrl.isNullOrBlank()) {
-                RemoteCrestBadge(
-                    crestUrl = bottomAd.bannerUrl,
-                    fallbackLabel = "AK",
-                    modifier = Modifier.fillMaxSize()
-                )
-            } else {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 12.dp)
+            ) {
                 Text(
-                    text = "AK",
-                    color = ActiveGreen,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 14.sp
+                    text = displayTitle,
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
-            }
-        }
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = mainTitle,
-                color = TextWhite,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (subTitle.isNotBlank()) {
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = subTitle,
-                    color = TextMuted,
-                    fontSize = 10.sp,
+                    text = displaySubtitle,
+                    color = Color(0xFF9AA5A0),
+                    fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-        }
 
-        if (hasTargetLink) {
-            Text(
-                text = if (isArabic) "فتح" else "Open",
-                color = ActiveGreen,
-                fontWeight = FontWeight.Bold,
-                fontSize = 11.sp,
+            Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(ActiveGreen.copy(alpha = 0.14f))
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-            )
+                    .size(38.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color(0xFF00A896)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "AK",
+                    color = Color.White,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+            }
         }
     }
 }
