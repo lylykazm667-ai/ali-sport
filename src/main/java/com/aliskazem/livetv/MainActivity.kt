@@ -6581,23 +6581,20 @@ private fun MatchesAndStandingsView(
 }
 
 private data class MatchStatusBadge(val label: String, val isLive: Boolean)
-
 private fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): MatchStatusBadge {
     if (match.status == MatchFeedStatus.FINISHED) {
         return MatchStatusBadge(if (isArabic) "انتهت" else "FT", isLive = false)
     }
     if (match.status == MatchFeedStatus.HALFTIME) {
-        return MatchStatusBadge(if (isArabic) "استراحة" else "HT", isLive = true)
+        return MatchStatusBadge(if (isArabic) "انتهاء الشوط الأول" else "HT", isLive = true)
     }
     if (match.status == MatchFeedStatus.LIVE) {
-        val minText = match.minute?.takeIf { it.isNotBlank() }?.let {
-            if (it.endsWith("'") || it.contains("+")) it else "$it'"
+        val rawText = match.statusText.trim().takeIf { it.isNotBlank() }?.let {
+            if (it.equals("LIVE", ignoreCase = true) || it.equals("مباشر", ignoreCase = true)) null else it
         }
-        return MatchStatusBadge(
-            label = if (minText != null) (if (isArabic) "مباشر $minText" else "LIVE $minText")
-            else (if (isArabic) "مباشر" else "LIVE"),
-            isLive = true
-        )
+        if (rawText != null) {
+            return MatchStatusBadge(label = rawText, isLive = true)
+        }
     }
 
     val startInstant = try {
@@ -6613,14 +6610,14 @@ private fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): Matc
             return when {
                 elapsedMinutes <= 47 -> {
                     val m = elapsedMinutes.coerceAtLeast(1)
-                    MatchStatusBadge(if (isArabic) "مباشر $m'" else "LIVE $m'", isLive = true)
+                    MatchStatusBadge(if (isArabic) "$m'" else "$m'", isLive = true)
                 }
                 elapsedMinutes in 48..62 -> {
-                    MatchStatusBadge(if (isArabic) "استراحة" else "HT", isLive = true)
+                    MatchStatusBadge(if (isArabic) "انتهاء الشوط الأول" else "HT", isLive = true)
                 }
                 elapsedMinutes in 63..115 -> {
-                    val m = (elapsedMinutes - 15).coerceAtLeast(46).coerceAtMost(90)
-                    MatchStatusBadge(if (isArabic) "مباشر $m'" else "LIVE $m'", isLive = true)
+                    val m = (elapsedMinutes - 15).coerceIn(46, 90)
+                    MatchStatusBadge(if (isArabic) "$m'" else "$m'", isLive = true)
                 }
                 else -> {
                     MatchStatusBadge(if (isArabic) "انتهت" else "FT", isLive = false)
@@ -6629,8 +6626,9 @@ private fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): Matc
         }
     }
 
-    return MatchStatusBadge(if (isArabic) "لم تبدأ" else "Upcoming", isLive = false)
+    return MatchStatusBadge(if (isArabic) "لم تبدأ" else "NS", isLive = false)
 }
+
 
 @Composable
 private fun TopNavTab(
