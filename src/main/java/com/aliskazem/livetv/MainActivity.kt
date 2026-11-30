@@ -6602,6 +6602,16 @@ private fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): Matc
         return MatchStatusBadge(if (isArabic) "انتهاء الشوط الأول" else "HT", isLive = true)
     }
 
+    val rawMinute = match.minute?.trim().orEmpty()
+    if (rawMinute.isNotBlank() && rawMinute != "-" && rawMinute != "null") {
+        val formattedMinute = if (rawMinute.endsWith("'") || rawMinute.endsWith("’") || rawMinute.contains("+")) {
+            rawMinute
+        } else {
+            "$rawMinute'"
+        }
+        return MatchStatusBadge(formattedMinute, isLive = true)
+    }
+
     val startInstant = try {
         Instant.parse(match.utcIso)
     } catch (_: Exception) {
@@ -6613,16 +6623,16 @@ private fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): Matc
         val elapsedMinutes = java.time.Duration.between(startInstant, nowInstant).toMinutes()
         if (elapsedMinutes >= 0) {
             return when {
-                elapsedMinutes <= 47 -> {
+                elapsedMinutes <= 45 -> {
                     val m = elapsedMinutes.coerceAtLeast(1)
-                    MatchStatusBadge(if (isArabic) "${m}'" else "${m}'", isLive = true)
+                    MatchStatusBadge("$m'", isLive = true)
                 }
-                elapsedMinutes in 48..62 -> {
+                elapsedMinutes in 46..60 -> {
                     MatchStatusBadge(if (isArabic) "انتهاء الشوط الأول" else "HT", isLive = true)
                 }
-                elapsedMinutes in 63..115 -> {
+                elapsedMinutes in 61..105 -> {
                     val m = (elapsedMinutes - 15).coerceIn(46, 90)
-                    MatchStatusBadge(if (isArabic) "${m}'" else "${m}'", isLive = true)
+                    MatchStatusBadge("$m'", isLive = true)
                 }
                 else -> {
                     MatchStatusBadge(if (isArabic) "انتهت" else "FT", isLive = false)
