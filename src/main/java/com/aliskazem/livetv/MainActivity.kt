@@ -6643,7 +6643,7 @@ private fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): Matc
                     MatchStatusBadge(if (isArabic) "بين الشوطين" else "HT", isLive = true)
                 }
                 else -> {
-                    val m = (elapsedMinutes - 15).coerceAtLeast(46)
+                    val m = (elapsedMinutes - 20).coerceAtLeast(46)
                     MatchStatusBadge("$m'", isLive = true)
                 }
             }
