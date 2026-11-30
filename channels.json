@@ -9,9 +9,10 @@
   "placeholderTitle": "تابع حسابي على تيك توك",
   "placeholderSubtitle": "أهداف ولقطات رياضية أولاً بأول"
 },
-  "teamOverrides": {
+    "teamOverrides": {
     "manchester united": "مانشستر يونايتد",
-    "real madrid": "ريال مدريد"
+    "real madrid": "ريال مدريد",
+    "espanyol": "إسبانيول"
   },
   "playerOverrides": {
     "kylian mbappe": "كيليان مبابي",
