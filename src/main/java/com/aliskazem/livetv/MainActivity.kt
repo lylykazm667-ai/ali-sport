@@ -4505,8 +4505,8 @@ val showUpdateBanner = updateConfig?.let { cfg ->
                     }
                 )
             } else {
-                Column(modifier = Modifier.fillMaxSize()) {
-                                    if (showUpdateBanner) {
+                            Column(modifier = Modifier.fillMaxSize()) {
+                if (showUpdateBanner) {
                     Surface(
                         color = Color(0xFF16A34A),
                         modifier = Modifier
