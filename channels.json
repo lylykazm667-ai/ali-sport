@@ -12,7 +12,9 @@
     "teamOverrides": {
     "manchester united": "مانشستر يونايتد",
     "real madrid": "ريال مدريد",
-    "espanyol": "إسبانيول"
+    "espanyol": "إسبانيول",
+    "rcd espanyol": "إسبانيول",
+    "espanyol de barcelona": "إسبانيول"
   },
   "playerOverrides": {
     "kylian mbappe": "كيليان مبابي",
