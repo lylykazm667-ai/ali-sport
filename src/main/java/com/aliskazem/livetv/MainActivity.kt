@@ -4629,7 +4629,9 @@ Box(
             BottomPromoBanner(
         bottomAd = remoteConfig.bottomAd,
         isArabic = isArabic,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+    .fillMaxWidth()
+    .align(Alignment.BottomCenter)
     )
     }
 }
