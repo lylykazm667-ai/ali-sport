@@ -237,12 +237,12 @@ data class ScorerRowItem(
 )
 data class BottomAdConfig(
     val enabled: Boolean = true,
-    val title: String = "علي كاظم سبورت — بث مباشر ونتائج لحظية",
-    val subtitle: String = "تابع قنوات الرياضة وترتيب الدوريات أولاً بأول",
+    val title: String = "مساحة إعلانية متاحة",
+    val subtitle: String = "للتواصل وطلب إعلان أسبوعي داخل التطبيق",
     val bannerUrl: String? = null,
     val targetUrl: String? = "https://t.me/Alikazem200",
-    val placeholderTitle: String = "متابعة المباريات والبث المباشر",
-    val placeholderSubtitle: String = "نتائج لحظية وجداول ترتيب لكل عشاق الرياضة"
+    val placeholderTitle: String = "مساحة إعلانية متاحة",
+    val placeholderSubtitle: String = "للتواصل وطلب إعلان أسبوعي داخل التطبيق"
 )
 data class MatchEventDetail(
     val minute: String,
