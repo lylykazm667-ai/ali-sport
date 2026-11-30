@@ -4122,7 +4122,7 @@ val todayStr = currentBaghdadTodayKey()
         setContent {
             MaterialTheme(
                 colorScheme = darkColorScheme(
-                    primary = ActiveGreen,
+                primary = ActiveGreen,
                     background = ScreenBg,
                     surface = PanelBg
                 )
@@ -4134,6 +4134,100 @@ val todayStr = currentBaghdadTodayKey()
                     accounts = SOCIAL_ACCOUNTS
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun BottomPromoBanner(
+    bottomAd: BottomAdConfig,
+    isArabic: Boolean
+) {
+    if (!bottomAd.enabled) return
+
+    val context = LocalContext.current
+    val mainTitle = bottomAd.title.ifBlank { bottomAd.placeholderTitle }
+    val subTitle = bottomAd.subtitle.ifBlank { bottomAd.placeholderSubtitle }
+    val hasTargetLink = !bottomAd.targetUrl.isNullOrBlank()
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(PanelBg)
+            .border(1.dp, BorderGreen, RoundedCornerShape(16.dp))
+            .then(
+                if (hasTargetLink) {
+                    Modifier.clickable {
+                        try {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(bottomAd.targetUrl)))
+                        } catch (_: Exception) {
+                        }
+                    }
+                } else {
+                    Modifier
+                }
+            )
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(ActiveGreen.copy(alpha = 0.16f))
+                .border(1.dp, ActiveGreen.copy(alpha = 0.45f), RoundedCornerShape(10.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            if (!bottomAd.bannerUrl.isNullOrBlank()) {
+                RemoteCrestBadge(
+                    crestUrl = bottomAd.bannerUrl,
+                    fallbackLabel = "AK",
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                Text(
+                    text = "AK",
+                    color = ActiveGreen,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 14.sp
+                )
+            }
+        }
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = mainTitle,
+                color = TextWhite,
+                fontWeight = FontWeight.Bold,
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (subTitle.isNotBlank()) {
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = subTitle,
+                    color = TextMuted,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+
+        if (hasTargetLink) {
+            Text(
+                text = if (isArabic) "فتح" else "Open",
+                color = ActiveGreen,
+                fontWeight = FontWeight.Bold,
+                fontSize = 11.sp,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(ActiveGreen.copy(alpha = 0.14f))
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+            )
         }
     }
 }
