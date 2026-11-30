@@ -4624,11 +4624,11 @@ Box(
                     }
     }
     }
-    Spacer(modifier = Modifier.height(8.dp))
-BottomPromoBanner(
-    bottomAd = remoteConfig.bottomAd,
-    isArabic = isArabic
-)
+        BottomPromoBanner(
+        bottomAd = remoteConfig.bottomAd,
+        isArabic = isArabic,
+        modifier = Modifier.align(Alignment.BottomCenter)
+    )
     }
 }
     }
