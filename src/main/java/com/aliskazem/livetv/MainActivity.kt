@@ -236,11 +236,11 @@ data class ScorerRowItem(
     val assists: Int = 0
 )
 data class BottomAdConfig(
-    val enabled: Boolean = false,
-    val title: String = "",
-    val subtitle: String = "",
+    val enabled: Boolean = true,
+    val title: String = "علي كاظم سبورت — بث مباشر ونتائج لحظية",
+    val subtitle: String = "تابع قنوات الرياضة وترتيب الدوريات أولاً بأول",
     val bannerUrl: String? = null,
-    val targetUrl: String? = null,
+    val targetUrl: String? = "https://t.me/Alikazem200",
     val placeholderTitle: String = "متابعة المباريات والبث المباشر",
     val placeholderSubtitle: String = "نتائج لحظية وجداول ترتيب لكل عشاق الرياضة"
 )
