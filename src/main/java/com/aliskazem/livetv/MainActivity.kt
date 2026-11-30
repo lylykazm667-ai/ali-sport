@@ -4635,7 +4635,6 @@ Box(
     )
     }
     }
-  }
 }
 
 @Composable
