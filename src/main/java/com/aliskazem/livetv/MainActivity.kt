@@ -4157,15 +4157,15 @@ private fun BottomPromoBanner(
             if (isArabic) "للتواصل وطلب إعلان أسبوعي داخل التطبيق" else "Contact to book a weekly ad inside the app"
         }
     }
-    val linkUrl = bottomAd.targetUrl?.trim().orEmpty()
+    val linkUrl = bottomAd.targetUrl.trim().orEmpty()
 
-        Box(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color(0xFF0F1A15))
-            .border(1.dp, Color(0xFF1F4D36), RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(22.dp))
+            .background(Color(0xFF141E19))
+            .border(1.dp, Color(0xFF284736), RoundedCornerShape(22.dp))
             .then(
                 if (linkUrl.isNotEmpty()) {
                     Modifier.clickable {
@@ -4202,7 +4202,7 @@ private fun BottomPromoBanner(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = displaySubtitle,
-                    color = Color(0xFF9AA5A0),
+                    color = Color(0xFF9AA8A0),
                     fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -4213,14 +4213,16 @@ private fun BottomPromoBanner(
                 modifier = Modifier
                     .size(38.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0xFF00A896)),
+                    .background(Color(0xFF1B4332))
+                    .border(1.dp, Color(0xFF2D6A4F), RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "AK",
-                    color = Color.White,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.ExtraBold
+                    color = Color(0xFF2ECC71),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1
                 )
             }
         }
