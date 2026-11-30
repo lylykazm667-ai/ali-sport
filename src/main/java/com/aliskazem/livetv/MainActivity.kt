@@ -4588,7 +4588,7 @@ Box(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    when (selectedTab) {
+                                        when (selectedTab) {
                         2 -> {
                             if (activeCategory == null) {
                                 CategoriesGridView(
@@ -4616,13 +4616,17 @@ Box(
                                 )
                             }
                         }
-                        1 -> MatchesAndStandingsView(
-                                            fallbackMatches = fallbackMatches,
-                remoteConfig = remoteConfig,
-                isArabic = isArabic
-            )
-        }
-        else -> AccountsTabView(accounts = accounts)
+                        1 -> {
+                            MatchesAndStandingsView(
+                                fallbackMatches = fallbackMatches,
+                                remoteConfig = remoteConfig,
+                                isArabic = isArabic
+                            )
+                        }
+                        else -> {
+                            AccountsTabView(accounts = accounts)
+                        }
+                    }
     }
     }
     Box(
