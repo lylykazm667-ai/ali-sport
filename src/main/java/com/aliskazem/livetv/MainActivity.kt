@@ -4544,7 +4544,15 @@ DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUr
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
-
+Box(
+    modifier = Modifier
+        .fillMaxSize()
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(bottom = 74.dp)
+    ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -4609,21 +4617,28 @@ DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUr
                             }
                         }
                         1 -> MatchesAndStandingsView(
-                            fallbackMatches = fallbackMatches,
-                            remoteConfig = remoteConfig,
-                            isArabic = isArabic
-                        )
-                        else -> AccountsTabView(accounts = accounts)
-                    }
-                            Spacer(modifier = Modifier.height(10.dp))
+                                            fallbackMatches = fallbackMatches,
+                remoteConfig = remoteConfig,
+                isArabic = isArabic
+            )
+        }
+        else -> AccountsTabView(accounts = accounts)
+    }
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .align(Alignment.BottomCenter)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+    ) {
         BottomPromoBanner(
             bottomAd = remoteConfig.bottomAd,
             isArabic = isArabic
         )
-                }
-            }
-        }
     }
+}
+    }
+  }
 }
 
 @Composable
