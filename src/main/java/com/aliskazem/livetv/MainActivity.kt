@@ -4634,7 +4634,6 @@ Box(
     .align(Alignment.BottomCenter)
     )
     }
-}
     }
   }
 }
