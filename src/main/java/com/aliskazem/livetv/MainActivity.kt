@@ -3239,7 +3239,7 @@ private fun groupMatchesByLeagueOrdered(
     val sortedKeys = grouped.keys.sortedWith { k1, k2 ->
         val p1 = customPriorities[k1?.uppercase(Locale.ROOT)] ?: LEAGUE_ORDER_PRIORITY[k1] ?: 99
         val p2 = customPriorities[k2?.uppercase(Locale.ROOT)] ?: LEAGUE_ORDER_PRIORITY[k2] ?: 99
-        if (p1 != p2) p1.compareTo(p2) else k1.compareTo(k2)
+        if (p1 != p2) p1.compareTo(p2) else (k1 ?: "").compareTo(k2 ?: "")
     }
 
     val entries = mutableListOf<MatchFeedListEntry>()
