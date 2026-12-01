@@ -492,24 +492,34 @@
   "name": "Alrabiaa Sport",
   "logoAssetName": "alrabiaa_sport",
   "badgeText": "ALRABIAA",
-  "channels": [
-    {
-      "id": "rabiaa-1",
-      "name": "Alrabiaa Sport 1",
-      "url": "http://live.lynxiptv.xyz/live/113303733235/KJwkWKKXpK/222599.m3u8",
-      "backupUrl": "http://live.lynxiptv.xyz/live/113303733235/KJwkWKKXpK/222598.m3u8",
-      "logoAssetName": "alr1",
-      "badgeText": "ALRABIAA 1"
-    },
-    {
-      "id": "rabiaa-2",
-      "name": "Alrabiaa Sport 2",
-      "url": "http://live.lynxiptv.xyz/live/113303733235/KJwkWKKXpK/222601.m3u8",
-      "backupUrl": null,
-      "logoAssetName": "alr2",
-      "badgeText": "ALRABIAA 2"
-    }
-  ]
+   "channels": [
+        {
+          "id": "rabiaa-1",
+          "name": "Alrabiaa Sport 1",
+          "url": "http://live.lynxiptv.xyz/live/113303733235/KJwkWKKXpK/222599.m3u8",
+          "backupUrl": "http://live.lynxiptv.xyz/live/113303733235/KJwkWKKXpK/222598.m3u8",
+          "logoAssetName": "alr1",
+          "badgeText": "ALRABIAA 1"
+        },
+        {
+          "id": "rabiaa-2",
+          "name": "Alrabiaa Sport 2",
+          "url": "http://live.lynxiptv.xyz/live/113303733235/KJwkWKKXpK/222601.m3u8",
+          "backupUrl": "http://live.lynxiptv.xyz/live/113303733235/KJwkWKKXpK/222600.m3u8",
+          "servers": [
+            {
+              "url": "http://live.lynxiptv.xyz/live/113303733235/KJwkWKKXpK/222601.m3u8",
+              "active": true
+            },
+            {
+              "url": "http://live.lynxiptv.xyz/live/113303733235/KJwkWKKXpK/222600.m3u8",
+              "active": true
+            }
+          ],
+          "logoAssetName": "alr2",
+          "badgeText": "ALRABIAA 2"
+        }
+      ]
 },
     {
       "id": "SPORTS_MIX",
