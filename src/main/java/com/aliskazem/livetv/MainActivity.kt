@@ -241,7 +241,7 @@ data class BottomAdConfig(
     val enabled: Boolean = true,
     val title: String = "مساحة إعلانية متاحة",
     val subtitle: String = "للتواصل وطلب إعلان أسبوعي داخل التطبيق",
-    val bannerUrl: String? = null,
+    val bannerUri: String? = null,
     val targetUrl: String? = "https://t.me/Alikazem200",
     val placeholderTitle: String = "مساحة إعلانية متاحة",
     val placeholderSubtitle: String = "للتواصل وطلب إعلان أسبوعي داخل التطبيق"
