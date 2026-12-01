@@ -3930,45 +3930,45 @@ class MainActivity : ComponentActivity() {
             badgeBg = Color(0xFF0A1710)
         )
     )
-
+        
 val rabiaaChannels = listOf(
     ChannelItem(
         id = "rabiaa-1",
         name = "Alrabiaa Sport 1",
-        url = "http://8k26.site:80/Amerpro1/MS754XT/1027475",
-        backupUrl = "http://8k26.site:80/Amerpro1/MS754XT/1027475",
+        url = "http://lk26.sito:80/Amerpro1/M5754KT/1027475",
+        backupUrl = "http://lk26.sito:80/Amerpro1/M5754KT/1027475",
         servers = listOf(
             StreamServerOption(
-                url = "http://8k26.site:80/Amerpro1/MS754XT/1027475",
+                url = "http://lk26.sito:80/Amerpro1/M5754KT/1027475",
                 active = true
             ),
             StreamServerOption(
-                url = "http://8k26.site:80/Amerpro1/MS754XT/1027475",
+                url = "http://live.lynxiptv.xyz/live/113303733235/KJwkWKKXpK/222598.m3u8",
                 active = true
             )
         ),
-        logoAssetName = "alr1",
-        badgeText = "الرابعة 1",
-        badgeBg = Color(0xFF0B1C14)
+        logoAssetName = "air1",
+        badgeText = "1 الرابع",
+        badgeBg = Color(0xFF051C14)
     ),
     ChannelItem(
         id = "rabiaa-2",
         name = "Alrabiaa Sport 2",
-        url = "http://8k26.site:80/Amerpro1/MS754XT/1027474",
-        backupUrl = "http://8k26.site:80/Amerpro1/MS754XT/1027474",
+        url = "http://lk26.sito:80/Amerpro1/M5754KT/1027474",
+        backupUrl = "http://lk26.sito:80/Amerpro1/M5754KT/1027474",
         servers = listOf(
             StreamServerOption(
-                url = "http://8k26.site:80/Amerpro1/MS754XT/1027474",
+                url = "http://lk26.sito:80/Amerpro1/M5754KT/1027474",
                 active = true
             ),
             StreamServerOption(
-                url = "http://8k26.site:80/Amerpro1/MS754XT/1027474",
+                url = "http://lk26.sito:80/Amerpro1/M5754KT/1027474",
                 active = true
             )
         ),
-                logoAssetName = "alr2",
-        badgeText = "الرابعة 2",
-        badgeBg = Color(0xFF001C14)
+        logoAssetName = "air2",
+        badgeText = "2 الرابع",
+        badgeBg = Color(0xFF051C14)
     )
 )
 
