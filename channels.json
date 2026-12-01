@@ -187,10 +187,10 @@
           "id": "bein-10",
           "name": "beIN Sport HD",
           "url": "http://link4king.xyz:8080/NsIbRaCHiD@2026/puksMLBPBxNo4LR/239672",
-          "backupUrl": "http://a.norzro.cfd/live/8667593288/2505245402/212314.m3u8",
+          "backupUrl": "http://link4king.xyz:8080/NsIbRaCHiD@2026/puksMLBPBxNo4LR/237786",
           "servers": [
             { "url": "http://link4king.xyz:8080/NsIbRaCHiD@2026/puksMLBPBxNo4LR/239672", "active": true },
-            { "url": "http://a.norzro.cfd/live/8667593288/2505245402/212314.m3u8", "active": true }
+            { "url": "http://link4king.xyz:8080/NsIbRaCHiD@2026/puksMLBPBxNo4LR/237786", "active": true }
           ],
           "logoAssetName": "bs10",
           "badgeText": "beIN HD"
