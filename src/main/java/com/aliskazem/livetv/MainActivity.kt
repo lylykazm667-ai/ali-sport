@@ -1057,11 +1057,15 @@ private fun parseChannelServers(
 }
 private fun parseBottomAdConfig(obj: JSONObject?): BottomAdConfig {
     if (obj == null) return BottomAdConfig()
+    val rawUri = obj.optString("bannerUri", "").trim()
+        .ifBlank { obj.optString("bannerUrl", "").trim() }
+        .takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) }
+
     return BottomAdConfig(
         enabled = obj.optBoolean("enabled", false),
         title = obj.optString("title", "").trim(),
         subtitle = obj.optString("subtitle", "").trim(),
-        bannerUrl = obj.optString("bannerUrl", "").trim().takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) },
+        bannerUri = rawUri,
         targetUrl = obj.optString("targetUrl", "").trim().takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) },
         placeholderTitle = obj.optString("placeholderTitle", "متابعة المباريات والبث المباشر").trim()
             .ifBlank { "متابعة المباريات والبث المباشر" },
