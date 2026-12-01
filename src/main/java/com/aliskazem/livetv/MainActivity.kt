@@ -4166,8 +4166,21 @@ private fun BottomPromoBanner(
     val linkUrl = bottomAd.targetUrl?.trim().orEmpty()
 
     val rawBanner = bottomAd.bannerUri?.trim().orEmpty()
+    val cleanDrawableName = rawBanner
+        .substringAfterLast("/")
+        .substringBeforeLast(".")
+        .trim()
+
+    val drawableResId = remember(cleanDrawableName) {
+        if (cleanDrawableName.isNotEmpty() && !rawBanner.startsWith("http", ignoreCase = true)) {
+            context.resources.getIdentifier(cleanDrawableName, "drawable", context.packageName)
+        } else {
+            0
+        }
+    }
+
     val imageUrl = when {
-        rawBanner.isEmpty() -> ""
+        drawableResId != 0 || rawBanner.isEmpty() -> ""
         rawBanner.startsWith("http://", ignoreCase = true) || rawBanner.startsWith("https://", ignoreCase = true) -> rawBanner
         rawBanner.endsWith(".png", ignoreCase = true) || rawBanner.endsWith(".jpg", ignoreCase = true) || rawBanner.endsWith(".jpeg", ignoreCase = true) ->
             "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/$rawBanner"
@@ -4250,7 +4263,14 @@ private fun BottomPromoBanner(
                 contentAlignment = Alignment.Center
             ) {
                 val bmp = loadedBitmap
-                if (bmp != null) {
+                if (drawableResId != 0) {
+                    Image(
+                        painter = painterResource(id = drawableResId),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else if (bmp != null) {
                     Image(
                         bitmap = bmp.asImageBitmap(),
                         contentDescription = null,
