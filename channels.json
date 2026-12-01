@@ -2,11 +2,11 @@
   "version": 2,
      "bottomAd": {
     "enabled": true,
-    "title": "تابع حسابي على تيك توك",
+    "title": "اضغط هنا لمتابعة حسابي على تيك توك",
     "subtitle": "أهداف، لقطات، بث مباشر أولاً بأول",
     "bannerUri": "f2",
     "targetUrl": "https://www.tiktok.com/@ali.kazem70",
-    "placeholderTitle": "تابع حسابي على تيك توك",
+    "placeholderTitle": "اضغط هنا لمتابعة حسابي على تيك توك",
     "placeholderSubtitle": "أهداف، لقطات، بث مباشر أولاً بأول"
   },
     "teamOverrides": {
