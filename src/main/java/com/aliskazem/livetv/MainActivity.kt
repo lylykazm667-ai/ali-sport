@@ -4161,6 +4161,32 @@ private fun BottomPromoBanner(
     }
     val linkUrl = bottomAd.targetUrl?.trim().orEmpty()
 
+    val rawBanner = bottomAd.bannerUri?.trim().orEmpty()
+    val imageUrl = when {
+        rawBanner.isEmpty() -> ""
+        rawBanner.startsWith("http://", ignoreCase = true) || rawBanner.startsWith("https://", ignoreCase = true) -> rawBanner
+        rawBanner.endsWith(".png", ignoreCase = true) || rawBanner.endsWith(".jpg", ignoreCase = true) || rawBanner.endsWith(".jpeg", ignoreCase = true) ->
+            "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/$rawBanner"
+        else -> "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/$rawBanner.png"
+    }
+
+    var loadedBitmap by remember(imageUrl) { mutableStateOf<Bitmap?>(null) }
+
+    LaunchedEffect(imageUrl) {
+        loadedBitmap = null
+        if (imageUrl.isNotEmpty()) {
+            withContext(Dispatchers.IO) {
+                try {
+                    URL(imageUrl).openStream().use { input ->
+                        loadedBitmap = BitmapFactory.decodeStream(input)
+                    }
+                } catch (_: Exception) {
+                    loadedBitmap = null
+                }
+            }
+        }
+    }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -4211,58 +4237,33 @@ private fun BottomPromoBanner(
                 )
             }
 
-            val rawBanner = remoteConfig.bottomAd?.bannerUrl?.trim().orEmpty()
-val imageUrl = when {
-    rawBanner.isEmpty() -> ""
-    rawBanner.startsWith("http://", ignoreCase = true) || rawBanner.startsWith("https://", ignoreCase = true) -> rawBanner
-    rawBanner.endsWith(".png", ignoreCase = true) || rawBanner.endsWith(".jpg", ignoreCase = true) || rawBanner.endsWith(".jpeg", ignoreCase = true) ->
-        "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/$rawBanner"
-    else -> "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/$rawBanner.png"
-}
-
-var loadedBitmap by remember(imageUrl) { mutableStateOf<Bitmap?>(null) }
-
-LaunchedEffect(imageUrl) {
-    loadedBitmap = null
-    if (imageUrl.isNotEmpty()) {
-        withContext(Dispatchers.IO) {
-            try {
-                URL(imageUrl).openStream().use { input ->
-                    loadedBitmap = BitmapFactory.decodeStream(input)
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color(0xFF103322))
+                    .border(1.dp, Color(0xFF28B96F), RoundedCornerShape(10.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                val bmp = loadedBitmap
+                if (bmp != null) {
+                    Image(
+                        bitmap = bmp.asImageBitmap(),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Text(
+                        text = "AK",
+                        color = Color(0xFF28ECC7),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1
+                    )
                 }
-            } catch (_: Exception) {
-                loadedBitmap = null
             }
         }
-    }
-}
-
-Box(
-    modifier = Modifier
-        .size(38.dp)
-        .clip(RoundedCornerShape(10.dp))
-        .background(Color(0xFF103322))
-        .border(1.dp, Color(0xFF28B96F), RoundedCornerShape(10.dp)),
-    contentAlignment = Alignment.Center
-) {
-    val bmp = loadedBitmap
-    if (bmp != null) {
-        Image(
-            bitmap = bmp.asImageBitmap(),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
-    } else {
-        Text(
-            text = "AK",
-            color = Color(0xFF28ECC7),
-            fontSize = 12.sp,
-            fontWeight = FontWeight.ExtraBold,
-            maxLines = 1
-        )
-    }
-}
     }
 }
 
