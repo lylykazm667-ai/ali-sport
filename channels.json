@@ -52,53 +52,50 @@
   },
   "categories": [
     {
-  "id": "BEIN",
-  "name": "beIN Sport",
-  "logoAssetName": "bein",
-  "badgeText": "beIN\nSPORTS",
-  "channels": [
-    {
-      "id": "bein-1",
-      "name": "beIN Sport 1",
-      "url": "http://neojtrneotp.top:8080/641777285919/c2c34ac271fc/25106",
-      "backupUrl": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7256",
-      "servers": [
-        { "url": "http://neojtrneotp.top:8080/641777285919/c2c34ac271fc/25106", "active": true },
-        { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7256", "active": true },
-        { "url": "http://neospaxy.top:8080/7911766163395/0b3b2d263325/25106", "active": true },
-        { "url": "http://1sn.ns1.name:18800/Jerrydg/pfDF67FK/3539", "active": true }
-      ],
-      "logoAssetName": "bs1",
-      "badgeText": "beIN 1"
-    },
-    {
-      "id": "bein-2",
-      "name": "beIN Sport 2",
-      "url": "http://neojtrneotp.top:8080/641777285919/c2c34ac271fc/25107",
-      "backupUrl": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/55414",
-      "servers": [
-        { "url": "http://neojtrneotp.top:8080/641777285919/c2c34ac271fc/25107", "active": true },
-        { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/55414", "active": true },
-        { "url": "http://neospaxy.top:8080/7911766163395/0b3b2d263325/25107", "active": true },
-        { "url": "http://1sn.ns1.name:18800/Jerrydg/pfDF67FK/562", "active": true }
-      ],
-      "logoAssetName": "bs2",
-      "badgeText": "beIN 2"
-    },
-    {
-      "id": "bein-3",
-      "name": "beIN Sport 3",
-      "url": "http://neojtrneotp.top:8080/641777285919/c2c34ac271fc/25108",
-      "backupUrl": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/64692",
-      "servers": [
-        { "url": "http://neojtrneotp.top:8080/641777285919/c2c34ac271fc/25108", "active": true },
-        { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/64692", "active": true },
-        { "url": "http://neospaxy.top:8080/7911766163395/0b3b2d263325/25108", "active": true },
-        { "url": "http://1sn.ns1.name:18800/Jerrydg/pfDF67FK/563", "active": true }
-      ],
-      "logoAssetName": "bs3",
-      "badgeText": "beIN 3"
-    },
+  "id": "bein-1",
+  "name": "beIN Sport 1",
+  "url": "http://neojtrneotp.top:8080/641777285919/c2c34ac271fc/25106",
+  "backupUrl": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7256",
+  "servers": [
+    { "url": "http://neojtrneotp.top:8080/641777285919/c2c34ac271fc/25106", "active": true },
+    { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7256", "active": true },
+    { "url": "http://neospaxy.top:8080/7911766163395/0b3b2d263325/25106", "active": true },
+    { "url": "http://1sn.ns1.name:18800/Jerrydg/pfDF67FK/3539", "active": true },
+    { "url": "http://vca.easy747.com:80/64GK9MT/089C456/551292", "active": true }
+  ],
+  "logoAssetName": "bs1",
+  "badgeText": "beIN 1"
+},
+{
+  "id": "bein-2",
+  "name": "beIN Sport 2",
+  "url": "http://neojtrneotp.top:8080/641777285919/c2c34ac271fc/25107",
+  "backupUrl": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/55414",
+  "servers": [
+    { "url": "http://neojtrneotp.top:8080/641777285919/c2c34ac271fc/25107", "active": true },
+    { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/55414", "active": true },
+    { "url": "http://neospaxy.top:8080/7911766163395/0b3b2d263325/25107", "active": true },
+    { "url": "http://1sn.ns1.name:18800/Jerrydg/pfDF67FK/562", "active": true },
+    { "url": "http://vca.easy747.com:80/64GK9MT/089C456/551293", "active": true }
+  ],
+  "logoAssetName": "bs2",
+  "badgeText": "beIN 2"
+},
+{
+  "id": "bein-3",
+  "name": "beIN Sport 3",
+  "url": "http://neojtrneotp.top:8080/641777285919/c2c34ac271fc/25108",
+  "backupUrl": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/64692",
+  "servers": [
+    { "url": "http://neojtrneotp.top:8080/641777285919/c2c34ac271fc/25108", "active": true },
+    { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/64692", "active": true },
+    { "url": "http://neospaxy.top:8080/7911766163395/0b3b2d263325/25108", "active": true },
+    { "url": "http://1sn.ns1.name:18800/Jerrydg/pfDF67FK/563", "active": true },
+    { "url": "http://vca.easy747.com:80/64GK9MT/089C456/987013", "active": true }
+  ],
+  "logoAssetName": "bs3",
+  "badgeText": "beIN 3"
+},
     {
       "id": "bein-4",
       "name": "beIN Sport 4",
