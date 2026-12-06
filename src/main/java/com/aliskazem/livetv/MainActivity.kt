@@ -6530,7 +6530,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                                 Text(gdLabel, color = gdColor, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
                                 Text(
                                     text = "${row.points}",
-                                    color = ActiveGreen,
+                                    color = SkyAccent,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     modifier = Modifier.width(30.dp),
@@ -6558,8 +6558,8 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(if (selected) ActiveGreen else PanelBg)
-                                .border(1.dp, if (selected) ActiveGreen else BorderGreen, RoundedCornerShape(12.dp))
+                                .background(if (selected) SkyAccent else PanelBg)
+                                .border(1.dp, if (selected) SkyAccent else BorderGreen, RoundedCornerShape(12.dp))
                                 .clickable { selectedScorerLeague = league }
                                 .padding(horizontal = 12.dp, vertical = 8.dp)
                         ) {
