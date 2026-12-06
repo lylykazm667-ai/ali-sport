@@ -5648,7 +5648,7 @@ private fun TeamSeasonScheduleDialog(
                         )
                         Text(
                             text = if (isArabic) "جدول مباريات الموسم" else "Season Schedule",
-                            color = ActiveGreen,
+                            color = SkyAccent,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -5674,7 +5674,7 @@ private fun TeamSeasonScheduleDialog(
 
                 if (isLoading) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = ActiveGreen)
+                        CircularProgressIndicator(color = SkyAccent)
                     }
                 } else if (fixtures.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
