@@ -399,6 +399,8 @@ private val LiveRed = Color(0xFFEF4444)
 private val YellowCardColor = Color(0xFFFACC15)
 private val TextWhite = Color(0xFFF3F6F4)
 private val TextMuted = Color(0xFF93A8CC)
+private val SkyAccent = Color(0xFF0EA5E9)
+private val SkyAccentSoft = Color(0xFF38BDF8)
 
 private val STANDING_LEAGUES = listOf(
     LeagueOption("PL", "الدوري الإنجليزي الممتاز", "Premier League"),
