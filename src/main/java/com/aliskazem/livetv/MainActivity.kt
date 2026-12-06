@@ -6926,19 +6926,19 @@ private fun CategoryChannelsGridView(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
-                    .background(ActiveGreen.copy(alpha = 0.16f))
+                    .background(SkyAccent.copy(alpha = 0.16f))
                     .clickable(onClick = onBackToCategories)
                     .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = if (isArabic) "رجوع" else "Back",
-                    tint = ActiveGreen,
+                   tint = SkyAccent,
                     modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = if (isArabic) "الباقات" else "Packages",
-                    color = ActiveGreen,
+                    color = SkyAccent,
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp
                 )
