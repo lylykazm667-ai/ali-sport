@@ -6594,7 +6594,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(9.dp))
-                            .background(if (!showAssistsMode) ActiveGreen else Color.Transparent)
+                            .background(if (!showAssistsMode) SkyAccent else Color.Transparent)
                             .clickable { showAssistsMode = false }
                             .padding(vertical = 7.dp),
                         contentAlignment = Alignment.Center
@@ -6610,7 +6610,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(9.dp))
-                            .background(if (showAssistsMode) ActiveGreen else Color.Transparent)
+                            .background(if (showAssistsMode) SkyAccent else Color.Transparent)
                             .clickable { showAssistsMode = true }
                             .padding(vertical = 7.dp),
                         contentAlignment = Alignment.Center
@@ -6636,7 +6636,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                             .weight(1f),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = ActiveGreen)
+                        CircularProgressIndicator(color = SkyAccent)
                     }
                 } else if (activeList.isEmpty()) {
                     Box(
