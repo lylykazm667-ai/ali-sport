@@ -6700,7 +6700,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                                 ) {
                                     Text(
                                         text = "${scorer.rank}",
-                                        color = if (scorer.rank <= 3) ActiveGreen else TextMuted,
+                                        color = if (scorer.rank <= 3) SkyAccent else TextMuted,
                                         fontWeight = FontWeight.ExtraBold,
                                         fontSize = 13.sp,
                                         modifier = Modifier.width(22.dp)
@@ -6741,7 +6741,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                                 ) {
                                     Text(
                                         text = "$metricValue",
-                                        color = ActiveGreen,
+                                        color = SkyAccent,
                                         fontWeight = FontWeight.ExtraBold,
                                         fontSize = 14.sp
                                     )
