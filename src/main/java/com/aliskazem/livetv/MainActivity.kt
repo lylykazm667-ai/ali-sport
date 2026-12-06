@@ -5740,7 +5740,7 @@ private fun TeamSeasonScheduleDialog(
 
                                 Text(
                                     text = badgeCenter,
-                                    color = if (fx.scoreText != null) ActiveGreen else TextWhite,
+                                    color = if (fx.scoreText != null) SkyAccent else TextWhite,
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 12.sp,
                                     modifier = Modifier
