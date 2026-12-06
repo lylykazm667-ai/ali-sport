@@ -6467,7 +6467,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                         Text(if (isArabic) "له" else "GF", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(24.dp), textAlign = TextAlign.Center)
                         Text(if (isArabic) "عليه" else "GA", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
                         Text(if (isArabic) "فارق" else "GD", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
-                        Text(if (isArabic) "نقاط" else "PTS", color = ActiveGreen, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.width(30.dp), textAlign = TextAlign.Center)
+                        Text(if (isArabic) "نقاط" else "PTS", color = SkyAccent, fontSize = 10.sp, fontWeight = ...
                     }
 
                     Spacer(modifier = Modifier.height(6.dp))
@@ -6480,7 +6480,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                         items(standingsRows, key = { "${it.position}_${it.teamName}" }) { row ->
                             val gdLabel = if (row.goalDiff > 0) "+${row.goalDiff}" else "${row.goalDiff}"
                             val gdColor = when {
-                                row.goalDiff > 0 -> ActiveGreen
+                                row.goalDiff > 0 -> SkyAccent
                                 row.goalDiff < 0 -> LiveRed
                                 else -> TextMuted
                             }
@@ -6497,7 +6497,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                             ) {
                                 Text(
                                     text = "${row.position}",
-                                    color = if (row.position <= 4) ActiveGreen else TextMuted,
+                                    color = if (row.position <= 4) SkyAccent else TextMuted,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.width(18.dp)
