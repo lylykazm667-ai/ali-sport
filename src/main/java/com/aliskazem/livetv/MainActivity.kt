@@ -4989,7 +4989,7 @@ private fun PlayerStatsDialog(
                 ) {
                     Text(
                         text = if (isArabic) "ملف اللاعب وإحصائياته" else "Player Profile & Stats",
-                        color = ActiveGreen,
+                        color = SkyAccent,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 14.sp
                     )
@@ -5019,7 +5019,7 @@ private fun PlayerStatsDialog(
                             .height(220.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = ActiveGreen)
+                        CircularProgressIndicator(color = SkyAccent)
                     }
                 } else {
                     val p = profile
@@ -5067,7 +5067,7 @@ private fun PlayerStatsDialog(
                                 )
                                 Text(
                                     text = displayTeam.ifBlank { if (isArabic) "غير محدد" else "Unknown" },
-                                    color = ActiveGreen,
+                                    color = SkyAccent,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp,
                                     maxLines = 1,
@@ -5130,7 +5130,7 @@ private fun PlayerStatsDialog(
                                     ) {
                                         Text(
                                             text = value,
-                                            color = ActiveGreen,
+                                            color = SkyAccent,
                                             fontWeight = FontWeight.ExtraBold,
                                             fontSize = 14.sp
                                         )
