@@ -6399,8 +6399,8 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(if (selected) ActiveGreen else PanelBg)
-                                .border(1.dp, if (selected) ActiveGreen else BorderGreen, RoundedCornerShape(12.dp))
+                                .background(if (selected) SkyAccent else PanelBg)
+                                .border(1.dp, if (selected) SkyAccent else BorderGreen, RoundedCornerShape(12.dp))
                                 .clickable { selectedStandingLeague = league }
                                 .padding(horizontal = 12.dp, vertical = 8.dp)
                         ) {
@@ -6429,7 +6429,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                             .weight(1f),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = ActiveGreen)
+                        CircularProgressIndicator(color = SkyAccent)
                     }
                 } else if (standingsRows.isEmpty()) {
                     Box(
