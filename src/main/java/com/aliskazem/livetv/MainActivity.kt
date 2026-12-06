@@ -7122,7 +7122,7 @@ private fun FullScreenStreamPlayer(
 
         if (isBuffering && !hasError) {
             CircularProgressIndicator(
-                color = ActiveGreen,
+                color = SkyAccent,
                 modifier = Modifier.align(Alignment.Center)
             )
         }
@@ -7148,7 +7148,7 @@ private fun FullScreenStreamPlayer(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(10.dp))
-                            .background(ActiveGreen)
+                            .background(SkyAccent)
                             .clickable(onClick = onReload)
                             .padding(horizontal = 14.dp, vertical = 7.dp)
                     ) {
@@ -7164,7 +7164,7 @@ private fun FullScreenStreamPlayer(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(PanelBg)
-                                .border(1.dp, ActiveGreen, RoundedCornerShape(10.dp))
+                                .border(1.dp, SkyAccent, RoundedCornerShape(10.dp))
                                 .clickable {
                                     val pos = displayServerIndices.indexOf(selectedServerIndex)
                                     val nextIdx = if (pos >= 0) {
@@ -7178,7 +7178,7 @@ private fun FullScreenStreamPlayer(
                         ) {
                             Text(
                                 text = if (isArabic) "تبديل السيرفر" else "Switch Server",
-                                color = ActiveGreen,
+                                color = SkyAccent,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp
                             )
