@@ -5443,7 +5443,7 @@ private fun MatchDetailsDialog(
                                                 if (ev.type == "GOAL" && !assistLbl.isNullOrBlank()) {
                                                     Text(
                                                         text = if (isArabic) "اسيست: $assistLbl" else "Assist: $assistLbl",
-                                                        color = ActiveGreen,
+                                                        color = SkyAccent,
                                                         fontSize = 11.sp,
                                                         fontWeight = FontWeight.SemiBold
                                                     )
@@ -5458,7 +5458,7 @@ private fun MatchDetailsDialog(
 
                                         Text(
                                             text = ev.minute,
-                                            color = ActiveGreen,
+                                            color = SkyAccent,
                                             fontWeight = FontWeight.ExtraBold,
                                             fontSize = 12.sp,
                                             modifier = Modifier
