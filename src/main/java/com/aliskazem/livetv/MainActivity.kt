@@ -5219,7 +5219,7 @@ private fun MatchDetailsDialog(
                 ) {
                     Text(
                         text = leagueDisplay,
-                        color = ActiveGreen,
+                        color = SkyAccent,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 13.sp,
                         maxLines = 1,
@@ -5282,7 +5282,7 @@ private fun MatchDetailsDialog(
                         }
                         Text(
                             text = scoreStr,
-                            color = ActiveGreen,
+                            color = SkyAccent,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 16.sp
                         )
@@ -5330,7 +5330,7 @@ private fun MatchDetailsDialog(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(9.dp))
-                            .background(if (activeSection == 0) ActiveGreen else Color.Transparent)
+                            .background(if (activeSection == 0) SkyAccent else Color.Transparent)
                             .clickable { activeSection = 0 }
                             .padding(vertical = 7.dp),
                         contentAlignment = Alignment.Center
@@ -5346,7 +5346,7 @@ private fun MatchDetailsDialog(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(9.dp))
-                            .background(if (activeSection == 1) ActiveGreen else Color.Transparent)
+                            .background(if (activeSection == 1) SkyAccent else Color.Transparent)
                             .clickable { activeSection = 1 }
                             .padding(vertical = 7.dp),
                         contentAlignment = Alignment.Center
@@ -5364,7 +5364,7 @@ private fun MatchDetailsDialog(
 
                 if (isLoading) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = ActiveGreen)
+                        CircularProgressIndicator(color = SkyAccent)
                     }
                 } else {
                     val d = details ?: MatchFullDetails()
