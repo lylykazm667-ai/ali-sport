@@ -6981,7 +6981,7 @@ private fun CategoryChannelsGridView(
                         .background(TileBg)
                         .border(
                             width = if (isSelected) 2.dp else 1.5.dp,
-                            color = if (isSelected) ActiveGreen else BorderGreen,
+                            color = if (isSelected) SkyAccent else BorderGreen,
                             shape = RoundedCornerShape(20.dp)
                         )
                         .clickable { onSelectChannel(channel) }
