@@ -4877,14 +4877,14 @@ private fun LeagueFallbackMark(
                         )
                     }
                     else -> {
-                        drawCircle(color = ActiveGreen, radius = r * 0.72f)
+                        drawCircle(color = SkyAccent, radius = r * 0.72f)
                     }
                 }
             }
         } else {
             Text(
                 text = fallbackLabel.take(2),
-                color = ActiveGreen,
+                color = SkyAccent,
                 fontSize = 9.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1
