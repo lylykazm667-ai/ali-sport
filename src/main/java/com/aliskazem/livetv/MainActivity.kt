@@ -6875,7 +6875,7 @@ private fun CategoriesGridView(
                         .fillMaxWidth()
                         .height(104.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(TileInnerBg),
+                        .background(Color.Transparent)
                     contentAlignment = Alignment.Center
                 ) {
                     BrandLogoBadge(
