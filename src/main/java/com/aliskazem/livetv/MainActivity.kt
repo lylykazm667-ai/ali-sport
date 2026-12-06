@@ -5505,7 +5505,7 @@ private fun MatchDetailsDialog(
                                         ) {
                                             Text(
                                                 text = tTitle,
-                                                color = ActiveGreen,
+                                                color = SkyAccent,
                                                 fontWeight = FontWeight.ExtraBold,
                                                 fontSize = 13.sp
                                             )
@@ -5562,7 +5562,7 @@ private fun MatchDetailsDialog(
                                                 if (!pl.rating.isNullOrBlank()) {
                                                     Text(
                                                         text = pl.rating,
-                                                        color = ActiveGreen,
+                                                        color = SkyAccent,
                                                         fontWeight = FontWeight.ExtraBold,
                                                         fontSize = 11.sp,
                                                         modifier = Modifier
