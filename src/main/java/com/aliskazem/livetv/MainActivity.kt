@@ -6869,13 +6869,13 @@ private fun CategoriesGridView(
                     .clickable { onSelectCategory(category) }
                     .padding(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
-            ) {
+            ) {          
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(104.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(Color.Transparent)
+                        .background(Color.Transparent),
                     contentAlignment = Alignment.Center
                 ) {
                     BrandLogoBadge(
