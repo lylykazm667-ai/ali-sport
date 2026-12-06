@@ -382,16 +382,16 @@ private sealed class MatchFeedListEntry {
     ) : MatchFeedListEntry()
 }
 
-private val ScreenBg = Color(0xFF060B08)
-private val PanelBg = Color(0xFF0A140F)
-private val TileBg = Color(0xFF07120C)
-private val TileInnerBg = Color(0xFF040B07)
-private val BorderGreen = Color(0xFF143322)
-private val ActiveGreen = Color(0xFF10B981)
+private val ScreenBg = Color(0xFF050B1C)
+private val PanelBg = Color(0xFF0A1633)
+private val TileBg = Color(0xFF081229)
+private val TileInnerBg = Color(0xFF040917)
+private val BorderGreen = Color(0xFF1E3A6E)
+private val ActiveGreen = Color(0xFFE5A910)
 private val LiveRed = Color(0xFFEF4444)
 private val YellowCardColor = Color(0xFFFACC15)
 private val TextWhite = Color(0xFFF3F6F4)
-private val TextMuted = Color(0xFF8FA398)
+private val TextMuted = Color(0xFF93A8CC)
 
 private val STANDING_LEAGUES = listOf(
     LeagueOption("PL", "الدوري الإنجليزي الممتاز", "Premier League"),
