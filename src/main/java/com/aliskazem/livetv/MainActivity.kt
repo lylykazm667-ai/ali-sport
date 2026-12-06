@@ -6304,13 +6304,13 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
 
                                             Text(
                                                 text = statusBadge.label,
-                                                color = if (statusBadge.isLive) Color.White else ActiveGreen,
+                                                color = if (statusBadge.isLive) Color.White else SkyAccent,
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 11.sp,
                                                 modifier = Modifier
                                                     .clip(RoundedCornerShape(8.dp))
                                                     .background(
-                                                        if (statusBadge.isLive) LiveRed else ActiveGreen.copy(alpha = 0.15f)
+                                                        if (statusBadge.isLive) LiveRed else SkyAccent.copy(alpha = 0.15f)
                                                     )
                                                     .padding(horizontal = 9.dp, vertical = 4.dp)
                                             )
@@ -6344,7 +6344,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
 
                                             Text(
                                                 text = centerDisplay,
-                                                color = if (isStartedOrFinished) ActiveGreen else TextWhite,
+                                                color = if (isStartedOrFinished) SkyAccent else TextWhite,
                                                 fontWeight = FontWeight.ExtraBold,
                                                 fontSize = 13.sp,
                                                 modifier = Modifier
