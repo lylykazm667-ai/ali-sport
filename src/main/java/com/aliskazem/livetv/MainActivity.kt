@@ -6139,7 +6139,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                     ) {
                         Text(
                             text = if (isArabic) "${dayMatches.size} مباراة" else "${dayMatches.size} matches",
-                            color = ActiveGreen,
+                            color = SkyAccent,
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.sp,
                             modifier = Modifier
