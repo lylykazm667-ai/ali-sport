@@ -4204,13 +4204,36 @@ private fun BottomPromoBanner(
         }
     }
 
+    // حركة صعود وهبوط مستمرة وناعمة (من فوق إلى تحت ثم يصعد)
+    val infiniteTransition = rememberInfiniteTransition(label = "BannerVerticalFloat")
+    val verticalOffsetDp by infiniteTransition.animateFloat(
+        initialValue = -6f,
+        targetValue = 6f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1600, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "BannerOffsetY"
+    )
+
+    // تدرج عمودي بألوان الصورة (أزرق ملكي -> أزرق ليلي -> لمسة ذهبية خفيفة)
+    val bannerVerticalBrush = Brush.verticalGradient(
+        colors = listOf(
+            Color(0xFF1D4ED8),
+            PanelBg,
+            Color(0xFF050B1C),
+            ActiveGreen.copy(alpha = 0.22f)
+        )
+    )
+
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .offset(y = verticalOffsetDp.dp)
             .clip(RoundedCornerShape(22.dp))
-            .background(Color(0xFF141E19))
-            .border(1.dp, Color(0xFF284736), RoundedCornerShape(22.dp))
+            .background(bannerVerticalBrush)
+            .border(1.2.dp, ActiveGreen.copy(alpha = 0.85f), RoundedCornerShape(22.dp))
             .then(
                 if (linkUrl.isNotEmpty()) {
                     Modifier.clickable {
@@ -4238,7 +4261,7 @@ private fun BottomPromoBanner(
             ) {
                 Text(
                     text = displayTitle,
-                    color = Color.White,
+                    color = TextWhite,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -4247,7 +4270,7 @@ private fun BottomPromoBanner(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = displaySubtitle,
-                    color = Color(0xFF9AA8A0),
+                    color = TextMuted,
                     fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -4258,8 +4281,8 @@ private fun BottomPromoBanner(
                 modifier = Modifier
                     .size(38.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0xFF103322))
-                    .border(1.dp, Color(0xFF28B96F), RoundedCornerShape(10.dp)),
+                    .background(TileInnerBg)
+                    .border(1.dp, ActiveGreen, RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 val bmp = loadedBitmap
@@ -4280,7 +4303,7 @@ private fun BottomPromoBanner(
                 } else {
                     Text(
                         text = "AK",
-                        color = Color(0xFF28ECC7),
+                        color = ActiveGreen,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 1
