@@ -7246,7 +7246,7 @@ private fun FullScreenStreamPlayer(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(9.dp))
-                                .background(Color(0xFF1A241E).copy(alpha = 0.85f))
+                                .background(SkyAccent)
                                 .clickable(onClick = onCycleScaleMode)
                                 .padding(horizontal = 11.dp, vertical = 8.dp),
                             contentAlignment = Alignment.Center
@@ -7264,7 +7264,7 @@ private fun FullScreenStreamPlayer(
                             modifier = Modifier
                                 .size(34.dp)
                                 .clip(RoundedCornerShape(9.dp))
-                                .background(ActiveGreen)
+                                .background(SkyAccent)
                                 .clickable(onClick = onEnterMiniWindow),
                             contentAlignment = Alignment.Center
                         ) {
@@ -7298,7 +7298,7 @@ private fun FullScreenStreamPlayer(
                                 modifier = Modifier
                                     .size(34.dp)
                                     .clip(RoundedCornerShape(9.dp))
-                                    .background(if (activeSrv) ActiveGreen else Color(0xFF1A241E).copy(alpha = 0.85f))
+                                    .background(if (activeSrv) SkyAccent else Color(0xFF1A241E).copy(alpha = 0.85f))
                                     .clickable { onSelectServer(actualIdx) },
                                 contentAlignment = Alignment.Center
                             ) {
