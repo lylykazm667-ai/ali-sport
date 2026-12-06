@@ -4640,7 +4640,7 @@ val showUpdateBanner = updateConfig?.let { cfg ->
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(ActiveGreen)
+                                .background(SkyAccent)
                                 .clickable { isArabic = !isArabic }
                                 .padding(horizontal = 14.dp, vertical = 7.dp),
                             contentAlignment = Alignment.Center
@@ -4669,7 +4669,7 @@ val showUpdateBanner = updateConfig?.let { cfg ->
                 colors = listOf(Color(0xFF1D4ED8), Color(0xFF060D21))
             )
         )
-        .border(2.dp, ActiveGreen, CircleShape),
+        .border(2.dp, SkyAccent, CircleShape),
     contentAlignment = Alignment.Center
 ) {
     val logoDrawableId = rememberDrawableId(appLogoAsset)
