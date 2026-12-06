@@ -5567,7 +5567,7 @@ private fun MatchDetailsDialog(
                                                         fontSize = 11.sp,
                                                         modifier = Modifier
                                                             .clip(RoundedCornerShape(6.dp))
-                                                            .background(ActiveGreen.copy(alpha = 0.16f))
+                                                            .background(SkyAccent.copy(alpha = 0.16f))
                                                             .padding(horizontal = 6.dp, vertical = 2.dp)
                                                     )
                                                 }
