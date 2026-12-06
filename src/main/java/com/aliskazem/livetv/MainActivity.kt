@@ -4629,36 +4629,39 @@ val showUpdateBanner = updateConfig?.let { cfg ->
                         )
 
                         Box(
-                            modifier = Modifier
-                                .size(54.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    Brush.radialGradient(
-                                        colors = listOf(Color(0xFF1B5E20), Color(0xFF071A0E))
-                                    )
-                                )
-                                .border(2.dp, ActiveGreen, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            val logoDrawableId = rememberDrawableId(appLogoAsset)
-                            if (logoDrawableId != 0) {
-                                Image(
-                                    painter = painterResource(id = logoDrawableId),
-                                    contentDescription = "Ali Kazem SPORTS",
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            } else {
-                                Text(
-                                    text = "Ali Kazem\nSPORTS",
-                                    color = Color(0xFFFEF5E9),
-                                    fontSize = 8.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    textAlign = TextAlign.Center,
-                                    lineHeight = 9.sp
-                                )
-                            }
-                        }
+    modifier = Modifier
+        .size(56.dp)
+        .clip(CircleShape)
+        .background(
+            Brush.radialGradient(
+                colors = listOf(Color(0xFF1D4ED8), Color(0xFF060D21))
+            )
+        )
+        .border(2.dp, ActiveGreen, CircleShape),
+    contentAlignment = Alignment.Center
+) {
+    val logoDrawableId = rememberDrawableId(appLogoAsset)
+    if (logoDrawableId != 0) {
+        Image(
+            painter = painterResource(id = logoDrawableId),
+            contentDescription = "Ali Kazem SPORTS",
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(4.dp)
+                .clip(CircleShape)
+        )
+    } else {
+        Text(
+            text = "Ali Kazem\nSPORTS",
+            color = Color(0xFFFEF5E9),
+            fontSize = 8.sp,
+            fontWeight = FontWeight.ExtraBold,
+            textAlign = TextAlign.Center,
+            lineHeight = 9.sp
+        )
+    }
+}
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
