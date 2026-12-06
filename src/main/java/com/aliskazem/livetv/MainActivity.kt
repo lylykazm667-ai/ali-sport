@@ -6061,7 +6061,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (subMode == mode) ActiveGreen else Color.Transparent)
+                        .background(if (subMode == mode) SkyAccent else Color.Transparent)
                         .clickable { subMode = mode }
                         .padding(vertical = 8.dp),
                     contentAlignment = Alignment.Center
@@ -6096,7 +6096,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                         Column(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(if (active) ActiveGreen else Color.Transparent)
+                                .background(if (active) SkyAccent else Color.Transparent)
                                 .clickable { selectedDayKey = day.key }
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
@@ -6144,7 +6144,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                             fontSize = 11.sp,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(20.dp))
-                                .background(ActiveGreen.copy(alpha = 0.16f))
+                                .background(SkyAccent.copy(alpha = 0.16f))
                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                         )
 
@@ -6160,7 +6160,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                             Icon(
                                 imageVector = Icons.Default.Refresh,
                                 contentDescription = if (isArabic) "تحديث" else "Refresh",
-                                tint = ActiveGreen,
+                                tint = SkyAccent,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -6176,7 +6176,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                             .weight(1f),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = ActiveGreen)
+                        CircularProgressIndicator(color = SkyAccent)
                     }
                 } else if (orderedEntries.isEmpty()) {
                     Box(
@@ -6236,7 +6236,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                                             )
                                             Text(
                                                 text = hdrName,
-                                                color = ActiveGreen,
+                                                color = SkyAccent,
                                                 fontWeight = FontWeight.ExtraBold,
                                                 fontSize = 13.sp
                                             )
