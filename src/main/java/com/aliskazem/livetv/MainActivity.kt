@@ -6819,7 +6819,7 @@ private fun TopNavTab(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
-            .background(if (selected) ActiveGreen else Color.Transparent)
+            .background(if (selected) SkyAccent else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(vertical = 10.dp, horizontal = 6.dp),
         contentAlignment = Alignment.Center
