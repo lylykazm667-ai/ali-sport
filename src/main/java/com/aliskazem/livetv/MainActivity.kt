@@ -4137,7 +4137,7 @@ val todayStr = currentBaghdadTodayKey()
         setContent {
             MaterialTheme(
                 colorScheme = darkColorScheme(
-                primary = ActiveGreen,
+                primary = SkyAccent,
                     background = ScreenBg,
                     surface = PanelBg
                 )
@@ -4231,7 +4231,7 @@ private fun BottomPromoBanner(
             Color(0xFF1D4ED8),
             PanelBg,
             Color(0xFF050B1C),
-            ActiveGreen.copy(alpha = 0.22f)
+            SkyAccent.copy(alpha = 0.22f)
         )
     )
 
@@ -4242,7 +4242,7 @@ private fun BottomPromoBanner(
             .offset(y = verticalOffsetDp.dp)
             .clip(RoundedCornerShape(22.dp))
             .background(bannerVerticalBrush)
-            .border(1.2.dp, ActiveGreen.copy(alpha = 0.85f), RoundedCornerShape(22.dp))
+            .border(1.2.dp, SkyAccent.copy(alpha = 0.85f), RoundedCornerShape(22.dp))
             .then(
                 if (linkUrl.isNotEmpty()) {
                     Modifier.clickable {
