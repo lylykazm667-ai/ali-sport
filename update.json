@@ -1,7 +1,7 @@
 {
-  "enabled": false,
-  "latest_version_code": 2,
-  "latest_version_name": "2.0",
+  "enabled": true,
+  "latest_version_code": 3,
+  "latest_version_name": "2.1",
   "title": "يتوفر تحديث جديد للتطبيق",
   "url": "https://alikazem2077-dev.github.io/ali-store/"
 }
