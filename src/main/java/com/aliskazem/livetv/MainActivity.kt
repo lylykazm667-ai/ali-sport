@@ -4291,7 +4291,7 @@ private fun BottomPromoBanner(
                     .size(38.dp)
                     .clip(RoundedCornerShape(10.dp))
                     .background(TileInnerBg)
-                    .border(1.dp, ActiveGreen, RoundedCornerShape(10.dp)),
+                    .border(1.dp, SkyAccent, RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 val bmp = loadedBitmap
@@ -4312,7 +4312,7 @@ private fun BottomPromoBanner(
                 } else {
                     Text(
                         text = "AK",
-                        color = ActiveGreen,
+                        color = SkyAccent,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 1
