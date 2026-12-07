@@ -6467,7 +6467,8 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                         Text(if (isArabic) "له" else "GF", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(24.dp), textAlign = TextAlign.Center)
                         Text(if (isArabic) "عليه" else "GA", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
                         Text(if (isArabic) "فارق" else "GD", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
-                        Text(if (isArabic) "نقاط" else "PTS", color = SkyAccent, fontSize = 10.sp, fontWeight = ...
+                        Text(if (isArabic) "نقاط" else "PTS",color = SkyAccent,fontSize = 10.sp,fontWeight = FontWeight.ExtraBold,modifier = Modifier.width(30.dp),textAlign = TextAlign.Center)
+
                     }
 
                     Spacer(modifier = Modifier.height(6.dp))
