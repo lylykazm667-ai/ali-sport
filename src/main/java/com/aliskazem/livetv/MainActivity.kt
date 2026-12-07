@@ -4581,12 +4581,13 @@ val showUpdateBanner = updateConfig?.let { cfg ->
                     },
                     onReload = { reloadNonce++ },
                     onEnterMiniWindow = {
-                        if (overlayManager.hasOverlayPermission()) {
-                            isMiniWindow = true
-                        } else {
-                            overlayManager.requestOverlayPermission(activity)
-                        }
-                    },
+    if (overlayManager.hasOverlayPermission()) {
+        isMiniWindow = true
+        applyScreenOrientationForMode(activity, isLandscapeStream = false)
+    } else {
+        overlayManager.requestOverlayPermission(activity)
+    }
+},
                     onSelectServer = { idx -> selectedServerIndex = idx },
                     onBackToChannels = {
                         selectedChannelId = null
