@@ -7454,7 +7454,16 @@ data class RemoteUpdateConfig(
 suspend fun fetchRemoteUpdateConfig(configUrl: String): RemoteUpdateConfig? =
     withContext(Dispatchers.IO) {
         try {
-            val raw = URL(configUrl).readText()
+            val separator = if (configUrl.contains("?")) "&" else "?"
+            val noCacheUrl = "$configUrl${separator}t=${System.currentTimeMillis()}"
+            val connection = (URL(noCacheUrl).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                useCaches = false
+                setRequestProperty("Cache-Control", "no-cache")
+            }
+            val raw = connection.inputStream.bufferedReader().use { it.readText() }
+            connection.disconnect()
+
             val json = JSONObject(raw)
             RemoteUpdateConfig(
                 enabled = json.optBoolean("enabled", false),
