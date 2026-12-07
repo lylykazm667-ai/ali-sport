@@ -4381,8 +4381,7 @@ val currentVersionCode = remember(context) {
 
 val showUpdateBanner = updateConfig?.let { cfg ->
     cfg.enabled && cfg.latestVersionCode > currentVersionCode && cfg.url.isNotBlank()
-} == true
-
+} ?: false
     val liveCategories = remoteConfig.categories
 
     val activeCategory = remember(liveCategories, activeCategoryId) {
