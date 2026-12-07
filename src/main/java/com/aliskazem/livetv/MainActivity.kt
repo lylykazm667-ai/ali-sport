@@ -7044,14 +7044,16 @@ private fun FullScreenStreamPlayer(
     val view = LocalView.current
     DisposableEffect(view) {
         val window = (view.context as? Activity)?.window
+        window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val controller = window?.let { WindowCompat.getInsetsController(it, view) }
         controller?.systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         controller?.hide(WindowInsetsCompat.Type.systemBars())
 
-        onDispose {
-            controller?.show(WindowInsetsCompat.Type.systemBars())
-        }
+            onDispose {
+        window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        controller?.show(WindowInsetsCompat.Type.systemBars())
+    }
     }
     val serverOptions = remember(channel) {
         channel.effectiveServers()
