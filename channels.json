@@ -472,15 +472,19 @@
   ],
   "logoAssetName": "adb1",
   "badgeText": "AD Prem 1"
-},
+},   
         {
-          "id": "adb-2",
-          "name": "Abu Dhabi Premium 2",
-          "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/177286",
-          "backupUrl": null,
-          "logoAssetName": "adb2",
-          "badgeText": "AD Prem 2"
-        }
+      "id": "adb-2",
+      "name": "Abu Dhabi Premium 2",
+      "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/177286",
+      "backupUrl": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290561.m3u8",
+      "servers": [
+        { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/177286", "active": true },
+        { "url": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290561.m3u8", "active": true }
+      ],
+      "logoAssetName": "adb2",
+      "badgeText": "AD Prem 2"
+    }
       ]
     },
     {
