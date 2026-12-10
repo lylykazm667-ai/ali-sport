@@ -2,12 +2,12 @@
   "version": 2,
      "bottomAd": {
     "enabled": true,
-    "title": "اضغط هنا لمتابعة حسابي على تيك توك",
-    "subtitle": "أهداف، لقطات، بث مباشر أولاً بأول",
-    "bannerUri": "f6",
+    "title": "كل عام والعراق بخير وأمان 🇮🇶",
+    "subtitle": "في يوم النصر الكبير.. سيبقى العراق مرفوع الرأس",
+    "bannerUri": "iraq2",
     "targetUrl": "https://www.tiktok.com/@ali.kazem70",
-    "placeholderTitle": "اضغط هنا لمتابعة حسابي على تيك توك",
-    "placeholderSubtitle": "أهداف، لقطات، بث مباشر أولاً بأول"
+    "placeholderTitle": "كل عام والعراق بخير وأمان 🇮🇶",
+    "placeholderSubtitle": "في يوم النصر الكبير.. سيبقى العراق مرفوع الرأس"
   },
     "teamOverrides": {
     "manchester united": "مانشستر يونايتد",
