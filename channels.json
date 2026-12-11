@@ -364,7 +364,11 @@
           "id": "alkass-1",
           "name": "Alkass Sport 1",
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/102199",
-          "backupUrl": null,
+          "backupUrl": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290561.m3u8",
+      "servers": [
+        { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/102199", "active": true },
+        { "url": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290561.m3u8", "active": true }
+      ],
           "logoAssetName": "alk1",
           "badgeText": "Alkass 1"
         },
@@ -372,7 +376,11 @@
           "id": "alkass-2",
           "name": "Alkass Sport 2",
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/102200",
-          "backupUrl": null,
+          "backupUrl": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290561.m3u8",
+      "servers": [
+        { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/102200", "active": true },
+        { "url": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290561.m3u8", "active": true }
+      ],
           "logoAssetName": "alk2",
           "badgeText": "Alkass 2"
         },
@@ -380,7 +388,11 @@
           "id": "alkass-3",
           "name": "Alkass Sport 3",
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/102201",
-          "backupUrl": null,
+          "backupUrl": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290561.m3u8",
+      "servers": [
+        { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/102201", "active": true },
+        { "url": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290561.m3u8", "active": true }
+      ],
           "logoAssetName": "alk3",
           "badgeText": "Alkass 3"
         },
@@ -388,7 +400,11 @@
           "id": "alkass-4",
           "name": "Alkass Sport 4",
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/102202",
-          "backupUrl": null,
+          "backupUrl": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290561.m3u8",
+      "servers": [
+        { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/102202", "active": true },
+        { "url": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290561.m3u8", "active": true }
+      ],
           "logoAssetName": "alk4",
           "badgeText": "Alkass 4"
         },
@@ -396,7 +412,11 @@
           "id": "alkass-5",
           "name": "Alkass Sport 5",
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/102203",
-          "backupUrl": null,
+          "backupUrl": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290561.m3u8",
+      "servers": [
+        { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/102203", "active": true },
+        { "url": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290561.m3u8", "active": true }
+      ],
           "logoAssetName": "alk5",
           "badgeText": "Alkass 5"
         },
@@ -404,7 +424,11 @@
           "id": "alkass-6",
           "name": "Alkass Sport 6",
           "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/164857",
-          "backupUrl": null,
+          "backupUrl": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290561.m3u8",
+      "servers": [
+        { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/164857", "active": true },
+        { "url": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290561.m3u8", "active": true }
+      ],
           "logoAssetName": "alk6",
           "badgeText": "Alkass 6"
         },
