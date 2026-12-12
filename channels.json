@@ -121,10 +121,10 @@
       "id": "bein-4",
       "name": "beIN Sport 4",
       "url": "https://12iptv.s3.us-east-1.amazonaws.com/bein4/720p/manifest.m3u8",
-      "backupUrl": "http://1sn.ns1.name:18800/live/dm0ymPRa/eUBMFaR/564.ts",
+      "backupUrl": "https://app4.sisi20.top/broadcast/7Dcz-5uvAoJ5WvR5ijASQQ/1797115678/1797115417/1/bein404.m3u8",
       "servers": [
         { "url": "https://12iptv.s3.us-east-1.amazonaws.com/bein4/720p/manifest.m3u8", "active": true },
-        { "url": "http://1sn.ns1.name:18800/live/dm0ymPRa/eUBMFaR/564.ts", "active": true },
+        { "url": "https://app4.sisi20.top/broadcast/7Dcz-5uvAoJ5WvR5ijASQQ/1797115678/1797115417/1/bein404.m3u8", "active": true },
         { "url": "http://neospaxy.top:8080/7911766163395/0b3b2d263325/25110", "active": true },
         { "url": "http://1r9dv.xelvia.org:80/live/mvd373578468/avt4783564678/368352.m3u8", "active": true },
         { "url": "http://1r9dv.xelvia.org:80/live/mvd373578468/avt4783564678/32917172.m3u8", "active": true },
