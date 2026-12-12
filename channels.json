@@ -276,10 +276,10 @@
         {
           "id": "alwan-3",
           "name": "Alwan Sport 3",
-          "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237021",
+          "url": "https://12iptv.s3.us-east-1.amazonaws.com/ad1/720p/manifest.m3u8",
           "backupUrl": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237022",
           "servers": [
-            { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237021", "active": true },
+            { "url": "https://12iptv.s3.us-east-1.amazonaws.com/ad1/720p/manifest.m3u8", "active": true },
             { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/237022", "active": true },
             { "url": "http://link4king.xyz:8080/NsIbRaCHiD@2026/puksMLBPBxNo4LR/237020", "active": true }
           ],
