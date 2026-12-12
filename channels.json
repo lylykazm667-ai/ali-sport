@@ -121,10 +121,10 @@
       "id": "bein-4",
       "name": "beIN Sport 4",
       "url": "https://12iptv.s3.us-east-1.amazonaws.com/bein4/720p/manifest.m3u8",
-      "backupUrl": "https://v1.sisi20.top/broadcast/5xkK8kaM44mFAyuSbnDuXg/1797115838/1797115577/1/bein3030.m3u8",
-      "servers": [
+      "backupUrl": "https://ameditv.ai.studio/api/proxy?url=https://2cdn.syria-player.info/proxy.php?stream=live/bein4.m3u8",
+     "servers": [
         { "url": "https://12iptv.s3.us-east-1.amazonaws.com/bein4/720p/manifest.m3u8", "active": true },
-        { "url": "https://v1.sisi20.top/broadcast/5xkK8kaM44mFAyuSbnDuXg/1797115838/1797115577/1/bein3030.m3u8", "active": true },
+        { "url": "https://ameditv.ai.studio/api/proxy?url=https://2cdn.syria-player.info/proxy.php?stream=live/bein4.m3u8", "active": true },
         { "url": "http://neospaxy.top:8080/7911766163395/0b3b2d263325/25110", "active": true },
         { "url": "http://1r9dv.xelvia.org:80/live/mvd373578468/avt4783564678/368352.m3u8", "active": true },
         { "url": "http://1r9dv.xelvia.org:80/live/mvd373578468/avt4783564678/32917172.m3u8", "active": true },
