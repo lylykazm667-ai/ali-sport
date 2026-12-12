@@ -496,10 +496,10 @@
         {
   "id": "adb-1",
   "name": "Abu Dhabi Premium 1",
-  "url": "https://12iptv.s3.us-east-1.amazonaws.com/ad1/720p/manifest.m3u8",
+  "url": "https://yashoot.cfd/player/hls/ya/multi-01.m3u8?t=1797134168.10dc0c9f8c4a63f2738c4c87eedd665a",
   "backupUrl": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290560.m3u8",
   "servers": [
-    { "url": "https://12iptv.s3.us-east-1.amazonaws.com/ad1/720p/manifest.m3u8", "active": true },
+    { "url": "https://yashoot.cfd/player/hls/ya/multi-01.m3u8?t=1797134168.10dc0c9f8c4a63f2738c4c87eedd665a", "active": true },
     { "url": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290560.m3u8", "active": true }
   ],
   "logoAssetName": "adb1",
