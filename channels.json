@@ -130,7 +130,8 @@
         { "url": "http://1r9dv.xelvia.org:80/live/mvd373578468/avt4783564678/32917172.m3u8", "active": true },
         { "url": "http://clutchmediabonus.com:80/3124/3124/707926", "active": true },
         { "url": "http://attcmfrj.coled4.com:80/H9AUVDZ/RYM4AGK/551275", "active": true },
-        { "url": "http://iptv.nextnet.krd:25461/nextnet/3738/4364", "active": true }
+        { "url": "http://iptv.nextnet.krd:25461/nextnet/3738/4364", "active": true },
+        { "url": "http://iptv.nextnet.krd:25461/nextnet/3738/167", "active": true }
       ],
       "logoAssetName": "bs4",
       "badgeText": "beIN 4"
