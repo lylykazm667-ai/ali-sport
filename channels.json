@@ -250,10 +250,10 @@
         {
           "id": "alwan-1",
           "name": "Alwan Sport 1",
-          "url": "http://vca.easy747.com:80/640541690335808/3579692478/1339223",
+          "url": "https://12iptv.s3.us-east-1.amazonaws.com/alwan1/720p/manifest.m3u8",
           "backupUrl": "http://vca.easy747.com:80/640541690335808/3579692478/1339229",
           "servers": [
-            { "url": "http://vca.easy747.com:80/640541690335808/3579692478/1339223", "active": true },
+            { "url": "https://12iptv.s3.us-east-1.amazonaws.com/alwan1/720p/manifest.m3u8", "active": true },
             { "url": "http://vca.easy747.com:80/640541690335808/3579692478/1339229", "active": true },
             { "url": "http://link4king.xyz:8080/NsIbRaCHiD@2026/puksMLBPBxNo4LR/237014", "active": true }
           ],
