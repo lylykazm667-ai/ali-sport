@@ -330,6 +330,10 @@
           "name": "Alwan Sport 7",
           "url": "http://8k26.site:80/Amerpro1/MS754XT/1339219",
           "backupUrl": "https://12iptv.s3.us-east-1.amazonaws.com/ssc1/720p/manifest.m3u8",
+          "servers": [
+            { "url": "http://8k26.site:80/Amerpro1/MS754XT/1339219", "active": true },
+            { "url": "https://12iptv.s3.us-east-1.amazonaws.com/ssc1/720p/manifest.m3u8", "active": true },
+            ],
           "logoAssetName": "alw7",
           "badgeText": "ALWAN 7"
         },
