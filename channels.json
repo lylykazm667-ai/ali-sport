@@ -496,10 +496,10 @@
         {
   "id": "adb-1",
   "name": "Abu Dhabi Premium 1",
-  "url": "https://1blogsimo.linkpc.net/my/7/index.m3u8",
+  "url": "https://yashoot.cfd/player/hls/ya/multi-01.m3u8?t=1797182004.4cb3afe75d4dd99de60d2f5fc73077da",
   "backupUrl": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290560.m3u8",
   "servers": [
-    { "url": "https://1blogsimo.linkpc.net/my/7/index.m3u8", "active": true },
+    { "url": "https://yashoot.cfd/player/hls/ya/multi-01.m3u8?t=1797182004.4cb3afe75d4dd99de60d2f5fc73077da", "active": true },
     { "url": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290560.m3u8", "active": true }
   ],
   "logoAssetName": "adb1",
