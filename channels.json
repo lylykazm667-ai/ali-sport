@@ -82,10 +82,10 @@
       "id": "bein-2",
       "name": "beIN Sport 2",
       "url": "https://12iptv.s3.us-east-1.amazonaws.com/bein2/720p/manifest.m3u8",
-      "backupUrl": "https://ws.nonoa.space/live3/index.m3u8",
+      "backupUrl": "https://12iptv.s3.us-east-1.amazonaws.com/bein2/720p/manifest.m3u8",
       "servers": [
         { "url": "https://12iptv.s3.us-east-1.amazonaws.com/bein2/720p/manifest.m3u8", "active": true },
-        { "url": "https://ws.nonoa.space/live3/index.m3u8", "active": true },
+        { "url": "https://12iptv.s3.us-east-1.amazonaws.com/bein2/720p/manifest.m3u8", "active": true },
         { "url": "http://1r9dv.xelvia.org:80/live/mvd373578468/avt4783564678/368354.m3u8", "active": true },
         { "url": "http://31.43.191.125:8080/vip6521770118863/af32e94684aa/842", "active": true },
         { "url": "http://vca.easy747.com:80/640541690335808/3579692478/986995", "active": true },
