@@ -4241,11 +4241,12 @@ private fun BottomPromoBanner(
         }
     }
 
-    val imageUrl = when {
-        drawableResId != 0 || rawBanner.isEmpty() -> ""
+        val imageUrl = when {
+        rawBanner.isEmpty() -> ""
         rawBanner.startsWith("http://", ignoreCase = true) || rawBanner.startsWith("https://", ignoreCase = true) -> rawBanner
-        rawBanner.endsWith(".png", ignoreCase = true) || rawBanner.endsWith(".jpg", ignoreCase = true) || rawBanner.endsWith(".jpeg", ignoreCase = true) ->
+        rawBanner.endsWith(".png", ignoreCase = true) || rawBanner.endsWith(".jpg", ignoreCase = true) || rawBanner.endsWith(".jpeg", ignoreCase = true) || rawBanner.endsWith(".webp", ignoreCase = true) ->
             "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/$rawBanner"
+        drawableResId != 0 -> ""
         else -> "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/$rawBanner.png"
     }
 
@@ -4347,30 +4348,30 @@ private fun BottomPromoBanner(
                     .border(1.dp, SkyAccent, RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                val bmp = loadedBitmap
-                if (drawableResId != 0) {
-                    Image(
-                        painter = painterResource(id = drawableResId),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                } else if (bmp != null) {
-                    Image(
-                        bitmap = bmp.asImageBitmap(),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Text(
-                        text = "AK",
-                        color = SkyAccent,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        maxLines = 1
-                    )
-                }
+                            val bmp = loadedBitmap
+            if (bmp != null) {
+                Image(
+                    bitmap = bmp.asImageBitmap(),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            } else if (drawableResId != 0) {
+                Image(
+                    painter = painterResource(id = drawableResId),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Text(
+                    text = "AK",
+                    color = SkyAccent,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1
+                )
+               }
             }
         }
     }
