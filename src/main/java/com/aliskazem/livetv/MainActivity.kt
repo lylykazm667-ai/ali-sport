@@ -134,6 +134,8 @@ private val SEASONS_TO_TRY = listOf(2026, 2025)
 private const val REMOTE_CHANNELS_JSON_URL =
     "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/refs/heads/main/channels.json"
 private const val REMOTE_UPDATE_URL = "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/update.json"
+private const val MANUAL_SPORTS_URL =
+    "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/refs/heads/main/sports_manual.json"
 private const val CHANNELS_CACHE_PREFS = "alikazem_channels_cache"
 private const val CHANNELS_CACHE_KEY = "channels_json_v2"
 private const val MATCHES_CACHE_KEY = "matches_feed_cache_v3"
@@ -7608,3 +7610,114 @@ suspend fun fetchRemoteUpdateConfig(configUrl: String): RemoteUpdateConfig? =
             null
         }
     }
+    
+    data class ManualMatch(
+    val id: String,
+    val date: String,
+    val time: String,
+    val league: String,
+    val status: String,
+    val minute: String,
+    val homeTeam: String,
+    val homeLogo: String,
+    val homeScore: Int,
+    val awayTeam: String,
+    val awayLogo: String,
+    val awayScore: Int
+)
+
+data class ManualTeamStanding(
+    val rank: Int,
+    val team: String,
+    val logo: String,
+    val played: Int,
+    val won: Int,
+    val draw: Int,
+    val loss: Int,
+    val gf: Int,
+    val ga: Int,
+    val gd: String,
+    val points: Int
+)
+
+data class ManualSportsData(
+    val matches: List<ManualMatch>,
+    val standings: Map<String, List<ManualTeamStanding>>
+)
+
+fun fetchManualSportsData(rawUrl: String): ManualSportsData {
+    val matchesList = mutableListOf<ManualMatch>()
+    val standingsMap = mutableMapOf<String, List<ManualTeamStanding>>()
+
+    try {
+        val connection = (java.net.URL(rawUrl).openConnection() as java.net.HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 8000
+            readTimeout = 8000
+            setRequestProperty("Cache-Control", "no-cache")
+        }
+
+        if (connection.responseCode == java.net.HttpURLConnection.HTTP_OK) {
+            val jsonText = connection.inputStream.bufferedReader().use { it.readText() }
+            val root = org.json.JSONObject(jsonText)
+
+            val matchesArray = root.optJSONArray("manual_matches")
+            if (matchesArray != null) {
+                for (i in 0 until matchesArray.length()) {
+                    val item = matchesArray.optJSONObject(i) ?: continue
+                    matchesList.add(
+                        ManualMatch(
+                            id = item.optString("id"),
+                            date = item.optString("date"),
+                            time = item.optString("time"),
+                            league = item.optString("league"),
+                            status = item.optString("status", "upcoming"),
+                            minute = item.optString("minute"),
+                            homeTeam = item.optString("home_team"),
+                            homeLogo = item.optString("home_logo"),
+                            homeScore = item.optInt("home_score", 0),
+                            awayTeam = item.optString("away_team"),
+                            awayLogo = item.optString("away_logo"),
+                            awayScore = item.optInt("away_score", 0)
+                        )
+                    )
+                }
+            }
+
+            val standingsObj = root.optJSONObject("manual_standings")
+            if (standingsObj != null) {
+                val keys = standingsObj.keys()
+                while (keys.hasNext()) {
+                    val leagueKey = keys.next()
+                    val leagueObj = standingsObj.optJSONObject(leagueKey) ?: continue
+                    val teamsArray = leagueObj.optJSONArray("teams") ?: continue
+                    val teamList = mutableListOf<ManualTeamStanding>()
+
+                    for (j in 0 until teamsArray.length()) {
+                        val t = teamsArray.optJSONObject(j) ?: continue
+                        teamList.add(
+                            ManualTeamStanding(
+                                rank = t.optInt("rank", j + 1),
+                                team = t.optString("team"),
+                                logo = t.optString("logo"),
+                                played = t.optInt("played", 0),
+                                won = t.optInt("won", 0),
+                                draw = t.optInt("draw", 0),
+                                loss = t.optInt("loss", 0),
+                                gf = t.optInt("gf", 0),
+                                ga = t.optInt("ga", 0),
+                                gd = t.optString("gd", "0"),
+                                points = t.optInt("points", 0)
+                            )
+                        )
+                    }
+                    standingsMap[leagueKey] = teamList.sortedBy { it.rank }
+                }
+            }
+        }
+        connection.disconnect()
+    } catch (_: Exception) {
+    }
+
+    return ManualSportsData(matchesList, standingsMap)
+}
