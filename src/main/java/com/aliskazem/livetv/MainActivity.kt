@@ -6534,7 +6534,30 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                         }
                     }
                 }
+var manualSportsData by remember { mutableStateOf(ManualSportsData()) }
 
+LaunchedEffect(selectedStandingLeague.code) {
+    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val fetched = fetchManualSportsData(MANUAL_SPORTS_URL)
+        manualSportsData = fetched
+    }
+}
+
+val manualTeamsForLeague: List<ManualTeamStanding> = remember(manualSportsData, selectedStandingLeague.code) {
+    if (!manualSportsData.showManualStandings) {
+        emptyList()
+    } else {
+        val code = selectedStandingLeague.code.lowercase()
+        when {
+            code.contains("irq") || code.contains("iraq") ->
+                manualSportsData.standings["iraqi_league"].orEmpty()
+            code.contains("sau") || code.contains("saudi") || code.contains("spl") ->
+                manualSportsData.standings["saudi_pro"].orEmpty()
+            else ->
+                manualSportsData.standings[selectedStandingLeague.code].orEmpty()
+        }
+    }
+}
                 Spacer(modifier = Modifier.height(10.dp))
 
                 if (isLoadingStandings && standingsRows.isEmpty()) {
@@ -6647,25 +6670,68 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
                                 Text(
                                     text = "${row.points}",
                                     color = SkyAccent,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    modifier = Modifier.width(30.dp),
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+                                                fontSize = 12.sp,
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.width(30.dp),
+            textAlign = TextAlign.Center
+        )
+    }
+}
+}
+if (manualSportsData.showManualStandings && manualTeamsForLeague.isNotEmpty()) {
+    Spacer(modifier = Modifier.height(12.dp))
+    Text(
+        text = if (isArabic) "ترتيب محدث يدوياً" else "Manual Standings",
+        color = SkyAccent,
+        fontWeight = FontWeight.Bold,
+        fontSize = 12.sp,
+        modifier = Modifier.padding(bottom = 6.dp)
+    )
+    manualTeamsForLeague.forEach { team ->
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 3.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(PanelBg)
+                .border(1.dp, BorderGreen, RoundedCornerShape(10.dp))
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "${team.rank}. ${team.team}",
+                color = TextWhite,
+                fontWeight = FontWeight.Bold,
+                fontSize = 12.sp,
+                modifier = Modifier.weight(1.6f)
+            )
+            Text(text = "${team.played}", color = TextMuted, fontSize = 11.sp, modifier = Modifier.weight(0.5f))
+            Text(text = "${team.won}", color = TextMuted, fontSize = 11.sp, modifier = Modifier.weight(0.5f))
+            Text(text = "${team.draw}", color = TextMuted, fontSize = 11.sp, modifier = Modifier.weight(0.5f))
+            Text(text = "${team.loss}", color = TextMuted, fontSize = 11.sp, modifier = Modifier.weight(0.5f))
+            Text(text = team.gd, color = TextMuted, fontSize = 11.sp, modifier = Modifier.weight(0.6f))
+            Text(
+                text = "${team.points}",
+                color = SkyAccent,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 12.sp,
+                modifier = Modifier.weight(0.6f)
+            )
+        }
+    }
+}
+}
+}
 
-            else -> {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+else -> {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
                     scorerLeagues.forEach { league ->
                         val selected = league.code == selectedScorerLeague.code
                         val labelTxt = if (isArabic) league.shortLabelAr else league.shortLabelEn
