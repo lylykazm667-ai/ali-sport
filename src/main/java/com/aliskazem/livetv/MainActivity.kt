@@ -6108,18 +6108,62 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
         }
     }
 
-    val dayMatches = remember(matches, selectedDayKey) {
-        matches.filter {
-            it.baghdadDate == selectedDayKey &&
-                !isExcludedCompetition(it.league, it.leagueCode) &&
-                !isExcludedCompetition(it.homeTeam) &&
-                !isExcludedCompetition(it.awayTeam)
-        }
-    }
+    val manualSportsDataState = remember { mutableStateOf(ManualSportsData()) }
 
-    val orderedEntries = remember(dayMatches, remoteConfig.extraLeagues) {
-        groupMatchesByLeagueOrdered(dayMatches, remoteConfig.extraLeagues)
+LaunchedEffect(selectedDayKey, remoteConfig) {
+    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        manualSportsDataState.value = fetchManualSportsData(MANUAL_SPORTS_URL)
     }
+}
+
+val manualDayMatches = remember(manualSportsDataState.value.matches, selectedDayKey, isArabic) {
+    manualSportsDataState.value.matches
+        .filter { it.date.trim() == selectedDayKey.trim() }
+        .map { m ->
+            val st = m.status.trim().lowercase()
+            val isLive = st == "live" || st == "مباشر"
+            val isFinished = st == "finished" || st == "انتهت"
+
+            val statusLabel = when {
+                isLive -> if (isArabic) "مباشر" else "LIVE"
+                isFinished -> if (isArabic) "انتهت" else "FT"
+                else -> if (isArabic) "لم تبدأ" else "Upcoming"
+            }
+
+            LiveMatchItem(
+                id = if (m.id.isNotBlank()) m.id else "manual_${m.date}_${m.homeTeam}_${m.awayTeam}",
+                league = m.league.ifBlank { if (isArabic) "مباريات متنوعة" else "Matches" },
+                leagueCode = m.league,
+                leagueLogoUrl = m.homeLogo.takeIf { it.isNotBlank() },
+                homeTeam = m.homeTeam,
+                awayTeam = m.awayTeam,
+                homeLogo = m.homeLogo.takeIf { it.isNotBlank() },
+                awayLogo = m.awayLogo.takeIf { it.isNotBlank() },
+                homeGoals = if (isLive || isFinished) m.homeScore else null,
+                awayGoals = if (isLive || isFinished) m.awayScore else null,
+                statusText = statusLabel,
+                isLive = isLive,
+                isFinished = isFinished,
+                kickoffText = m.time,
+                utcIso = "${m.date}T${m.time.ifBlank { "00:00" }}:00Z",
+                baghdadDate = m.date
+            )
+        }
+}
+
+val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
+    val apiMatches = matches.filter {
+        it.baghdadDate == selectedDayKey &&
+            !isExcludedCompetition(it.league, it.leagueCode) &&
+            !isExcludedCompetition(it.homeTeam) &&
+            !isExcludedCompetition(it.awayTeam)
+    }
+    manualDayMatches + apiMatches
+}
+
+val orderedEntries = remember(dayMatches, remoteConfig.extraleagues) {
+    groupMatchesByLeagueOrdered(dayMatches, remoteConfig.extraleagues)
+}
 
     val selectedDayInfo = dayOptions.find { it.key == selectedDayKey }
         ?: dayOptions.find { it.key == todayKey }
