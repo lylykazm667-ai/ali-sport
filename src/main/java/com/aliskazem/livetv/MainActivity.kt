@@ -6655,9 +6655,9 @@ val manualFallbackRows: List<StandingRowItem> = remember(manualTeamsForLeague) {
             played = m.played,
             won = m.won,
             draw = m.draw,
-            loss = m.loss,
-            gf = m.gf,
-            ga = m.ga,
+            lost = m.loss,
+            goalsFor = m.gf,
+            goalsAgainst = m.ga,
             goalDiff = parsedGd,
             points = m.points
         )
