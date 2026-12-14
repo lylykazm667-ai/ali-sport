@@ -7758,14 +7758,15 @@ data class ManualTeamStanding(
 )
 
 data class ManualSportsData(
-    val matches: List<ManualMatch>,
-    val standings: Map<String, List<ManualTeamStanding>>
+    val matches: List<ManualMatch> = emptyList(),
+    val standings: Map<String, List<ManualTeamStanding>> = emptyMap(),
+    val showManualStandings: Boolean = false
 )
 
 fun fetchManualSportsData(rawUrl: String): ManualSportsData {
     val matchesList = mutableListOf<ManualMatch>()
     val standingsMap = mutableMapOf<String, List<ManualTeamStanding>>()
-
+var showManualStandings = false
     try {
         val connection = (java.net.URL(rawUrl).openConnection() as java.net.HttpURLConnection).apply {
             requestMethod = "GET"
@@ -7777,6 +7778,7 @@ fun fetchManualSportsData(rawUrl: String): ManualSportsData {
         if (connection.responseCode == java.net.HttpURLConnection.HTTP_OK) {
             val jsonText = connection.inputStream.bufferedReader().use { it.readText() }
             val root = org.json.JSONObject(jsonText)
+ showManualStandings = root.optBoolean("show_manual_standings", false)
 
             val matchesArray = root.optJSONArray("manual_matches")
             if (matchesArray != null) {
@@ -7836,5 +7838,5 @@ fun fetchManualSportsData(rawUrl: String): ManualSportsData {
     } catch (_: Exception) {
     }
 
-    return ManualSportsData(matchesList, standingsMap)
+    return ManualSportsData(matchesList, standingsMap, showManualStandings)
 }
