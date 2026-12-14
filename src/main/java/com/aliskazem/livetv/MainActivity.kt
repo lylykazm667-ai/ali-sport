@@ -7466,24 +7466,35 @@ private fun BrandLogoBadge(
         mutableStateOf(logoUrl?.let { CrestMemoryCache.get(it) })
     }
 
-    LaunchedEffect(logoUrl) {
-        if (remoteBitmap == null && !logoUrl.isNullOrBlank()) {
-            remoteBitmap = fetchBitmapFromUrl(logoUrl)
+        LaunchedEffect(logoUrl) {
+        if (!logoUrl.isNullOrBlank()) {
+            val cached = CrestMemoryCache.get(logoUrl)
+            if (cached != null) {
+                remoteBitmap = cached
+            } else {
+                val fetched = fetchBitmapFromUrl(logoUrl)
+                if (fetched != null) {
+                    CrestMemoryCache.put(logoUrl, fetched)
+                    remoteBitmap = fetched
+                }
+            }
+        } else {
+            remoteBitmap = null
         }
     }
 
-    if (drawableId != 0) {
+    if (remoteBitmap != null) {
         Image(
-            painter = painterResource(id = drawableId),
+            bitmap = remoteBitmap!!.asImageBitmap(),
             contentDescription = badgeText,
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(8.dp)
         )
-    } else if (remoteBitmap != null) {
+    } else if (drawableId != 0) {
         Image(
-            bitmap = remoteBitmap!!.asImageBitmap(),
+            painter = painterResource(id = drawableId),
             contentDescription = badgeText,
             contentScale = ContentScale.Fit,
             modifier = Modifier
