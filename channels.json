@@ -505,10 +505,10 @@
         {
   "id": "adb-1",
   "name": "Abu Dhabi Premium 1",
-  "url": "https://fas16.fastdatanet.cfd/pages/mlgrhonfcroo/index.html",
+  "url": "https://sps1.starzplayarabia.com/out/v1/eee188845e9543699fd24e5a9890c6e2/index.mpd",
   "backupUrl": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290560.m3u8",
   "servers": [
-    { "url": "https://fas16.fastdatanet.cfd/pages/mlgrhonfcroo/index.html", "active": true },
+    { "url": "https://sps1.starzplayarabia.com/out/v1/eee188845e9543699fd24e5a9890c6e2/index.mpd", "active": true },
     { "url": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290560.m3u8", "active": true }
   ],
   "logoAssetName": "adb1",
