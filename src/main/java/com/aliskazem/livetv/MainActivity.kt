@@ -7304,7 +7304,7 @@ private fun FullScreenStreamPlayer(
             }
         }
 
-        if (controlsVisible) {
+                if (controlsVisible) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(
                     modifier = Modifier
@@ -7313,7 +7313,7 @@ private fun FullScreenStreamPlayer(
                         .background(Color.Black.copy(alpha = 0.62f))
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -7339,75 +7339,84 @@ private fun FullScreenStreamPlayer(
                         )
                     }
 
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(Color(0xFF1A241E).copy(alpha = 0.85f))
+                            .clickable(onClick = onReload),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(RoundedCornerShape(9.dp))
-                                .background(Color(0xFF1A241E).copy(alpha = 0.85f))
-                                .clickable(onClick = onReload),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "↻",
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp
-                            )
-                        }
+                        Text(
+                            text = "↻",
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp
+                        )
+                    }
 
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(9.dp))
-                                .background(SkyAccent)
-                                .clickable(onClick = onCycleScaleMode)
-                                .padding(horizontal = 11.dp, vertical = 8.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = if (isArabic) scaleMode.labelAr else scaleMode.labelEn,
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp,
-                                maxLines = 1
-                            )
-                        }
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(SkyAccent)
+                            .clickable(onClick = onCycleScaleMode)
+                            .padding(horizontal = 11.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (isArabic) scaleMode.labelAr else scaleMode.labelEn,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            maxLines = 1
+                        )
+                    }
 
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(RoundedCornerShape(9.dp))
-                                .background(SkyAccent)
-                                .clickable(onClick = onEnterMiniWindow),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "⧉",
-                                color = Color.White,
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 14.sp
-                            )
-                        }
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(SkyAccent)
+                            .clickable(onClick = onEnterMiniWindow),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "⧉",
+                            color = Color.White,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 14.sp
+                        )
+                    }
 
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(RoundedCornerShape(9.dp))
-                                .background(if (isMuted) LiveRed else Color(0xFF1A241E).copy(alpha = 0.85f))
-                                .clickable(onClick = onToggleMute),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = if (isMuted) "🔇" else "🔊",
-                                color = Color.White,
-                                fontSize = 14.sp
-                            )
-                        }
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(if (isMuted) LiveRed else Color(0xFF1A241E).copy(alpha = 0.85f))
+                            .clickable(onClick = onToggleMute),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (isMuted) "🔇" else "🔊",
+                            color = Color.White,
+                            fontSize = 14.sp
+                        )
+                    }
 
-                        displayServerIndices.asReversed().forEachIndexed { revIdx, actualIdx ->
+                    val reversedServerIndices = remember(displayServerIndices) {
+                        displayServerIndices.asReversed()
+                    }
+
+                    androidx.compose.foundation.lazy.LazyRow(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        items(
+                            count = reversedServerIndices.size,
+                            key = { revIdx -> reversedServerIndices[revIdx] }
+                        ) { revIdx ->
+                            val actualIdx = reversedServerIndices[revIdx]
                             val activeSrv = actualIdx == selectedServerIndex
                             val serverNumber = displayServerIndices.size - revIdx
                             Box(
