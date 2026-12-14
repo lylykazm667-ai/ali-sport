@@ -4539,9 +4539,18 @@ val showUpdateBanner = updateConfig?.let { cfg ->
         sharedExoPlayer.volume = if (isMuted) 0f else 1f
     }
 
-    LaunchedEffect(activeStreamUrl, reloadNonce) {
+        LaunchedEffect(activeStreamUrl, reloadNonce) {
         if (!activeStreamUrl.isNullOrBlank()) {
-            sharedExoPlayer.setMediaItem(MediaItem.fromUri(activeStreamUrl))
+            val customSource = buildCustomMediaSourceForNewFormats(
+                context = context,
+                streamUrl = activeStreamUrl,
+                baseHttpFactory = httpDataSourceFactory
+            )
+            if (customSource != null) {
+                sharedExoPlayer.setMediaSource(customSource)
+            } else {
+                sharedExoPlayer.setMediaItem(MediaItem.fromUri(activeStreamUrl))
+            }
             sharedExoPlayer.volume = if (isMuted) 0f else 1f
             sharedExoPlayer.prepare()
             sharedExoPlayer.playWhenReady = true
@@ -4549,7 +4558,6 @@ val showUpdateBanner = updateConfig?.let { cfg ->
             sharedExoPlayer.stop()
         }
     }
-
     DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUrl) {
         var sameServerRetryCount = 0
 
