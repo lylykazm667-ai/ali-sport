@@ -490,6 +490,15 @@ private val SOCIAL_ACCOUNTS = listOf(
         fallbackGlyph = "✈",
         badgeBg = Color(0xFF1D9BF0),
         badgeTextColor = Color.White
+    ),
+        SocialAccountItem(
+        id = "store",
+        title = "Ali Store",
+        url = "https://alikazem2077-dev.github.io/ali-store/",
+        logoAssetName = "a9754",
+        fallbackGlyph = "🛒",
+        badgeBg = Color(0xFF1E88E5),
+        badgeTextColor = Color.White
     )
 )
 
