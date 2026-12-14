@@ -7355,19 +7355,19 @@ private fun FullScreenStreamPlayer(
                         )
                     }
 
-                    Box(
+                   Box(
                         modifier = Modifier
+                            .size(34.dp)
                             .clip(RoundedCornerShape(9.dp))
                             .background(SkyAccent)
-                            .clickable(onClick = onCycleScaleMode)
-                            .padding(horizontal = 11.dp, vertical = 8.dp),
+                            .clickable(onClick = onCycleScaleMode),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = if (isArabic) scaleMode.labelAr else scaleMode.labelEn,
+                            text = if (scaleMode == PlayerScaleMode.STRETCH) "⛶" else "▭",
                             color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 12.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 14.sp,
                             maxLines = 1
                         )
                     }
