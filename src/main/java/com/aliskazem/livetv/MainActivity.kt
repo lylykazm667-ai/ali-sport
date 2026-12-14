@@ -5897,26 +5897,60 @@ private fun MatchesAndStandingsView(
     var selectedMatchForDetails by remember { mutableStateOf<LiveMatchItem?>(null) }
     var selectedTeamForSchedule by remember { mutableStateOf<StandingRowItem?>(null) }
     var selectedPlayerQuery by remember { mutableStateOf<SelectedPlayerQuery?>(null) }
+var manualSportsData by remember { mutableStateOf(ManualSportsData()) }
 
-    val standingLeagues = remember(remoteConfig.extraLeagues, remoteConfig.customStandings) {
-        val merged = STANDING_LEAGUES.toMutableList()
-        val existingCodes = merged.map { it.code.uppercase(Locale.ROOT) }.toMutableSet()
-        remoteConfig.extraLeagues.forEach { ex ->
-            val codeUpper = ex.code.uppercase(Locale.ROOT)
-            if (codeUpper != "IRQ" && !isExcludedCompetition(ex.name, codeUpper) && codeUpper !in existingCodes && (remoteConfig.customStandings.containsKey(codeUpper) || codeUpper in LEAGUE_LOGO_URLS)) {
-                merged.add(LeagueOption(code = codeUpper, shortLabelAr = ex.shortLabel, shortLabelEn = ex.shortLabel))
-                existingCodes.add(codeUpper)
-            }
-        }
-        remoteConfig.customStandings.keys.forEach { rawKey ->
-            val codeUpper = rawKey.trim().uppercase(Locale.ROOT)
-            if (codeUpper != "IRQ" && !isExcludedCompetition(codeUpper, codeUpper) && codeUpper !in existingCodes) {
-                merged.add(LeagueOption(code = codeUpper, shortLabelAr = codeUpper, shortLabelEn = codeUpper))
-                existingCodes.add(codeUpper)
-            }
-        }
-        merged
+LaunchedEffect(Unit) {
+    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val fetched = fetchManualSportsData(MANUAL_SPORTS_URL)
+        manualSportsData = fetched
     }
+}
+    val standingLeagues = remember(remoteConfig.extraLeagues, remoteConfig.customStandings, manualSportsData) {
+    val merged = STANDING_LEAGUES.toMutableList()
+    val existingCodes = merged.map { it.code.uppercase(Locale.ROOT) }.toMutableSet()
+
+    remoteConfig.extraLeagues.forEach { ex ->
+        val codeUpper = ex.code.uppercase(Locale.ROOT)
+        if (!isExcludedCompetition(ex.name, codeUpper) && codeUpper !in existingCodes) {
+            merged.add(LeagueOption(code = codeUpper, shortLabelAr = ex.shortLabel, shortLabelEn = ex.shortLabel))
+            existingCodes.add(codeUpper)
+        }
+    }
+
+    remoteConfig.customStandings.keys.forEach { rawKey ->
+        val codeUpper = rawKey.trim().uppercase(Locale.ROOT)
+        if (!isExcludedCompetition(codeUpper, codeUpper) && codeUpper !in existingCodes) {
+            merged.add(LeagueOption(code = codeUpper, shortLabelAr = codeUpper, shortLabelEn = codeUpper))
+            existingCodes.add(codeUpper)
+        }
+    }
+
+    if (manualSportsData.showManualStandings) {
+        manualSportsData.standings.keys.forEach { rawKey ->
+            val trimmed = rawKey.trim()
+            if (trimmed.isNotBlank()) {
+                val normalizedCode = when (trimmed.lowercase(Locale.ROOT)) {
+                    "iraqi_league", "iraq_league", "iraq" -> "IRQ"
+                    "saudi_pro", "saudi_league", "saudi" -> "SAU"
+                    else -> trimmed.uppercase(Locale.ROOT)
+                }
+                if (normalizedCode !in existingCodes) {
+                    val label = if (normalizedCode == "IRQ") "الدوري العراقي" else trimmed
+                    merged.add(
+                        LeagueOption(
+                            code = normalizedCode,
+                            shortLabelAr = label,
+                            shortLabelEn = label
+                        )
+                    )
+                    existingCodes.add(normalizedCode)
+                }
+            }
+        }
+    }
+
+    merged
+}
 
     val scorerLeagues = remember(remoteConfig.extraLeagues) {
         val merged = SCORER_LEAGUES.toMutableList()
