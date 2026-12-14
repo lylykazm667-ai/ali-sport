@@ -4158,35 +4158,46 @@ val todayStr = currentBaghdadTodayKey()
 private fun buildCustomMediaSourceForNewFormats(
     context: Context,
     streamUrl: String,
-    baseHttpFactory: DefaultHttpDataSource.Factory
+    baseHttpFactory: DefaultHttpDataSource.Factory,
+    remoteExtraPatterns: List<String> = emptyList(),
+    remoteReferer: String? = null,
+    remoteOrigin: String? = null
 ): androidx.media3.exoplayer.source.MediaSource? {
     val clean = streamUrl.trim()
     if (clean.isBlank()) return null
     val lower = clean.lowercase(Locale.ROOT)
 
+    val matchesRemotePattern = remoteExtraPatterns
+        .map { it.trim().lowercase(Locale.ROOT) }
+        .filter { it.isNotEmpty() }
+        .any { lower.contains(it) }
+
     val isHtmlStreamPage = lower.contains("/index.html") || lower.endsWith(".html") || lower.contains("/pages/")
-    val isHlsOrProxy = lower.contains(".m3u8") || lower.contains("/api/proxy")
+    val isHlsOrProxy = lower.contains(".m3u8") || lower.contains("/api/proxy") || matchesRemotePattern
 
     if (!isHtmlStreamPage && !isHlsOrProxy) {
         return null
     }
 
     val uri = Uri.parse(clean)
-    val origin = if (!uri.scheme.isNullOrBlank() && !uri.host.isNullOrBlank()) {
+    val defaultOrigin = if (!uri.scheme.isNullOrBlank() && !uri.host.isNullOrBlank()) {
         "${uri.scheme}://${uri.host}"
     } else {
         null
     }
+    val effectiveOrigin = remoteOrigin?.takeIf { it.isNotBlank() } ?: defaultOrigin
+    val effectiveReferer = remoteReferer?.takeIf { it.isNotBlank() }
+        ?: effectiveOrigin?.let { "$it/" }
 
-    val factoryToUse = if (isHtmlStreamPage && origin != null) {
+    val factoryToUse = if ((isHtmlStreamPage || matchesRemotePattern) && effectiveOrigin != null) {
         DefaultHttpDataSource.Factory()
-            .setUserAgent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36")
+            .setUserAgent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
             .setDefaultRequestProperties(
-                mapOf(
-                    "Referer" to "$origin/",
-                    "Origin" to origin,
-                    "Accept" to "*/*"
-                )
+                buildMap {
+                    if (effectiveReferer != null) put("Referer", effectiveReferer)
+                    put("Origin", effectiveOrigin)
+                    put("Accept", "*/*")
+                }
             )
             .setConnectTimeoutMs(15000)
             .setReadTimeoutMs(20000)
@@ -4204,7 +4215,6 @@ private fun buildCustomMediaSourceForNewFormats(
         .setAllowChunklessPreparation(true)
         .createMediaSource(mediaItem)
 }
-
 
 @Composable
 private fun BottomPromoBanner(
