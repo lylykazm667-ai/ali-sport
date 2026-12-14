@@ -4599,15 +4599,15 @@ val showUpdateBanner = updateConfig?.let { cfg ->
             remoteOrigin = remoteConfig.customStreamOrigin
         )
         if (customSource != null) {
-            shareExoPlayer.setMediaSource(customSource)
+            sharedExoPlayer.setMediaSource(customSource)
         } else {
-            shareExoPlayer.setMediaItem(MediaItem.fromUri(activeStreamUrl))
+            sharedExoPlayer.setMediaItem(MediaItem.fromUri(activeStreamUrl))
         }
-        shareExoPlayer.volume = if (isMuted) 0f else 1f
-        shareExoPlayer.prepare()
-        shareExoPlayer.playWhenReady = true
+        sharedExoPlayer.volume = if (isMuted) 0f else 1f
+        sharedExoPlayer.prepare()
+        sharedExoPlayer.playWhenReady = true
     } else {
-        shareExoPlayer.stop()
+        sharedExoPlayer.stop()
     }
 }
     DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUrl) {
