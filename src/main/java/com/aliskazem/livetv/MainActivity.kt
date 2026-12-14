@@ -354,7 +354,10 @@ data class RemoteConfigData(
     val playerOverrides: Map<String, String> = emptyMap(),
     val extraLeagues: List<ExtraLeagueConfig> = emptyList(),
     val customStandings: Map<String, List<StandingRowItem>> = emptyMap(),
-    val bottomAd: BottomAdConfig = BottomAdConfig()
+    val bottomAd: BottomAdConfig = BottomAdConfig(),
+    val extraStreamPatterns: List<String> = emptyList(),
+    val customStreamReferer: String? = null,
+    val customStreamOrigin: String? = null
 )
 
 data class SocialAccountItem(
@@ -1092,7 +1095,22 @@ private fun parseRemoteConfigJson(jsonText: String, fallbackCategories: List<Cat
         val extraLeagues = parseExtraLeagues(root.optJSONArray("extraLeagues"))
         val customStandings = parseCustomStandings(root.optJSONObject("customStandings"))
     val bottomAd = parseBottomAdConfig(root.optJSONObject("bottomAd"))
-
+    val streamRulesObj = root.optJSONObject("remoteStreamRules")
+val extraStreamPatterns = mutableListOf<String>()
+val patternsArr = streamRulesObj?.optJSONArray("extraPatterns")
+if (patternsArr != null) {
+    for (idx in 0 until patternsArr.length()) {
+        val p = patternsArr.optString(idx, "").trim()
+        if (p.isNotEmpty() && !p.equals("null", ignoreCase = true)) {
+    extraStreamPatterns.add(p)
+}
+    }
+}
+val customStreamReferer = streamRulesObj?.optString("referer", "")?.trim()
+    ?.takeIf { it.isNotEmpty() && !it.equals("null", ignoreCase = true) }
+val customStreamOrigin = streamRulesObj?.optString("origin", "")?.trim()
+    ?.takeIf { it.isNotEmpty() && !it.equals("null", ignoreCase = true) }
+    
         val catsArr = root.optJSONArray("categories")
         if (catsArr == null) {
             return RemoteConfigData(
@@ -1101,7 +1119,10 @@ private fun parseRemoteConfigJson(jsonText: String, fallbackCategories: List<Cat
                 playerOverrides = playerOverrides,
                 extraLeagues = extraLeagues,
                 customStandings = customStandings,
-                bottomAd = bottomAd
+                bottomAd = bottomAd,
+        extraStreamPatterns = extraStreamPatterns,
+        customStreamReferer = customStreamReferer,
+        customStreamOrigin = customStreamOrigin
             )
         }
 
