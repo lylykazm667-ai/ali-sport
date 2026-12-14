@@ -9,6 +9,11 @@
     "placeholderTitle": "اضغط هنا لمتابعة حسابي تيك توك",
     "placeholderSubtitle": "اهداف و ملخصات و كل شي تابعوا حسابي"
   },
+    "remoteStreamRules": {
+    "extraPatterns": [".mpd", "/playlist.m3u8"],
+    "referer": "",
+    "origin": ""
+  },
     "teamOverrides": {
     "manchester united": "مانشستر يونايتد",
     "real madrid": "ريال مدريد",
