@@ -1199,14 +1199,17 @@ val customStreamOrigin = streamRulesObj?.optString("origin", "")?.trim()
             }
         }
 
-        RemoteConfigData(
-            categories = if (result.isNotEmpty()) result else fallbackCategories,
-            teamOverrides = teamOverrides,
-            playerOverrides = playerOverrides,
-            extraLeagues = extraLeagues,
-            customStandings = customStandings,
-            bottomAd = bottomAd
-        )
+                    RemoteConfigData(
+                categories = if (result.isNotEmpty()) result else fallbackCategories,
+                teamOverrides = teamOverrides,
+                playerOverrides = playerOverrides,
+                extraLeagues = extraLeagues,
+                customStandings = customStandings,
+                bottomAd = bottomAd,
+                extraStreamPatterns = extraStreamPatterns,
+                customStreamReferer = customStreamReferer,
+                customStreamOrigin = customStreamOrigin
+            )
     } catch (_: Exception) {
                     RemoteConfigData(
                 categories = fallbackCategories,
