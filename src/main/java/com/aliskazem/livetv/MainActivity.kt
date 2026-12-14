@@ -4564,25 +4564,28 @@ val showUpdateBanner = updateConfig?.let { cfg ->
         sharedExoPlayer.volume = if (isMuted) 0f else 1f
     }
 
-        LaunchedEffect(activeStreamUrl, reloadNonce) {
-        if (!activeStreamUrl.isNullOrBlank()) {
-            val customSource = buildCustomMediaSourceForNewFormats(
-                context = context,
-                streamUrl = activeStreamUrl,
-                baseHttpFactory = httpDataSourceFactory
-            )
-            if (customSource != null) {
-                sharedExoPlayer.setMediaSource(customSource)
-            } else {
-                sharedExoPlayer.setMediaItem(MediaItem.fromUri(activeStreamUrl))
-            }
-            sharedExoPlayer.volume = if (isMuted) 0f else 1f
-            sharedExoPlayer.prepare()
-            sharedExoPlayer.playWhenReady = true
+        LaunchedEffect(activeStreamUrl, reloadNonce, remoteConfig) {
+    if (!activeStreamUrl.isNullOrBlank()) {
+        val customSource = buildCustomMediaSourceForNewFormats(
+            context = context,
+            streamUrl = activeStreamUrl,
+            baseHttpFactory = httpDataSourceFactory,
+            remoteExtraPatterns = remoteConfig.extraStreamPatterns,
+            remoteReferer = remoteConfig.customStreamReferer,
+            remoteOrigin = remoteConfig.customStreamOrigin
+        )
+        if (customSource != null) {
+            shareExoPlayer.setMediaSource(customSource)
         } else {
-            sharedExoPlayer.stop()
+            shareExoPlayer.setMediaItem(MediaItem.fromUri(activeStreamUrl))
         }
+        shareExoPlayer.volume = if (isMuted) 0f else 1f
+        shareExoPlayer.prepare()
+        shareExoPlayer.playWhenReady = true
+    } else {
+        shareExoPlayer.stop()
     }
+}
     DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUrl) {
         var sameServerRetryCount = 0
 
