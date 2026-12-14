@@ -4456,7 +4456,21 @@ val showUpdateBanner = updateConfig?.let { cfg ->
     val activeStreamUrl = selectedChannel?.let { ch ->
         serverOptions.getOrNull(safeServerIndex)?.url ?: ch.url
     }
-
+    LaunchedEffect(Unit) {
+        while (true) {
+            val previousUrl = activeStreamUrl
+            val latestConfig = fetchRemoteConfig(
+                context,
+                REMOTE_CHANNELS_JSON_URL,
+                remoteConfig.categories
+            )
+            remoteConfig = latestConfig
+            if (!selectedChannelId.isNullOrBlank() && activeStreamUrl != previousUrl) {
+                reloadNonce++
+            }
+            kotlinx.coroutines.delay(10_000L)
+        }
+    }
     val loadControl = remember {
         DefaultLoadControl.Builder()
             .setBufferDurationsMs(
