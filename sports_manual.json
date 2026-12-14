@@ -1,34 +1,6 @@
 {
-  "manual_matches": [
-    {
-      "id": "match_001",
-      "date": "2026-12-14",
-      "time": "21:30",
-      "league": "دوري نجوم العراق",
-      "status": "live",
-      "minute": "37",
-      "home_team": "الشرطة",
-      "home_logo": "https://example.com/shorta.png",
-      "home_score": 2,
-      "away_team": "الزوراء",
-      "away_logo": "https://example.com/zawraa.png",
-      "away_score": 1
-    },
-    {
-      "id": "match_002",
-      "date": "2026-12-14",
-      "time": "19:00",
-      "league": "دوري روشن السعودي",
-      "status": "finished",
-      "minute": "",
-      "home_team": "الهلال",
-      "home_logo": "https://example.com/hilal.png",
-      "home_score": 3,
-      "away_team": "النصر",
-      "away_logo": "https://example.com/nassr.png",
-      "away_score": 0
-    }
-  ],
+  "show_manual_standings": true,
+  "manual_matches": [],
   "manual_standings": {
     "iraqi_league": {
       "title": "دوري نجوم العراق",
