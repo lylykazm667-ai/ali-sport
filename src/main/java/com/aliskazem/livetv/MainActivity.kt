@@ -6628,15 +6628,7 @@ val orderedEntries = remember(dayMatches, remoteConfig.extraLeagues) {
                         }
                     }
                 }
-var manualSportsData by remember { mutableStateOf(ManualSportsData()) }
-
-LaunchedEffect(selectedStandingLeague.code) {
-    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        val fetched = fetchManualSportsData(MANUAL_SPORTS_URL)
-        manualSportsData = fetched
-    }
-}
-
+                
 val manualTeamsForLeague: List<ManualTeamStanding> = remember(manualSportsData, selectedStandingLeague.code) {
     if (!manualSportsData.showManualStandings) {
         emptyList()
@@ -6652,9 +6644,32 @@ val manualTeamsForLeague: List<ManualTeamStanding> = remember(manualSportsData, 
         }
     }
 }
+val manualFallbackRows: List<StandingRowItem> = remember(manualTeamsForLeague) {
+    manualTeamsForLeague.map { m ->
+        val parsedGd = m.gd.trim().toIntOrNull() ?: (m.gf - m.ga)
+        StandingRowItem(
+            position = m.rank,
+            teamName = m.team,
+            rawTeamName = m.team,
+            crestUrl = m.logo.trim().ifBlank { null },
+            played = m.played,
+            won = m.won,
+            draw = m.draw,
+            loss = m.loss,
+            gf = m.gf,
+            ga = m.ga,
+            goalDiff = parsedGd,
+            points = m.points
+        )
+    }
+}
+
+val displayedStandingsRows: List<StandingRowItem> = remember(standingsRows, manualFallbackRows) {
+    if (standingsRows.isNotEmpty()) standingsRows else manualFallbackRows
+}
                 Spacer(modifier = Modifier.height(10.dp))
 
-                if (isLoadingStandings && standingsRows.isEmpty()) {
+                if (isLoadingStandings && displayedStandingsRows.isEmpty()) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -6663,7 +6678,7 @@ val manualTeamsForLeague: List<ManualTeamStanding> = remember(manualSportsData, 
                     ) {
                         CircularProgressIndicator(color = SkyAccent)
                     }
-                } else if (standingsRows.isEmpty()) {
+                } else if (displayedStandingsRows.isEmpty()) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -6710,7 +6725,7 @@ val manualTeamsForLeague: List<ManualTeamStanding> = remember(manualSportsData, 
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                         contentPadding = PaddingValues(bottom = 20.dp)
                     ) {
-                        items(standingsRows, key = { "${it.position}_${it.teamName}" }) { row ->
+                        items(displayedStandingsRows, key = { "${it.position}_${it.teamName}" }) { row ->
                             val gdLabel = if (row.goalDiff > 0) "+${row.goalDiff}" else "${row.goalDiff}"
                             val gdColor = when {
                                 row.goalDiff > 0 -> SkyAccent
