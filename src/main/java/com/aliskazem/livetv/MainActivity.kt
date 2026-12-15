@@ -6212,9 +6212,18 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
     manualDayMatches + apiMatches
 }
 
-val orderedEntries = remember(dayMatches, remoteConfig.extraLeagues) {
-    groupMatchesByLeagueOrdered(dayMatches, remoteConfig.extraLeagues)
-}
+            val orderedEntries = remember(dayMatches, remoteConfig.extraLeagues, manualSportsData.extraLeagues) {
+        val mergedExtraLeagues = buildList {
+            val manualCodes = manualSportsData.extraLeagues.map { it.code.trim().uppercase(Locale.ROOT) }.toSet()
+            remoteConfig.extraLeagues.forEach { ex ->
+                if (ex.code.trim().uppercase(Locale.ROOT) !in manualCodes) {
+                    add(ex)
+                }
+            }
+            addAll(manualSportsData.extraLeagues)
+        }
+        groupMatchesByLeagueOrdered(dayMatches, mergedExtraLeagues)
+    }
 
     val selectedDayInfo = dayOptions.find { it.key == selectedDayKey }
         ?: dayOptions.find { it.key == todayKey }
