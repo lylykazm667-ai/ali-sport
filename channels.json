@@ -2,12 +2,12 @@
   "version": 2,
      "bottomAd": {
     "enabled": true,
-    "title": "مباراة برشلونة × ريال سرقسطة",
-    "subtitle": "تشاهدونها على قناة bein sports 2",
+    "title": "اضغط هنا لمتابعة حسابي تيك توك",
+    "subtitle": "اهداف و ملخصات و كل شي تابعوا حسابي",
     "bannerUri": "f7",
     "targetUrl": "https://www.tiktok.com/@ali.kazem70",
-    "placeholderTitle": "مباراة برشلونة × ريال سرقسطة",
-    "placeholderSubtitle": "تشاهدونها على قناة bein sports 2"
+    "placeholderTitle": "اضغط هنا لمتابعة حسابي تيك توك",
+    "placeholderSubtitle": "اهداف و ملخصات و كل شي تابعوا حسابي"
   },
     "remoteStreamRules": {
     "extraPatterns": [".mpd", "/playlist.m3u8"],
@@ -86,14 +86,14 @@
     {
       "id": "bein-2",
       "name": "beIN Sport 2",
-      "url": "https://api13.apiforwebapps.online/tlatash/qydmaftxnyts/index.html",
-      "backupUrl": "https://12iptv.s3.us-east-1.amazonaws.com/shahid2/720p/manifest.m3u8",
+      "url": "https://12iptv.s3.us-east-1.amazonaws.com/bein2/720p/manifest.m3u8",
+      "backupUrl": "https://y.kkkooora1.com/cdn/live3/video-720p50.m3u8",
       "servers": [
-        { "url": "https://api13.apiforwebapps.online/tlatash/qydmaftxnyts/index.html", "active": true },
-        { "url": "https://12iptv.s3.us-east-1.amazonaws.com/shahid2/720p/manifest.m3u8", "active": true },
+        { "url": "https://12iptv.s3.us-east-1.amazonaws.com/bein2/720p/manifest.m3u8", "active": true },
         { "url": "https://y.kkkooora1.com/cdn/live3/video-720p50.m3u8", "active": true },
-        { "url": "https://hls.buzworld.site/live3/current/720p.m3u8?run=managed-20261213T134045-f99d9f7f", "active": true },
-        { "url": "https://y.kkkooora1.com/cdn/live3/video-720p50.m3u8", "active": true },
+        { "url": "http://1r9dv.xelvia.org:80/live/mvd373578468/avt4783564678/368354.m3u8", "active": true },
+        { "url": "https://a16.kora-plus.li/live/b2.m3u8?token=KwPJYPfxnSR1KowRcHLdcx24N5o&exp=1797199041", "active": true },
+        { "url": "http://31.43.191.125:8080/vip6521770118863/af32e94684aa/842", "active": true },
         { "url": "http://31.43.191.125:8080/vip6521770118863/af32e94684aa/842", "active": true },
         { "url": "http://iptv.nextnet.krd:25461/nextnet/3738/167", "active": true },
         { "url": "http://1r9dv.xelvia.org:80/live/mvd373578468/avt4783564678/32917172.m3u8", "active": true },
