@@ -818,6 +818,20 @@ private fun applyScreenOrientationForMode(activity: Activity?, isLandscapeStream
     }
 }
 
+private fun openCastSettings(context: Context, activity: Activity?) {
+    val candidateIntents = listOf(
+        Intent("android.settings.CAST_SETTINGS").apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) },
+        Intent(Settings.ACTION_DISPLAY_SETTINGS).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+    )
+    for (intent in candidateIntents) {
+        try {
+            activity?.startActivity(intent) ?: context.startActivity(intent)
+            return
+        } catch (_: Exception) {
+        }
+    }
+}
+
 private fun resolveCategoryId(raw: String, index: Int): CategoryId {
     return when (raw.trim().uppercase(Locale.ROOT)) {
         "BEIN" -> CategoryId.BEIN
