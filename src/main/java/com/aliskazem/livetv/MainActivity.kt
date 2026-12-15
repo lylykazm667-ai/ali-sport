@@ -7381,10 +7381,10 @@ private fun FullScreenStreamPlayer(
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         controller?.hide(WindowInsetsCompat.Type.systemBars())
 
-            onDispose {
-        window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        controller?.show(WindowInsetsCompat.Type.systemBars())
-    }
+        onDispose {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            controller?.show(WindowInsetsCompat.Type.systemBars())
+        }
     }
     val serverOptions = remember(channel) {
         channel.effectiveServers()
@@ -7396,75 +7396,74 @@ private fun FullScreenStreamPlayer(
         if (activeServerIndices.isNotEmpty()) activeServerIndices else serverOptions.indices.toList()
     }
     data class StreamQualityOption(
-    val height: Int,
-    val label: String
-)
+        val height: Int,
+        val label: String
+    )
 
-var serverQualitiesMap by remember(channel) {
-    mutableStateOf>>(emptyMap())
-}
-
-
-var selectedQualityHeight by remember(channel) { mutableStateOf<Int?>(null) } // null = Auto
-var qualityMenuServerIdx by remember(channel) { mutableStateOf<Int?>(null) }
-
-fun syncQualitiesForCurrentServer() {
-    val heights = linkedSetOf<Int>()
-    for (group in exoPlayer.currentTracks.groups) {
-        if (group.type == androidx.media3.common.C.TRACK_TYPE_VIDEO) {
-            for (i in 0 until group.length) {
-                val h = group.getTrackFormat(i).height
-                if (h > 0) {
-                    heights.add(h)
-                }
-            }
-        }
+    var serverQualitiesMap by remember(channel) {
+        mutableStateOf>>(emptyMap())
     }
-    val sorted = heights.sortedDescending().map { h ->
-        StreamQualityOption(height = h, label = "${h}p")
-    }
-    serverQualitiesMap = serverQualitiesMap + (selectedServerIndex to sorted)
 
-    val currentSelected = selectedQualityHeight
-    if (currentSelected != null && sorted.none { it.height == currentSelected }) {
-        selectedQualityHeight = null
-        exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters
-            .buildUpon()
-            .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_VIDEO)
-            .build()
-    }
-}
+    var selectedQualityHeight by remember(channel) { mutableStateOf<Int?>(null) } // null = Auto
+    var qualityMenuServerIdx by remember(channel) { mutableStateOf<Int?>(null) }
 
-fun applyQualityToPlayer(targetHeight: Int?) {
-    selectedQualityHeight = targetHeight
-    val builder = exoPlayer.trackSelectionParameters.buildUpon()
-        .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_VIDEO)
-
-    if (targetHeight != null) {
-        val overrides = mutableListOf<androidx.media3.common.TrackSelectionOverride>()
+    fun syncQualitiesForCurrentServer() {
+        val heights = linkedSetOf<Int>()
         for (group in exoPlayer.currentTracks.groups) {
-            if (group.type == androidx.media3.common.C.TRACK_TYPE_VIDEO && group.isTrackSupported(0)) {
-                val trackIndices = mutableListOf<Int>()
+            if (group.type == androidx.media3.common.C.TRACK_TYPE_VIDEO) {
                 for (i in 0 until group.length) {
-                    if (group.getTrackFormat(i).height == targetHeight && group.isTrackSupported(i)) {
-                        trackIndices.add(i)
+                    val h = group.getTrackFormat(i).height
+                    if (h > 0) {
+                        heights.add(h)
                     }
                 }
-                if (trackIndices.isNotEmpty()) {
-                    overrides.add(
-                        androidx.media3.common.TrackSelectionOverride(group.mediaTrackGroup, trackIndices)
-                    )
-                }
             }
         }
-        if (overrides.isNotEmpty()) {
-            overrides.forEach { builder.addOverride(it) }
-        } else {
-            builder.setMaxVideoSize(targetHeight, targetHeight)
+        val sorted = heights.sortedDescending().map { h ->
+            StreamQualityOption(height = h, label = "${h}p")
+        }
+        serverQualitiesMap = serverQualitiesMap + (selectedServerIndex to sorted)
+
+        val currentSelected = selectedQualityHeight
+        if (currentSelected != null && sorted.none { it.height == currentSelected }) {
+            selectedQualityHeight = null
+            exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters
+                .buildUpon()
+                .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_VIDEO)
+                .build()
         }
     }
-    exoPlayer.trackSelectionParameters = builder.build()
-}
+
+    fun applyQualityToPlayer(targetHeight: Int?) {
+        selectedQualityHeight = targetHeight
+        val builder = exoPlayer.trackSelectionParameters.buildUpon()
+            .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_VIDEO)
+
+        if (targetHeight != null) {
+            val overrides = mutableListOf<androidx.media3.common.TrackSelectionOverride>()
+            for (group in exoPlayer.currentTracks.groups) {
+                if (group.type == androidx.media3.common.C.TRACK_TYPE_VIDEO && group.isTrackSupported(0)) {
+                    val trackIndices = mutableListOf<Int>()
+                    for (i in 0 until group.length) {
+                        if (group.getTrackFormat(i).height == targetHeight && group.isTrackSupported(i)) {
+                            trackIndices.add(i)
+                        }
+                    }
+                    if (trackIndices.isNotEmpty()) {
+                        overrides.add(
+                            androidx.media3.common.TrackSelectionOverride(group.mediaTrackGroup, trackIndices)
+                        )
+                    }
+                }
+            }
+            if (overrides.isNotEmpty()) {
+                overrides.forEach { builder.addOverride(it) }
+            } else {
+                builder.setMaxVideoSize(targetHeight, targetHeight)
+            }
+        }
+        exoPlayer.trackSelectionParameters = builder.build()
+    }
 
     LaunchedEffect(channel, selectedServerIndex) {
         selectedQualityHeight = null
@@ -7607,271 +7606,8 @@ fun applyQualityToPlayer(targetHeight: Int?) {
                 }
             }
         }
-
-        if (controlsVisible) {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.TopCenter)
-                        .background(Color.Black.copy(alpha = 0.62f))
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .clickable(onClick = onBackToChannels)
-                            .padding(horizontal = 6.dp, vertical = 4.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = if (isArabic) "رجوع" else "Back",
-                            tint = Color.White,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            text = channel.name,
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(RoundedCornerShape(9.dp))
-                            .background(Color(0xFF1A241E).copy(alpha = 0.85f))
-                            .clickable(onClick = onReload),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "↻",
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(RoundedCornerShape(9.dp))
-                            .background(SkyAccent)
-                            .clickable(onClick = onCycleScaleMode),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = if (scaleMode == PlayerScaleMode.STRETCH) "⛶" else "▭",
-                            color = Color.White,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 14.sp,
-                            maxLines = 1
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(RoundedCornerShape(9.dp))
-                            .background(SkyAccent)
-                            .clickable(onClick = onEnterMiniWindow),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "⧉",
-                            color = Color.White,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 14.sp
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(RoundedCornerShape(9.dp))
-                            .background(if (isMuted) LiveRed else Color(0xFF1A241E).copy(alpha = 0.85f))
-                            .clickable(onClick = onToggleMute),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = if (isMuted) "🔇" else "🔊",
-                            color = Color.White,
-                            fontSize = 14.sp
-                        )
-                    }
-
-                    val reversedServerIndices = remember(displayServerIndices) {
-                        displayServerIndices.asReversed()
-                    }
-
-                    androidx.compose.foundation.lazy.LazyRow(
-                        modifier = Modifier.weight(1f),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        items(
-                            count = reversedServerIndices.size,
-                            key = { revIdx -> reversedServerIndices[revIdx] }
-                        ) { revIdx ->
-                            val actualIdx = reversedServerIndices[revIdx]
-                            val activeSrv = actualIdx == selectedServerIndex
-                            val serverNumber = displayServerIndices.size - revIdx
-                            val serverQualities = serverQualitiesMap[actualIdx].orEmpty()
-                            val hasMultipleQualities = serverQualities.size > 1
-
-                            Box {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                                    modifier = Modifier
-                                        .height(34.dp)
-                                        .clip(RoundedCornerShape(9.dp))
-                                        .background(
-                                            if (activeSrv) SkyAccent
-                                            else Color(0xFF1A241E).copy(alpha = 0.85f)
-                                        )
-                                        .clickable {
-                                            if (!activeSrv) {
-                                                onSelectServer(actualIdx)
-                                            } else if (hasMultipleQualities) {
-                                                qualityMenuServerIdx = actualIdx
-                                            } else {
-                                                onSelectServer(actualIdx)
-                                            }
-                                        }
-                                        .padding(horizontal = if (hasMultipleQualities) 8.dp else 11.dp)
-                                ) {
-                                    Text(
-                                        text = "$serverNumber",
-                                        color = Color.White,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 13.sp,
-                                        maxLines = 1
-                                    )
-                                    if (hasMultipleQualities) {
-                                        Text(
-                                            text = "▾",
-                                            color = Color.White,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            fontSize = 12.sp,
-                                            maxLines = 1,
-                                            modifier = Modifier.clickable {
-                                                if (!activeSrv) {
-                                                    onSelectServer(actualIdx)
-                                                }
-                                                qualityMenuServerIdx = actualIdx
-                                            }
-                                        )
-                                    }
-                                }
-
-                                if (hasMultipleQualities) {
-                                    androidx.compose.material3.DropdownMenu(
-                                        expanded = qualityMenuServerIdx == actualIdx,
-                                        onDismissRequest = { qualityMenuServerIdx = null }
-                                    ) {
-                                        androidx.compose.material3.DropdownMenuItem(
-                                            text = {
-                                                Text(
-                                                    text = if (isArabic) {
-                                                        if (selectedQualityHeight == null) "✓ تلقائي (Auto)" else "تلقائي (Auto)"
-                                                    } else {
-                                                        if (selectedQualityHeight == null) "✓ Auto" else "Auto"
-                                                    }
-                                                )
-                                            },
-                                            onClick = {
-                                                applyQualityToPlayer(null)
-                                                qualityMenuServerIdx = null
-                                            }
-                                        )
-                                        for (q in serverQualities) {
-    val isSelected = selectedQualityHeight == q.height
-    androidx.compose.material3.DropdownMenuItem(
-        text = {
-            Text(text = if (isSelected) "✓ ${q.label}" else q.label)
-        },
-        onClick = {
-            applyQualityToPlayer(q.height)
-            qualityMenuServerIdx = null
-                                          }
-                                        )
-                                      }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 }
-
-@Composable
-private fun AccountsTabView(accounts: List<SocialAccountItem>) {
-    val context = LocalContext.current
-
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        modifier = Modifier.fillMaxSize(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(bottom = 20.dp)
-    ) {
-        items(accounts, key = { it.id }) { acc ->
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(TileBg)
-                    .border(1.5.dp, BorderGreen, RoundedCornerShape(20.dp))
-                    .clickable {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(acc.url))
-                        context.startActivity(intent)
-                    }
-                    .padding(10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(104.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(TileInnerBg),
-                    contentAlignment = Alignment.Center
-                ) {
-                    BrandLogoBadge(
-                        assetName = acc.logoAssetName,
-                        logoUrl = acc.logoUrl,
-                        badgeText = acc.fallbackGlyph,
-                        badgeBg = acc.badgeBg,
-                        badgeTextColor = acc.badgeTextColor
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Text(
-                    text = acc.title,
-                    color = TextWhite,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-    }
-}
-
 @Composable
 private fun BrandLogoBadge(
     assetName: String,
