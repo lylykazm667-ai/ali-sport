@@ -7818,13 +7818,15 @@ data class ManualTeamStanding(
 data class ManualSportsData(
     val matches: List<ManualMatch> = emptyList(),
     val standings: Map<String, List<ManualTeamStanding>> = emptyMap(),
-    val showManualStandings: Boolean = false
+    val showManualStandings: Boolean = false,
+    val extraLeagues: List<ExtraLeagueConfig> = emptyList()
 )
 
 fun fetchManualSportsData(rawUrl: String): ManualSportsData {
     val matchesList = mutableListOf<ManualMatch>()
     val standingsMap = mutableMapOf<String, List<ManualTeamStanding>>()
 var showManualStandings = false
+    val extraLeaguesList = mutableListOf<ExtraLeagueConfig>()
     try {
         val connection = (java.net.URL(rawUrl).openConnection() as java.net.HttpURLConnection).apply {
             requestMethod = "GET"
@@ -7837,7 +7839,28 @@ var showManualStandings = false
             val jsonText = connection.inputStream.bufferedReader().use { it.readText() }
             val root = org.json.JSONObject(jsonText)
  showManualStandings = root.optBoolean("show_manual_standings", false)
-
+                val extraLeaguesArray = root.optJSONArray("extra_leagues")
+                if (extraLeaguesArray != null) {
+                    for (i in 0 until extraLeaguesArray.length()) {
+                        val exObj = extraLeaguesArray.optJSONObject(i) ?: continue
+                        val code = exObj.optString("code", "").trim()
+                        val name = exObj.optString("name", "").trim()
+                        val shortLabel = exObj.optString("shortLabel", name.ifBlank { code }).trim()
+                        val logoUrl = exObj.optString("logoUrl", exObj.optString("logo_url", "")).trim().ifBlank { null }
+                        val priority = exObj.optInt("priority", 50)
+                        if (code.isNotBlank()) {
+                            extraLeaguesList.add(
+                                ExtraLeagueConfig(
+                                    code = code,
+                                    shortLabel = shortLabel,
+                                    name = name.ifBlank { code },
+                                    logoUrl = logoUrl,
+                                    priority = priority
+                                )
+                            )
+                        }
+                    }
+                }
             val matchesArray = root.optJSONArray("manual_matches")
             if (matchesArray != null) {
                 for (i in 0 until matchesArray.length()) {
@@ -7896,5 +7919,5 @@ var showManualStandings = false
     } catch (_: Exception) {
     }
 
-    return ManualSportsData(matchesList, standingsMap, showManualStandings)
+        return ManualSportsData(matchesList, standingsMap, showManualStandings, extraLeaguesList)
 }
