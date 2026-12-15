@@ -882,6 +882,83 @@ private fun TvCastMarkIcon(
         )
     }
 }
+@Composable
+private fun CastGuideDialog(
+    isArabic: Boolean,
+    onOpenCastSettings: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(PanelBg)
+                .border(1.5.dp, BorderGreen, RoundedCornerShape(20.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (isArabic) "ربط التطبيق بالتلفاز" else "Connect to TV",
+                    color = SkyAccent,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 16.sp
+                )
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .background(TileInnerBg)
+                        .clickable(onClick = onDismiss),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = null,
+                        tint = TextWhite,
+                        modifier = Modifier.size(15.dp)
+                    )
+                }
+            }
+
+            Text(
+                text = if (isArabic) {
+                    "1. تأكد أن الهاتف والتلفاز متصلان بنفس شبكة Wi-Fi.\n" +
+                        "2. فعّل خيار Smart View أو العرض اللاسلكي / Cast من الهاتف.\n" +
+                        "3. اختر اسم التلفاز من القائمة وشغّل القناة داخل التطبيق."
+                } else {
+                    "1. Make sure your phone and TV are on the same Wi-Fi network.\n" +
+                        "2. Enable Smart View or Screen Cast on your phone.\n" +
+                        "3. Select your TV from the list and play any channel."
+                },
+                color = TextWhite,
+                fontSize = 13.sp,
+                lineHeight = 20.sp
+            )
+
+            Button(
+                onClick = {
+                    onDismiss()
+                    onOpenCastSettings()
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = SkyAccent),
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(
+                    text = if (isArabic) "فتح إعدادات العرض على الشاشة" else "Open Cast Settings",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
 
 private fun resolveCategoryId(raw: String, index: Int): CategoryId {
     return when (raw.trim().uppercase(Locale.ROOT)) {
