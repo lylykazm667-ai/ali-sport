@@ -70,7 +70,7 @@
       "servers": [
         { "url": "https://12iptv.s3.us-east-1.amazonaws.com/bein1/720p/manifest.m3u8", "active": true },
         { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7256", "active": true },
-        { "url": "https://a14.kora-plus.li/live/b1.m3u8?token=mqGWTEm5QDKI5XdFABnqv0cxxiM&exp=1797192061", "active": true },
+        { "url": "https://ameditv.ai.studio/api/proxy?url=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_hd/tracks-v1a1/mono.ts.m3u8", "active": true },
         { "url": "https://cp11.adabmedia.com/hls2/bein1.m3u8", "active": true },
         { "url": "https://k3.baranewssumsel.online/hls/kora1/480p/index.m3u8", "active": true },
         { "url": "http://1r9dv.xelvia.org:80/live/mvd373578468/avt4783564678/32917163.m3u8", "active": true },
