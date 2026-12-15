@@ -2,12 +2,12 @@
   "version": 2,
      "bottomAd": {
     "enabled": true,
-    "title": "اضغط هنا لمتابعة حسابي تيك توك",
-    "subtitle": "اهداف و ملخصات و كل شي تابعوا حسابي",
+    "title": "مباراة برشلونة × ريال سرقسطة",
+    "subtitle": "تشاهدونها على قناة bein sports 2",
     "bannerUri": "f7",
     "targetUrl": "https://www.tiktok.com/@ali.kazem70",
-    "placeholderTitle": "اضغط هنا لمتابعة حسابي تيك توك",
-    "placeholderSubtitle": "اهداف و ملخصات و كل شي تابعوا حسابي"
+    "placeholderTitle": "مباراة برشلونة × ريال سرقسطة",
+    "placeholderSubtitle": "تشاهدونها على قناة bein sports 2"
   },
     "remoteStreamRules": {
     "extraPatterns": [".mpd", "/playlist.m3u8"],
