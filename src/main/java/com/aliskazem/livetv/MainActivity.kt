@@ -7393,8 +7393,8 @@ private fun FullScreenStreamPlayer(
     )
 
     var serverQualitiesMap by remember(channel) {
-        mutableStateOf>>(emptyMap())
-    }
+    mutableStateOf>>(emptyMap())
+}
     var selectedQualityHeight by remember(channel) { mutableStateOf<Int?>(null) } // null = Auto
     var qualityMenuServerIdx by remember(channel) { mutableStateOf<Int?>(null) }
 
