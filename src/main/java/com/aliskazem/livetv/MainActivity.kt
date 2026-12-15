@@ -831,6 +831,57 @@ private fun openCastSettings(context: Context, activity: Activity?) {
         }
     }
 }
+@Composable
+private fun TvCastMarkIcon(
+    tint: Color = TextWhite,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val stroke = minOf(w, h) * 0.11f
+        val originX = w * 0.16f
+        val originY = h * 0.84f
+
+        drawArc(
+            color = tint,
+            startAngle = -90f,
+            sweepAngle = 90f,
+            useCenter = false,
+            topLeft = androidx.compose.ui.geometry.Offset(
+                x = originX - w * 0.68f,
+                y = originY - h * 0.68f
+            ),
+            size = androidx.compose.ui.geometry.Size(
+                width = w * 1.36f,
+                height = h * 1.36f
+            ),
+            style = Stroke(width = stroke, cap = StrokeCap.Round)
+        )
+
+        drawArc(
+            color = tint,
+            startAngle = -90f,
+            sweepAngle = 90f,
+            useCenter = false,
+            topLeft = androidx.compose.ui.geometry.Offset(
+                x = originX - w * 0.42f,
+                y = originY - h * 0.42f
+            ),
+            size = androidx.compose.ui.geometry.Size(
+                width = w * 0.84f,
+                height = h * 0.84f
+            ),
+            style = Stroke(width = stroke, cap = StrokeCap.Round)
+        )
+
+        drawCircle(
+            color = tint,
+            radius = stroke * 0.72f,
+            center = androidx.compose.ui.geometry.Offset(originX, originY)
+        )
+    }
+}
 
 private fun resolveCategoryId(raw: String, index: Int): CategoryId {
     return when (raw.trim().uppercase(Locale.ROOT)) {
