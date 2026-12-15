@@ -1,6 +1,22 @@
 {
   "show_manual_standings": true,
   "manual_standings": {},
+  "extra_leagues": [
+    {
+      "code": "كأس ملك إسبانيا - الدور 3",
+      "shortLabel": "كأس ملك إسبانيا",
+      "name": "كأس ملك إسبانيا - الدور 3",
+      "logoUrl": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/copa-del-rey-logo.png",
+      "priority": 11
+    },
+    {
+      "code": "كأس إيطاليا - دور الـ 16",
+      "shortLabel": "كأس إيطاليا",
+      "name": "كأس إيطاليا - دور الـ 16",
+      "logoUrl": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/coppa-italia-logo.png",
+      "priority": 12
+    }
+  ],
   "manual_matches": [
     {
       "id": "copa_del_rey_saragossa_barcelona_20261215",
