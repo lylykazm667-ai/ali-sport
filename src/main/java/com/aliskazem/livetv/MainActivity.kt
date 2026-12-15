@@ -7414,48 +7414,47 @@ fun syncQualitiesForCurrentServer() {
         StreamQualityOption(height = h, label = "${h}p")
     }
     serverQualitiesMap = serverQualitiesMap + (selectedServerIndex to sorted)
+
+    val currentSelected = selectedQualityHeight
+    if (currentSelected != null && sorted.none { it.height == currentSelected }) {
+        selectedQualityHeight = null
+        exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters
+            .buildUpon()
+            .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_VIDEO)
+            .build()
+    }
 }
 
-        val currentSelected = selectedQualityHeight
-        if (currentSelected != null && sorted.none { it.height == currentSelected }) {
-            selectedQualityHeight = null
-            exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters
-                .buildUpon()
-                .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_VIDEO)
-                .build()
-        }
-    }
+fun applyQualityToPlayer(targetHeight: Int?) {
+    selectedQualityHeight = targetHeight
+    val builder = exoPlayer.trackSelectionParameters.buildUpon()
+        .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_VIDEO)
 
-    fun applyQualityToPlayer(targetHeight: Int?) {
-        selectedQualityHeight = targetHeight
-        val builder = exoPlayer.trackSelectionParameters.buildUpon()
-            .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_VIDEO)
-
-        if (targetHeight != null) {
-            val overrides = mutableListOf<androidx.media3.common.TrackSelectionOverride>()
-            for (group in exoPlayer.currentTracks.groups) {
-                if (group.type == androidx.media3.common.C.TRACK_TYPE_VIDEO && group.isTrackSupported(0)) {
-                    val trackIndices = mutableListOf<Int>()
-                    for (i in 0 until group.length) {
-                        if (group.getTrackFormat(i).height == targetHeight && group.isTrackSupported(i)) {
-                            trackIndices.add(i)
-                        }
-                    }
-                    if (trackIndices.isNotEmpty()) {
-                        overrides.add(
-                            androidx.media3.common.TrackSelectionOverride(group.mediaTrackGroup, trackIndices)
-                        )
+    if (targetHeight != null) {
+        val overrides = mutableListOf<androidx.media3.common.TrackSelectionOverride>()
+        for (group in exoPlayer.currentTracks.groups) {
+            if (group.type == androidx.media3.common.C.TRACK_TYPE_VIDEO && group.isTrackSupported(0)) {
+                val trackIndices = mutableListOf<Int>()
+                for (i in 0 until group.length) {
+                    if (group.getTrackFormat(i).height == targetHeight && group.isTrackSupported(i)) {
+                        trackIndices.add(i)
                     }
                 }
-            }
-            if (overrides.isNotEmpty()) {
-                overrides.forEach { builder.addOverride(it) }
-            } else {
-                builder.setMaxVideoHeight(targetHeight).setMinVideoHeight(targetHeight)
+                if (trackIndices.isNotEmpty()) {
+                    overrides.add(
+                        androidx.media3.common.TrackSelectionOverride(group.mediaTrackGroup, trackIndices)
+                    )
+                }
             }
         }
-        exoPlayer.trackSelectionParameters = builder.build()
+        if (overrides.isNotEmpty()) {
+            overrides.forEach { builder.addOverride(it) }
+        } else {
+            builder.setMaxVideoSize(targetHeight, targetHeight)
+        }
     }
+    exoPlayer.trackSelectionParameters = builder.build()
+}
 
     LaunchedEffect(channel, selectedServerIndex) {
         selectedQualityHeight = null
