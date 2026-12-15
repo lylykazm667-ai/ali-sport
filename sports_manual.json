@@ -8,7 +8,7 @@
         {
           "rank": 1,
           "team": "الشرطة",
-          "logo": "https://example.com/shorta.png",
+          "logo": "",
           "played": 10,
           "won": 8,
           "draw": 1,
@@ -26,7 +26,7 @@
         {
           "rank": 1,
           "team": "الهلال",
-          "logo": "https://example.com/hilal.png",
+          "logo": "",
           "played": 10,
           "won": 9,
           "draw": 1,
