@@ -5099,6 +5099,13 @@ val showUpdateBanner = updateConfig?.let { cfg ->
             }
         }
     }
+    if (showCastDialog) {
+    CastGuideDialog(
+        isArabic = isArabic,
+        onOpenCastSettings = { openCastSettings(context, activity) },
+        onDismiss = { showCastDialog = false }
+    )
+}
 }
 
 @Composable
