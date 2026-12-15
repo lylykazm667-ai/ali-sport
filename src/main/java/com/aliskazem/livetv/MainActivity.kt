@@ -4847,21 +4847,41 @@ val showUpdateBanner = updateConfig?.let { cfg ->
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(SkyAccent)
-                                .clickable { isArabic = !isArabic }
-                                .padding(horizontal = 14.dp, vertical = 7.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = if (isArabic) "عربي" else "EN",
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp
-                            )
-                        }
+                        Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(8.dp)
+) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(SkyAccent)
+            .clickable { isArabic = !isArabic }
+            .padding(horizontal = 14.dp, vertical = 7.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = if (isArabic) "عربي" else "EN",
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp
+        )
+    }
+
+    Box(
+        modifier = Modifier
+            .size(34.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(TileInnerBg)
+            .border(1.dp, SkyAccent, RoundedCornerShape(10.dp))
+            .clickable { showCastDialog = true },
+        contentAlignment = Alignment.Center
+    ) {
+        TvCastMarkIcon(
+            tint = TextWhite,
+            modifier = Modifier.size(18.dp)
+        )
+    }
+}
 
                         Text(
                             text = if (isArabic) "علي كاظم سبورت" else "Ali Kazem Sport",
