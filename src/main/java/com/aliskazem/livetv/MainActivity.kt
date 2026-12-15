@@ -7409,7 +7409,6 @@ fun syncQualitiesForCurrentServer() {
                 }
             }
         }
-    }
     val sorted = heights.sortedDescending().map { h ->
         StreamQualityOption(height = h, label = "${h}p")
     }
@@ -7426,7 +7425,6 @@ fun syncQualitiesForCurrentServer() {
             .build()
     }
 }
-
 fun applyQualityToPlayer(targetHeight: Int?) {
     selectedQualityHeight = targetHeight
     val builder = exoPlayer.trackSelectionParameters.buildUpon()
