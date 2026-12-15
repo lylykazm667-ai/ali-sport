@@ -1697,12 +1697,28 @@ private fun resolveLeagueLogoUrl(
     code: String?,
     extraLeagues: List<ExtraLeagueConfig> = emptyList()
 ): String? {
-    val cleanCode = code?.trim()?.uppercase(Locale.ROOT) ?: return null
-    extraLeagues.firstOrNull { it.code.equals(cleanCode, ignoreCase = true) && !it.logoUrl.isNullOrBlank() }
-        ?.let { return it.logoUrl }
-    return LEAGUE_LOGO_URLS[cleanCode]
-}
+    val raw = code?.trim().orEmpty()
+    if (raw.isEmpty()) return null
+    val cleanUpper = raw.uppercase(Locale.ROOT)
 
+    val matched = extraLeagues.firstOrNull { ex ->
+        !ex.logoUrl.isNullOrBlank() && (
+            ex.code.equals(raw, ignoreCase = true) ||
+                ex.name.equals(raw, ignoreCase = true) ||
+                ex.shortLabel.equals(raw, ignoreCase = true) ||
+                (cleanUpper == "IRQ" &&
+                    (ex.code.contains("العراقي", ignoreCase = true) ||
+                        ex.name.contains("العراقي", ignoreCase = true) ||
+                        ex.shortLabel.contains("العراقي", ignoreCase = true) ||
+                        ex.code.equals("IRQ", ignoreCase = true)))
+            )
+    }
+    if (matched != null) {
+        return matched.logoUrl
+    }
+
+    return LEAGUE_LOGO_URLS[cleanUpper] ?: LEAGUE_LOGO_URLS[raw]
+}
 private fun translateCompetitionName(
     rawName: String,
     code: String? = null,
