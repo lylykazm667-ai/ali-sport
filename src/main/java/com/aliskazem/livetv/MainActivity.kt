@@ -6628,11 +6628,14 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
                                 .padding(horizontal = 12.dp, vertical = 8.dp)
                         ) {
                             RemoteCrestBadge(
-                                crestUrl = resolveLeagueLogoUrl(league.code, remoteConfig.extraLeagues),
-                                fallbackLabel = labelTxt,
-                                modifier = Modifier.size(18.dp),
-                                leagueCode = league.code
-                            )
+    crestUrl = resolveLeagueLogoUrl(
+        league.code,
+        manualSportsData.extraLeagues + remoteConfig.extraLeagues
+    ),
+    fallbackLabel = labelTxt,
+    modifier = Modifier.size(18.dp),
+    leagueCode = league.code
+)
                             Text(
                                 text = labelTxt,
                                 color = if (selected) Color.White else TextMuted,
