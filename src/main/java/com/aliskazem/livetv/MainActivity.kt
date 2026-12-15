@@ -7409,6 +7409,7 @@ fun syncQualitiesForCurrentServer() {
                 }
             }
         }
+    }
     val sorted = heights.sortedDescending().map { h ->
         StreamQualityOption(height = h, label = "${h}p")
     }
