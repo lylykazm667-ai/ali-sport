@@ -87,10 +87,10 @@
       "id": "bein-2",
       "name": "beIN Sport 2",
       "url": "https://api13.apiforwebapps.online/tlatash/qydmaftxnyts/index.html",
-      "backupUrl": "https://12iptv.s3.us-east-1.amazonaws.com/shahid1/720p/manifest.m3u8",
+      "backupUrl": "https://12iptv.s3.us-east-1.amazonaws.com/shahid2/720p/manifest.m3u8",
       "servers": [
         { "url": "https://api13.apiforwebapps.online/tlatash/qydmaftxnyts/index.html", "active": true },
-        { "url": "https://12iptv.s3.us-east-1.amazonaws.com/shahid1/720p/manifest.m3u8", "active": true },
+        { "url": "https://12iptv.s3.us-east-1.amazonaws.com/shahid2/720p/manifest.m3u8", "active": true },
         { "url": "https://12iptv.s3.us-east-1.amazonaws.com/shahid3/720p/manifest.m3u8", "active": true },
         { "url": "https://hls.buzworld.site/live3/current/720p.m3u8?run=managed-20261213T134045-f99d9f7f", "active": true },
         { "url": "https://a14.kora-plus.li/live/b2.m3u8?token=KC-vRqc3Bl_rJvkcWqIl8zy9FVM&exp=1797199042", "active": true },
