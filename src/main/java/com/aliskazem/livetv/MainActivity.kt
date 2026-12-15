@@ -7782,18 +7782,18 @@ fun applyQualityToPlayer(targetHeight: Int?) {
                                                 qualityMenuServerIdx = null
                                             }
                                         )
-                                        serverQualities.forEach { q ->
-                                            val isSelected = selectedQualityHeight == q.height
-                                            androidx.compose.material3.DropdownMenuItem(
-                                                text = {
-                                                    Text(text = if (isSelected) "✓ ${q.label}" else q.label)
-                                                },
-                                                onClick = {
-                                                    applyQualityToPlayer(q.height)
-                                                    qualityMenuServerIdx = null
-                                                }
-                                            )
-                                        }
+                                        for (q in serverQualities) {
+    val isSelected = selectedQualityHeight == q.height
+    androidx.compose.material3.DropdownMenuItem(
+        text = {
+            Text(text = if (isSelected) "✓ ${q.label}" else q.label)
+        },
+        onClick = {
+            applyQualityToPlayer(q.height)
+            qualityMenuServerIdx = null
+                                          }
+                                        )
+                                      }
                                     }
                                 }
                             }
