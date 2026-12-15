@@ -7388,34 +7388,33 @@ private fun FullScreenStreamPlayer(
         if (activeServerIndices.isNotEmpty()) activeServerIndices else serverOptions.indices.toList()
     }
     data class StreamQualityOption(
-        val height: Int,
-        val label: String
-    )
+    val height: Int,
+    val label: String
+)
 
-    var serverQualitiesMap by remember(channel) {
+var serverQualitiesMap by remember(channel) {
     mutableStateOf>>(emptyMap())
 }
-    var selectedQualityHeight by remember(channel) { mutableStateOf<Int?>(null) } // null = Auto
-    var qualityMenuServerIdx by remember(channel) { mutableStateOf<Int?>(null) }
+var selectedQualityHeight by remember(channel) { mutableStateOf<Int?>(null) } // null = Auto
+var qualityMenuServerIdx by remember(channel) { mutableStateOf<Int?>(null) }
 
-    fun syncQualitiesForCurrentServer() {
-        val heights = linkedSetOf<Int>()
-        for (group in exoPlayer.currentTracks.groups) {
-            if (group.type == androidx.media3.common.C.TRACK_TYPE_VIDEO) {
-                for (i in 0 until group.length) {
-                    val h = group.getTrackFormat(i).height
-                    if (h > 0) {
-                        heights.add(h)
-                    }
+fun syncQualitiesForCurrentServer() {
+    val heights = linkedSetOf<Int>()
+    for (group in exoPlayer.currentTracks.groups) {
+        if (group.type == androidx.media3.common.C.TRACK_TYPE_VIDEO) {
+            for (i in 0 until group.length) {
+                val h = group.getTrackFormat(i).height
+                if (h > 0) {
+                    heights.add(h)
                 }
             }
         }
-        val sorted = heights.sortedDescending().map { h ->
-            StreamQualityOption(height = h, label = "${h}p")
-        }
-        serverQualitiesMap = serverQualitiesMap.toMutableMap().apply {
-            put(selectedServerIndex, sorted)
-        }
+    }
+    val sorted = heights.sortedDescending().map { h ->
+        StreamQualityOption(height = h, label = "${h}p")
+    }
+    serverQualitiesMap = serverQualitiesMap + (selectedServerIndex to sorted)
+}
 
         val currentSelected = selectedQualityHeight
         if (currentSelected != null && sorted.none { it.height == currentSelected }) {
