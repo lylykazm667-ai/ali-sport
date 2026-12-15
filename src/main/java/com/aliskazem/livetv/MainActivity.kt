@@ -7413,7 +7413,8 @@ private fun FullScreenStreamPlayer(
         val sorted = heights.sortedDescending().map { h ->
             StreamQualityOption(height = h, label = "${h}p")
         }
-        serverQualitiesMap = serverQualitiesMap + (selectedServerIndex to sorted)
+        serverQualitiesMap = serverQualitiesMap.toMutableMap().app...
+            put(selectedServerIndex, sorted)
         }
 
         val currentSelected = selectedQualityHeight
