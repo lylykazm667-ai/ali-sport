@@ -275,25 +275,39 @@
       "priority": 10
     },
     {
+      "code": "الدوري السعودي",
+      "shortLabel": "الدوري السعودي",
+      "name": "الدوري السعودي",
+      "logoUrl": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/saudi-arabia_saudi-pro-league_512x512.football-logos.cc.png",
+      "priority": 11
+    },
+    {
+      "code": "كأس إنتركونتيننتال - النهائي",
+      "shortLabel": "كأس إنتركونتيننتال",
+      "name": "كأس إنتركونتيننتال - النهائي",
+      "logoUrl": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/tournaments_fifa-intercontinental-cup_512x512.football-logos.cc.png",
+      "priority": 12
+    },
+    {
       "code": "كأس ملك إسبانيا - الدور 3",
       "shortLabel": "كأس ملك إسبانيا",
       "name": "كأس ملك إسبانيا - الدور 3",
       "logoUrl": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/copa-del-rey-logo-footylogos.png",
-      "priority": 11
+      "priority": 13
     },
     {
       "code": "كأس الكاراباو - ربع النهائي",
       "shortLabel": "كأس الكاراباو",
       "name": "كأس الكاراباو - ربع النهائي",
       "logoUrl": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/england_efl-cup_512x512.football-logos.cc.png",
-      "priority": 12
+      "priority": 14
     },
     {
       "code": "كأس إيطاليا - دور الـ 16",
       "shortLabel": "كأس إيطاليا",
       "name": "كأس إيطاليا - دور الـ 16",
       "logoUrl": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/italy_coppa-italia_512x512.football-logos.cc.png",
-      "priority": 13
+      "priority": 15
     }
   ],
   "manual_matches": [
@@ -421,6 +435,202 @@
       "home_score": 0,
       "away_team": "باليرمو",
       "away_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/italy_palermo_512x512.football-logos.cc.png",
+      "away_score": 0
+    },
+    {
+      "id": "saudi_alfayha_alnassr_20261216",
+      "date": "2026-12-16",
+      "time": "19:00",
+      "league": "الدوري السعودي",
+      "status": "upcoming",
+      "minute": "",
+      "home_team": "الفيحاء",
+      "home_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/saudi-arabia_al-fayha_512x512.football-logos.cc.png",
+      "home_score": 0,
+      "away_team": "النصر",
+      "away_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/saudi-arabia_al-nassr_512x512.football-logos.cc.png",
+      "away_score": 0
+    },
+    {
+      "id": "saudi_alfateh_alkholood_20261216",
+      "date": "2026-12-16",
+      "time": "17:30",
+      "league": "الدوري السعودي",
+      "status": "upcoming",
+      "minute": "",
+      "home_team": "الفتح",
+      "home_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/saudi-arabia_al-fateh_512x512.football-logos.cc.png",
+      "home_score": 0,
+      "away_team": "الخلود",
+      "away_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/saudi-arabia_al-kholood_512x512.football-logos.cc.png",
+      "away_score": 0
+    },
+    {
+      "id": "saudi_alshabab_neom_20261216",
+      "date": "2026-12-16",
+      "time": "17:45",
+      "league": "الدوري السعودي",
+      "status": "upcoming",
+      "minute": "",
+      "home_team": "الشباب",
+      "home_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/saudi-arabia_al-shabab_512x512.football-logos.cc.png",
+      "home_score": 0,
+      "away_team": "نيوم",
+      "away_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/saudi-arabia_neom_512x512.football-logos.cc.png",
+      "away_score": 0
+    },
+    {
+      "id": "intercontinental_psg_sundowns_20261216",
+      "date": "2026-12-16",
+      "time": "19:00",
+      "league": "كأس إنتركونتيننتال - النهائي",
+      "status": "upcoming",
+      "minute": "",
+      "home_team": "باريس سان جيرمان",
+      "home_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/france_paris-saint-germain_512x512.football-logos.cc.png",
+      "home_score": 0,
+      "away_team": "صن داونز",
+      "away_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/south-africa_mamelodi-sundowns_512x512.football-logos.cc.png",
+      "away_score": 0
+    },
+    {
+      "id": "copa_del_rey_reus_sociedad_20261216",
+      "date": "2026-12-16",
+      "time": "21:00",
+      "league": "كأس ملك إسبانيا - الدور 3",
+      "status": "upcoming",
+      "minute": "",
+      "home_team": "ريوس ريديس",
+      "home_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/spain_reus-fc-reddis_512x512.football-logos.cc.png",
+      "home_score": 0,
+      "away_team": "ريال سوسيداد",
+      "away_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/spain_real-sociedad_512x512.football-logos.cc.png",
+      "away_score": 0
+    },
+    {
+      "id": "copa_del_rey_girona_alaves_20261216",
+      "date": "2026-12-16",
+      "time": "21:00",
+      "league": "كأس ملك إسبانيا - الدور 3",
+      "status": "upcoming",
+      "minute": "",
+      "home_team": "جيرونا",
+      "home_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/spain_girona_512x512.football-logos.cc.png",
+      "home_score": 0,
+      "away_team": "ألافيس",
+      "away_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/spain_deportivo_512x512.football-logos.cc.png",
+      "away_score": 0
+    },
+    {
+      "id": "copa_del_rey_castellon_albacete_20261216",
+      "date": "2026-12-16",
+      "time": "21:00",
+      "league": "كأس ملك إسبانيا - الدور 3",
+      "status": "upcoming",
+      "minute": "",
+      "home_team": "كاستييون",
+      "home_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/spain_castellon_512x512.football-logos.cc.png",
+      "home_score": 0,
+      "away_team": "ألباسيتي",
+      "away_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/spain_albacete_512x512.football-logos.cc.png",
+      "away_score": 0
+    },
+    {
+      "id": "copa_del_rey_arosa_atletico_20261216",
+      "date": "2026-12-16",
+      "time": "23:00",
+      "league": "كأس ملك إسبانيا - الدور 3",
+      "status": "upcoming",
+      "minute": "",
+      "home_team": "أروسا",
+      "home_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/spain_arosa-sc_512x512.football-logos.cc.png",
+      "home_score": 0,
+      "away_team": "أتلتيكو مدريد",
+      "away_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/spain_atletico-madrid_512x512.football-logos.cc.png",
+      "away_score": 0
+    },
+    {
+      "id": "copa_del_rey_majadahonda_osasuna_20261216",
+      "date": "2026-12-16",
+      "time": "23:00",
+      "league": "كأس ملك إسبانيا - الدور 3",
+      "status": "upcoming",
+      "minute": "",
+      "home_team": "رايو ماخادا أوندا",
+      "home_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/spain_rayo-majadahonda_512x512.football-logos.cc.png",
+      "home_score": 0,
+      "away_team": "أوساسونا",
+      "away_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/spain_osasuna_512x512.football-logos.cc.png",
+      "away_score": 0
+    },
+    {
+      "id": "copa_del_rey_santandreu_valencia_20261216",
+      "date": "2026-12-16",
+      "time": "23:00",
+      "league": "كأس ملك إسبانيا - الدور 3",
+      "status": "upcoming",
+      "minute": "",
+      "home_team": "سانت أندرو",
+      "home_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/spain_sant-andreu_512x512.football-logos.cc.png",
+      "home_score": 0,
+      "away_team": "فالنسيا",
+      "away_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/spain_valencia_512x512.football-logos.cc.png",
+      "away_score": 0
+    },
+    {
+      "id": "copa_del_rey_mirandes_deportivo_20261216",
+      "date": "2026-12-16",
+      "time": "23:00",
+      "league": "كأس ملك إسبانيا - الدور 3",
+      "status": "upcoming",
+      "minute": "",
+      "home_team": "ميراندس",
+      "home_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/spain_mirandes_512x512.football-logos.cc.png",
+      "home_score": 0,
+      "away_team": "ديبورتيفو لاكورونيا",
+      "away_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/spain_deportivo-la-coruna_512x512.football-logos.cc.png",
+      "away_score": 0
+    },
+    {
+      "id": "carabao_cup_crystalpalace_sunderland_20261216",
+      "date": "2026-12-16",
+      "time": "22:30",
+      "league": "كأس الكاراباو - ربع النهائي",
+      "status": "upcoming",
+      "minute": "",
+      "home_team": "كريستال بالاس",
+      "home_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/england_crystal-palace_512x512.football-logos.cc.png",
+      "home_score": 0,
+      "away_team": "سندرلاند",
+      "away_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/england_sunderland_512x512.football-logos.cc.png",
+      "away_score": 0
+    },
+    {
+      "id": "carabao_cup_liverpool_bournemouth_20261216",
+      "date": "2026-12-16",
+      "time": "23:00",
+      "league": "كأس الكاراباو - ربع النهائي",
+      "status": "upcoming",
+      "minute": "",
+      "home_team": "ليفربول",
+      "home_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/england_liverpool_512x512.football-logos.cc.png",
+      "home_score": 0,
+      "away_team": "بورنموث",
+      "away_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/england_bournemouth_512x512.football-logos.cc.png",
+      "away_score": 0
+    },
+    {
+      "id": "coppa_italia_napoli_fiorentina_20261216",
+      "date": "2026-12-16",
+      "time": "23:00",
+      "league": "كأس إيطاليا - دور الـ 16",
+      "status": "upcoming",
+      "minute": "",
+      "home_team": "نابولي",
+      "home_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/italy_napoli_512x512.football-logos.cc.png",
+      "home_score": 0,
+      "away_team": "فيورنتينا",
+      "away_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/italy_fiorentina_512x512.football-logos.cc.png",
       "away_score": 0
     }
   ]
