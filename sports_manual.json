@@ -1,42 +1,5 @@
 {
   "show_manual_standings": true,
   "manual_matches": [],
-  "manual_standings": {
-    "iraqi_league": {
-      "title": "دوري نجوم العراق",
-      "teams": [
-        {
-          "rank": 1,
-          "team": "الشرطة",
-          "logo": "",
-          "played": 10,
-          "won": 8,
-          "draw": 1,
-          "loss": 1,
-          "gf": 20,
-          "ga": 7,
-          "gd": "+13",
-          "points": 25
-        }
-      ]
-    },
-    "saudi_pro": {
-      "title": "دوري روشن السعودي",
-      "teams": [
-        {
-          "rank": 1,
-          "team": "الهلال",
-          "logo": "",
-          "played": 10,
-          "won": 9,
-          "draw": 1,
-          "loss": 0,
-          "gf": 26,
-          "ga": 8,
-          "gd": "+18",
-          "points": 28
-        }
-      ]
-    }
-  }
+  "manual_standings": {}
 }
