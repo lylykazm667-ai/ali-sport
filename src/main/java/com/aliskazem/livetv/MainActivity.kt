@@ -4604,6 +4604,7 @@ fun AliKazemSportApp(
     var isMuted by remember { mutableStateOf(false) }
     var scaleMode by remember { mutableStateOf(PlayerScaleMode.STRETCH) }
     var reloadNonce by remember { mutableIntStateOf(0) }
+    var showCastDialog by remember { mutableStateOf(false) }
 
     var remoteConfig by remember {
         mutableStateOf(
