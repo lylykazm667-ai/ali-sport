@@ -87,10 +87,10 @@
       "id": "bein-2",
       "name": "beIN Sport 2",
       "url": "https://api13.apiforwebapps.online/tlatash/qydmaftxnyts/index.html",
-      "backupUrl": "https://y.kkkooora1.com/cdn/live3/video-720p50.m3u8",
+      "backupUrl": "https://ameditv.ai.studio/api/proxy?url=http://edge01.cdn.omxx.net/live/ku/ku/unit/falcone_1/tracks-v1a1/mono.ts.m3u8",
       "servers": [
         { "url": "https://api13.apiforwebapps.online/tlatash/qydmaftxnyts/index.html", "active": true },
-        { "url": "https://y.kkkooora1.com/cdn/live3/video-720p50.m3u8", "active": true },
+        { "url": "https://ameditv.ai.studio/api/proxy?url=http://edge01.cdn.omxx.net/live/ku/ku/unit/falcone_1/tracks-v1a1/mono.ts.m3u8", "active": true },
         { "url": "http://1r9dv.xelvia.org:80/live/mvd373578468/avt4783564678/368354.m3u8", "active": true },
         { "url": "https://a16.kora-plus.li/live/b2.m3u8?token=KwPJYPfxnSR1KowRcHLdcx24N5o&exp=1797199041", "active": true },
         { "url": "https://a14.kora-plus.li/live/b2.m3u8?token=KC-vRqc3Bl_rJvkcWqIl8zy9FVM&exp=1797199042", "active": true },
