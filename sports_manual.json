@@ -1,7 +1,39 @@
 {
   "show_manual_standings": true,
-  "manual_standings": {},
+  "manual_standings": {
+    "الدوري العراقي": {
+      "teams": [
+        { "rank": 1, "team": "الكرمة", "logo": "", "played": 17, "won": 11, "draw": 3, "loss": 3, "points": 36 },
+        { "rank": 2, "team": "الزوراء", "logo": "", "played": 17, "won": 10, "draw": 3, "loss": 4, "points": 33 },
+        { "rank": 3, "team": "نوروز", "logo": "", "played": 17, "won": 8, "draw": 7, "loss": 2, "points": 31 },
+        { "rank": 4, "team": "النفط", "logo": "", "played": 17, "won": 8, "draw": 5, "loss": 4, "points": 29 },
+        { "rank": 5, "team": "الجولان", "logo": "", "played": 17, "won": 7, "draw": 6, "loss": 4, "points": 27 },
+        { "rank": 6, "team": "دهوك", "logo": "", "played": 17, "won": 6, "draw": 8, "loss": 3, "points": 26 },
+        { "rank": 7, "team": "الشرطة", "logo": "", "played": 17, "won": 6, "draw": 8, "loss": 3, "points": 26 },
+        { "rank": 8, "team": "أربيل", "logo": "", "played": 17, "won": 6, "draw": 7, "loss": 4, "points": 25 },
+        { "rank": 9, "team": "الميناء", "logo": "", "played": 17, "won": 6, "draw": 6, "loss": 5, "points": 24 },
+        { "rank": 10, "team": "غاز الشمال", "logo": "", "played": 17, "won": 5, "draw": 8, "loss": 4, "points": 23 },
+        { "rank": 11, "team": "الموصل", "logo": "", "played": 17, "won": 6, "draw": 4, "loss": 7, "points": 22 },
+        { "rank": 12, "team": "القوة الجوية", "logo": "", "played": 17, "won": 4, "draw": 8, "loss": 5, "points": 20 },
+        { "rank": 13, "team": "زاخو", "logo": "", "played": 17, "won": 4, "draw": 7, "loss": 6, "points": 19 },
+        { "rank": 14, "team": "ديالى", "logo": "", "played": 17, "won": 4, "draw": 7, "loss": 6, "points": 19 },
+        { "rank": 15, "team": "الطلبة", "logo": "", "played": 17, "won": 3, "draw": 9, "loss": 5, "points": 18 },
+        { "rank": 16, "team": "الكهرباء", "logo": "", "played": 17, "won": 3, "draw": 8, "loss": 6, "points": 17 },
+        { "rank": 17, "team": "الغراف", "logo": "", "played": 17, "won": 3, "draw": 7, "loss": 7, "points": 16 },
+        { "rank": 18, "team": "الكرخ", "logo": "", "played": 17, "won": 3, "draw": 4, "loss": 10, "points": 13 },
+        { "rank": 19, "team": "نفط ميسان", "logo": "", "played": 17, "won": 1, "draw": 9, "loss": 7, "points": 12 },
+        { "rank": 20, "team": "كربلاء", "logo": "", "played": 17, "won": 2, "draw": 4, "loss": 11, "points": 10 }
+      ]
+    }
+  },
   "extra_leagues": [
+    {
+      "code": "الدوري العراقي",
+      "shortLabel": "الدوري العراقي",
+      "name": "الدوري العراقي",
+      "logoUrl": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/iraq-stars-league-logo.png",
+      "priority": 10
+    },
     {
       "code": "كأس ملك إسبانيا - الدور 3",
       "shortLabel": "كأس ملك إسبانيا",
