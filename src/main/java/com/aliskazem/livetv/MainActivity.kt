@@ -3298,22 +3298,26 @@ private fun groupMatchesByLeagueOrdered(
     for (key in sortedKeys) {
         val listForLeague = grouped[key].orEmpty().sortedBy { it.utcIso }
         if (listForLeague.isEmpty()) continue
-                        val sample = listForLeague.first()
-                val resolvedCode = detectLeagueCode(sample.league, sample.leagueCode, extraLeagues)
-                    ?: sample.leagueCode
-                val resolvedLogo = resolveLeagueLogoUrl(resolvedCode, extraLeagues)
-                    ?: sample.leagueLogoUrl
+        val sample = listForLeague.first()
+        val resolvedCode = detectLeagueCode(sample.league, sample.leagueCode, extraLeagues)
+            ?: sample.leagueCode
+        val resolvedLogo = resolveLeagueLogoUrl(resolvedCode, extraLeagues)
+            ?: sample.leagueLogoUrl
 
-                entries.add(
-                    MatchFeedListEntry.LeagueHeader(
-                        leagueKey = key,
-                        leagueNameAr = translateCompetitionName(sample.league, resolvedCode, extraLeagues, isArabic = true),
-                        leagueNameEn = translateCompetitionName(sample.league, resolvedCode, extraLeagues, isArabic = false),
-                        leagueCode = resolvedCode,
-                        leagueLogoUrl = resolvedLogo,
-                        matchesCount = listForLeague.size
-                    )
-                )
+        entries.add(
+            MatchFeedListEntry.LeagueHeader(
+                leagueKey = key,
+                leagueNameAr = translateCompetitionName(sample.league, resolvedCode, extraLeagues, isArabic = true),
+                leagueNameEn = translateCompetitionName(sample.league, resolvedCode, extraLeagues, isArabic = false),
+                leagueCode = resolvedCode,
+                leagueLogoUrl = resolvedLogo,
+                matchesCount = listForLeague.size
+            )
+        )
+        listForLeague.forEach { m ->
+            entries.add(MatchFeedListEntry.MatchCard(m))
+        }
+    }
     return entries
 }
 
