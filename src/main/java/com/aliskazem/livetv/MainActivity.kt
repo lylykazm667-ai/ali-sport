@@ -4494,23 +4494,6 @@ val todayStr = currentBaghdadTodayKey()
         )
 
         setContent {
-    var lastBackPressTime by remember { mutableLongStateOf(0L) }
-    val context = LocalContext.current
-
-    BackHandler(enabled = true) {
-        val now = System.currentTimeMillis()
-        if (now - lastBackPressTime <= 2000L) {
-            (context as? Activity)?.finish()
-        } else {
-            lastBackPressTime = now
-            android.widget.Toast.makeText(
-                context,
-                "اضغط مرة أخرى للخروج من التطبيق",
-                android.widget.Toast.LENGTH_SHORT
-            ).show()
-        }
-    }
-
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = SkyAccent,
