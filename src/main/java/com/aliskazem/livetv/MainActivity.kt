@@ -5500,13 +5500,16 @@ LaunchedEffect(Unit) {
         emptyTitle = if (isArabic) "لا توجد ملخصات حالياً" else "No highlights yet",
         emptySubtitle = if (isArabic) "سيتم إضافة الملخصات قريباً" else "Highlights will be added soon",
         onItemClick = { item ->
-            if (item.url.isNotBlank()) {
-                activity?.startActivity(
-                    android.content.Intent(
-                        android.content.Intent.ACTION_VIEW,
-                        android.net.Uri.parse(item.url)
-                    )
-                )
+    if (item.url.isNotBlank()) {
+        selectedChannelId = null
+        selectedServerIndex = 0
+        isMiniWindow = false
+        activeMediaChannel = item.toChannelItem(
+            defaultBadge = if (isArabic) "ملخص" else "VOD"
+        )
+        applyScreenOrientationForMode(activity, isLandscapeStream = false)
+    }
+}
             }
         }
     )
@@ -5517,13 +5520,16 @@ LaunchedEffect(Unit) {
         emptyTitle = if (isArabic) "لا توجد مسلسلات حالياً" else "No series yet",
         emptySubtitle = if (isArabic) "سيتم إضافة المسلسلات قريباً" else "Series will be added soon",
         onItemClick = { item ->
-            if (item.url.isNotBlank()) {
-                activity?.startActivity(
-                    android.content.Intent(
-                        android.content.Intent.ACTION_VIEW,
-                        android.net.Uri.parse(item.url)
-                    )
-                )
+    if (item.url.isNotBlank()) {
+        selectedChannelId = null
+        selectedServerIndex = 0
+        isMiniWindow = false
+        activeMediaChannel = item.toChannelItem(
+            defaultBadge = if (isArabic) "مسلسل" else "SERIES"
+        )
+        applyScreenOrientationForMode(activity, isLandscapeStream = false)
+    }
+}
             }
         }
     )
@@ -5534,13 +5540,16 @@ LaunchedEffect(Unit) {
         emptyTitle = if (isArabic) "لا توجد أفلام حالياً" else "No movies yet",
         emptySubtitle = if (isArabic) "سيتم إضافة الأفلام قريباً" else "Movies will be added soon",
         onItemClick = { item ->
-            if (item.url.isNotBlank()) {
-                activity?.startActivity(
-                    android.content.Intent(
-                        android.content.Intent.ACTION_VIEW,
-                        android.net.Uri.parse(item.url)
-                    )
-                )
+    if (item.url.isNotBlank()) {
+        selectedChannelId = null
+        selectedServerIndex = 0
+        isMiniWindow = false
+        activeMediaChannel = item.toChannelItem(
+            defaultBadge = if (isArabic) "فيلم" else "MOVIE"
+        )
+        applyScreenOrientationForMode(activity, isLandscapeStream = false)
+    }
+}
             }
         }
     )
