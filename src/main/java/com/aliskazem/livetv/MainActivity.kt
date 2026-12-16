@@ -5289,7 +5289,7 @@ LaunchedEffect(Unit) {
         emptySubtitle = if (isArabic) "سيتم إضافة الملخصات قريباً" else "Highlights will be added soon",
         onItemClick = { item ->
             if (item.url.isNotBlank()) {
-                activity.startActivity(
+                activity?.startActivity(
                     android.content.Intent(
                         android.content.Intent.ACTION_VIEW,
                         android.net.Uri.parse(item.url)
@@ -5306,7 +5306,7 @@ LaunchedEffect(Unit) {
         emptySubtitle = if (isArabic) "سيتم إضافة المسلسلات قريباً" else "Series will be added soon",
         onItemClick = { item ->
             if (item.url.isNotBlank()) {
-                activity.startActivity(
+                activity?.startActivity(
                     android.content.Intent(
                         android.content.Intent.ACTION_VIEW,
                         android.net.Uri.parse(item.url)
@@ -5323,7 +5323,7 @@ LaunchedEffect(Unit) {
         emptySubtitle = if (isArabic) "سيتم إضافة الأفلام قريباً" else "Movies will be added soon",
         onItemClick = { item ->
             if (item.url.isNotBlank()) {
-                activity.startActivity(
+                activity?.startActivity(
                     android.content.Intent(
                         android.content.Intent.ACTION_VIEW,
                         android.net.Uri.parse(item.url)
