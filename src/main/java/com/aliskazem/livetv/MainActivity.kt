@@ -4925,6 +4925,7 @@ fun AliKazemSportApp(
     var isArabic by remember { mutableStateOf(true) }
     var activeCategoryId by remember { mutableStateOf<CategoryId?>(null) }
     var selectedChannelId by remember { mutableStateOf<String?>(null) }
+    var activeMediaChannel by remember { mutableStateOf<ChannelItem?>(null) }
     var selectedServerIndex by remember { mutableIntStateOf(0) }
     var isMiniWindow by remember { mutableStateOf(false) }
     var isMuted by remember { mutableStateOf(false) }
@@ -4936,6 +4937,11 @@ fun AliKazemSportApp(
     BackHandler(enabled = true) {
         when {
             // 1. إذا كنت داخل مشغل قناة، ارجع لقائمة قنوات الباقة
+            activeMediaChannel != null -> {
+    activeMediaChannel = null
+    isMiniWindow = false
+    applyScreenOrientationForMode(activity, isLandscapeStream = false)
+}
             selectedChannelId != null -> {
                 selectedChannelId = null
                 selectedServerIndex = 0
