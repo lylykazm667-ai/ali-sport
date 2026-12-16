@@ -5466,105 +5466,100 @@ var remoteMedia by remember { mutableStateOf(RemoteMediaSections()) }
 LaunchedEffect(Unit) {
     remoteMedia = fetchAllRemoteMedia()
 }
-                            when (selectedTab) {
-                                2 -> {
-                                    if (activeCategory == null) {
-                                        CategoriesGridView(
-                                            categories = liveCategories,
-                                            onSelectCategory = { cat -> activeCategoryId = cat.id }
-                                        )
-                                    } else {
-                                        CategoryChannelsGridView(
-                                            category = activeCategory,
-                                            selectedChannel = selectedChannel,
-                                            isArabic = isArabic,
-                                            onBackToCategories = { activeCategoryId = null },
-                                            onSelectChannel = { ch ->
-                                                val availableServers = ch.effectiveServers()
-                                                val activeIndices = availableServers.indices.filter { availableServers[it].active }
-                                                selectedServerIndex = if (activeIndices.isNotEmpty()) {
-                                                    activeIndices[Random.nextInt(activeIndices.size)]
-                                                } else {
-                                                    0
-                                                }
-                                                selectedChannelId = ch.id
-                                                isMiniWindow = false
-                                                applyScreenOrientationForMode(activity, isLandscapeStream = true)
-                                            }
-                                        )
-                                    }
-                                }
-                                1 -> {
-                                    MatchesAndStandingsView(
-                                        fallbackMatches = fallbackMatches,
-                                        remoteConfig = remoteConfig,
-                                        isArabic = isArabic
-                                    )
-                                }
-                                3 -> {
-    RemoteMediaTabScreen(
-        items = remoteMedia.highlights,
-        emptyTitle = if (isArabic) "لا توجد ملخصات حالياً" else "No highlights yet",
-        emptySubtitle = if (isArabic) "سيتم إضافة الملخصات قريباً" else "Highlights will be added soon",
-        onItemClick = { item ->
-    if (item.url.isNotBlank()) {
-        selectedChannelId = null
-        selectedServerIndex = 0
-        isMiniWindow = false
-        activeMediaChannel = item.toChannelItem(
-            defaultBadge = if (isArabic) "ملخص" else "VOD"
+
+when (selectedTab) {
+    2 -> {
+        if (activeCategory == null) {
+            CategoriesGridView(
+                categories = liveCategories,
+                onSelectCategory = { cat -> activeCategoryId = cat.id }
+            )
+        } else {
+            CategoryChannelsGridView(
+                category = activeCategory,
+                selectedChannel = selectedChannel,
+                isArabic = isArabic,
+                onBackToCategories = { activeCategoryId = null },
+                onSelectChannel = { ch ->
+                    val availableServers = ch.effectiveServers()
+                    val activeIndices = availableServers.indices.filter { availableServers[it].active }
+                    selectedServerIndex = if (activeIndices.isNotEmpty()) {
+                        activeIndices[Random.nextInt(activeIndices.size)]
+                    } else {
+                        0
+                    }
+                    selectedChannelId = ch.id
+                    isMiniWindow = false
+                    applyScreenOrientationForMode(activity, isLandscapeStream = true)
+                }
+            )
+        }
+    }
+    1 -> {
+        MatchesAndStandingsView(
+            fallbackMatches = fallbackMatches,
+            remoteConfig = remoteConfig,
+            isArabic = isArabic
         )
-        applyScreenOrientationForMode(activity, isLandscapeStream = false)
+    }
+    3 -> {
+        RemoteMediaTabScreen(
+            items = remoteMedia.highlights,
+            emptyTitle = if (isArabic) "لا توجد ملخصات حالياً" else "No highlights yet",
+            emptySubtitle = if (isArabic) "سيتم إضافة الملخصات قريباً" else "Highlights will be added soon",
+            onItemClick = { item ->
+                if (item.url.isNotBlank()) {
+                    selectedChannelId = null
+                    selectedServerIndex = 0
+                    isMiniWindow = false
+                    activeMediaChannel = item.toChannelItem(
+                        defaultBadge = if (isArabic) "ملخص" else "VOD"
+                    )
+                    applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                }
+            }
+        )
+    }
+    4 -> {
+        RemoteMediaTabScreen(
+            items = remoteMedia.series,
+            emptyTitle = if (isArabic) "لا توجد مسلسلات حالياً" else "No series yet",
+            emptySubtitle = if (isArabic) "سيتم إضافة المسلسلات قريباً" else "Series will be added soon",
+            onItemClick = { item ->
+                if (item.url.isNotBlank()) {
+                    selectedChannelId = null
+                    selectedServerIndex = 0
+                    isMiniWindow = false
+                    activeMediaChannel = item.toChannelItem(
+                        defaultBadge = if (isArabic) "مسلسل" else "SERIES"
+                    )
+                    applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                }
+            }
+        )
+    }
+    5 -> {
+        RemoteMediaTabScreen(
+            items = remoteMedia.movies,
+            emptyTitle = if (isArabic) "لا توجد أفلام حالياً" else "No movies yet",
+            emptySubtitle = if (isArabic) "سيتم إضافة الأفلام قريباً" else "Movies will be added soon",
+            onItemClick = { item ->
+                if (item.url.isNotBlank()) {
+                    selectedChannelId = null
+                    selectedServerIndex = 0
+                    isMiniWindow = false
+                    activeMediaChannel = item.toChannelItem(
+                        defaultBadge = if (isArabic) "فيلم" else "MOVIE"
+                    )
+                    applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                }
+            }
+        )
+    }
+    else -> {
+        AccountsTabView(accounts = accounts)
     }
 }
-            }
-        }
-    )
-}
-4 -> {
-    RemoteMediaTabScreen(
-        items = remoteMedia.series,
-        emptyTitle = if (isArabic) "لا توجد مسلسلات حالياً" else "No series yet",
-        emptySubtitle = if (isArabic) "سيتم إضافة المسلسلات قريباً" else "Series will be added soon",
-        onItemClick = { item ->
-    if (item.url.isNotBlank()) {
-        selectedChannelId = null
-        selectedServerIndex = 0
-        isMiniWindow = false
-        activeMediaChannel = item.toChannelItem(
-            defaultBadge = if (isArabic) "مسلسل" else "SERIES"
-        )
-        applyScreenOrientationForMode(activity, isLandscapeStream = false)
-    }
-}
-            }
-        }
-    )
-}
-5 -> {
-    RemoteMediaTabScreen(
-        items = remoteMedia.movies,
-        emptyTitle = if (isArabic) "لا توجد أفلام حالياً" else "No movies yet",
-        emptySubtitle = if (isArabic) "سيتم إضافة الأفلام قريباً" else "Movies will be added soon",
-        onItemClick = { item ->
-    if (item.url.isNotBlank()) {
-        selectedChannelId = null
-        selectedServerIndex = 0
-        isMiniWindow = false
-        activeMediaChannel = item.toChannelItem(
-            defaultBadge = if (isArabic) "فيلم" else "MOVIE"
-        )
-        applyScreenOrientationForMode(activity, isLandscapeStream = false)
-    }
-}
-            }
-        }
-    )
-}
-                                else -> {
-                                    AccountsTabView(accounts = accounts)
-                                }
-                            }
                         }
 
                         BottomPromoBanner(
