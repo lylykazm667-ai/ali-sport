@@ -1162,7 +1162,11 @@ private val ARABIC_TO_ENGLISH_PLAYERS: Map<String, String> by lazy {
 }
 
 private fun applyScreenOrientationForMode(activity: Activity?, isLandscapeStream: Boolean) {
-    val target = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+    val target = if (isLandscapeStream) {
+        ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+    } else {
+        ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+    }
     if (activity != null && activity.requestedOrientation != target) {
         activity.requestedOrientation = target
     }
@@ -5536,7 +5540,7 @@ when (selectedTab) {
                     activeMediaChannel = item.toChannelItem(
                         defaultBadge = if (isArabic) "ملخص" else "VOD"
                     )
-                    applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                    applyScreenOrientationForMode(activity, isLandscapeStream = true)
                 }
             }
         )
@@ -5554,7 +5558,7 @@ when (selectedTab) {
                     activeMediaChannel = item.toChannelItem(
                         defaultBadge = if (isArabic) "مسلسل" else "SERIES"
                     )
-                    applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                    applyScreenOrientationForMode(activity, isLandscapeStream = true)
                 }
             }
         )
@@ -5572,7 +5576,7 @@ when (selectedTab) {
                     activeMediaChannel = item.toChannelItem(
                         defaultBadge = if (isArabic) "فيلم" else "MOVIE"
                     )
-                    applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                    applyScreenOrientationForMode(activity, isLandscapeStream = true)
                 }
             }
         )
