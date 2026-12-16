@@ -5042,7 +5042,7 @@ val showUpdateBanner = updateConfig?.let { cfg ->
             modifier = Modifier.weight(1f)
         )
         TopNavTab(
-            label = if (isArabic) "ملخص المباريات" else "Highlights",
+            label = if (isArabic) "ملخصات " else "Highlights",
             iconGlyph = "▶",
             selected = selectedTab == 3,
             onClick = { selectedTab = 3 },
