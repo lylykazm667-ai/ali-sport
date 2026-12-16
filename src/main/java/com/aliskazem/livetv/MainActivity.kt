@@ -473,9 +473,10 @@ fun RemoteMediaTabScreen(
     }
 }
 
-fun RemoteMediaItem.toChannelItem(defaultBadge: String): ChannelItem {
+fun RemoteMediaEntry.toChannelItem(defaultBadge: String): ChannelItem {
     val safeId = id.ifBlank { "media_${title.hashCode()}_${url.hashCode()}" }
     val safeName = title.ifBlank { subtitle.ifBlank { "Media" } }
+    val resolvedBadge = badge.trim().ifBlank { defaultBadge }
     return ChannelItem(
         id = safeId,
         name = safeName,
@@ -484,7 +485,7 @@ fun RemoteMediaItem.toChannelItem(defaultBadge: String): ChannelItem {
         servers = emptyList(),
         logoAssetName = "",
         logoUrl = image.ifBlank { null },
-        badgeText = defaultBadge,
+        badgeText = resolvedBadge,
         badgeBg = Color(0xFF1565C0),
         badgeTextColor = Color.White
     )
