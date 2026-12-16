@@ -549,6 +549,28 @@ data class LiveMatchItem(
     val homeScore: Int? = null,
     val awayScore: Int? = null
 )
+data class RemoteMediaEntry(
+    val id: String = "",
+    val title: String = "",
+    val subtitle: String = "",
+    val badge: String = "",
+    val image: String = "",
+    val url: String = "",
+    val landscape: Boolean = true
+)
+
+data class RemoteMediaCategory(
+    val id: String = "",
+    val title: String = "",
+    val logo: String = "",
+    val items: List<RemoteMediaEntry> = emptyList()
+)
+
+data class AllRemoteMediaData(
+    val highlights: List<RemoteMediaCategory> = emptyList(),
+    val series: List<RemoteMediaCategory> = emptyList(),
+    val movies: List<RemoteMediaCategory> = emptyList()
+)
 
 data class StandingRowItem(
     val position: Int,
