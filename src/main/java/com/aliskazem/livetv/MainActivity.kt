@@ -4764,7 +4764,44 @@ fun AliKazemSportApp(
     var scaleMode by remember { mutableStateOf(PlayerScaleMode.STRETCH) }
     var reloadNonce by remember { mutableIntStateOf(0) }
     var showCastDialog by remember { mutableStateOf(false) }
+    var lastBackPressTime by remember { mutableLongStateOf(0L) }
 
+    BackHandler(enabled = true) {
+        when {
+            // 1. إذا كنت داخل مشغل قناة، ارجع لقائمة قنوات الباقة
+            selectedChannelId != null -> {
+                selectedChannelId = null
+                selectedServerIndex = 0
+                isMiniWindow = false
+                applyScreenOrientationForMode(activity, isLandscapeStream = false)
+            }
+
+            // 2. إذا كنت داخل باقة معينة في قنوات البث، ارجع لقائمة الباقات
+            activeCategoryId != null -> {
+                activeCategoryId = null
+            }
+
+            // 3. إذا كنت في أي تبويب آخر غير التبويب الرئيسي (2)، ارجع للتبويب الرئيسي (2)
+            selectedTab != 2 -> {
+                selectedTab = 2
+            }
+
+            // 4. عندما تصل إلى التبويب الرئيسي ولا يوجد أي قسم فرعي مفتوح: خروج بضغطتين
+            else -> {
+                val now = System.currentTimeMillis()
+                if (now - lastBackPressTime <= 2000L) {
+                    (context as? Activity)?.finish()
+                } else {
+                    lastBackPressTime = now
+                    android.widget.Toast.makeText(
+                        context,
+                        "اضغط مرة أخرى للخروج من التطبيق",
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+    }
     var remoteConfig by remember {
         mutableStateOf(
             loadCachedChannelsJson(context)?.let { parseRemoteConfigJson(it, categories) }
