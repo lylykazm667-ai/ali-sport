@@ -5277,12 +5277,13 @@ val showUpdateBanner = updateConfig?.let { cfg ->
     }
 },
                     onSelectServer = { idx -> selectedServerIndex = idx },
-                    onBackToChannels = {
-                        selectedChannelId = null
-                        selectedServerIndex = 0
-                        isMiniWindow = false
-                        applyScreenOrientationForMode(activity, isLandscapeStream = false)
-                    }
+                                onBackToChannels = {
+                selectedChannelId = null
+                activeMediaChannel = null
+                selectedServerIndex = 0
+                isMiniWindow = false
+                applyScreenOrientationForMode(activity, isLandscapeStream = false)
+            }
                 )
             } else {
                             Column(modifier = Modifier.fillMaxSize()) {
