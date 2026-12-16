@@ -5020,7 +5020,7 @@ val showUpdateBanner = updateConfig?.let { cfg ->
         activeCategoryId?.let { id -> liveCategories.find { it.id == id } }
     }
 
-    val selectedChannel = remember(liveCategories, activeCategory, selectedChannelId) {
+    val selectedChannel = activeMediaChannel ?: remember(liveCategories, activeCategory, selectedChannelId) {
         val chId = selectedChannelId ?: return@remember null
         activeCategory?.channels?.find { it.id == chId }
             ?: liveCategories.asSequence().flatMap { it.channels.asSequence() }.find { it.id == chId }
