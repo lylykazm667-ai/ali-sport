@@ -5245,7 +5245,10 @@ val showUpdateBanner = updateConfig?.let { cfg ->
 }
 
                             Spacer(modifier = Modifier.height(14.dp))
-
+var remoteMedia by remember { mutableStateOf(RemoteMediaSections()) }
+LaunchedEffect(Unit) {
+    remoteMedia = fetchAllRemoteMedia()
+}
                             when (selectedTab) {
                                 2 -> {
                                     if (activeCategory == null) {
@@ -5281,6 +5284,57 @@ val showUpdateBanner = updateConfig?.let { cfg ->
                                         isArabic = isArabic
                                     )
                                 }
+                                3 -> {
+    RemoteMediaTabScreen(
+        items = remoteMedia.highlights,
+        emptyTitle = if (isArabic) "لا توجد ملخصات حالياً" else "No highlights yet",
+        emptySubtitle = if (isArabic) "سيتم إضافة الملخصات قريباً" else "Highlights will be added soon",
+        onItemClick = { item ->
+            if (item.url.isNotBlank()) {
+                activity.startActivity(
+                    android.content.Intent(
+                        android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse(item.url)
+                    )
+                )
+            }
+        }
+    )
+}
+4 -> {
+    RemoteMediaTabScreen(
+        items = remoteMedia.series,
+        emptyTitle = if (isArabic) "لا توجد مسلسلات حالياً" else "No series yet",
+        emptySubtitle = if (isArabic) "سيتم إضافة المسلسلات قريباً" else "Series will be added soon",
+        onItemClick = { item ->
+            if (item.url.isNotBlank()) {
+                activity.startActivity(
+                    android.content.Intent(
+                        android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse(item.url)
+                    )
+                )
+            }
+        }
+    )
+}
+5 -> {
+    RemoteMediaTabScreen(
+        items = remoteMedia.movies,
+        emptyTitle = if (isArabic) "لا توجد أفلام حالياً" else "No movies yet",
+        emptySubtitle = if (isArabic) "سيتم إضافة الأفلام قريباً" else "Movies will be added soon",
+        onItemClick = { item ->
+            if (item.url.isNotBlank()) {
+                activity.startActivity(
+                    android.content.Intent(
+                        android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse(item.url)
+                    )
+                )
+            }
+        }
+    )
+}
                                 else -> {
                                     AccountsTabView(accounts = accounts)
                                 }
