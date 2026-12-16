@@ -5012,38 +5012,78 @@ val showUpdateBanner = updateConfig?.let { cfg ->
                                 .fillMaxSize()
                                 .padding(bottom = 74.dp)
                         ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(PanelBg)
-                                    .border(1.dp, BorderGreen, RoundedCornerShape(20.dp))
-                                    .padding(6.dp),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                TopNavTab(
-                                    label = if (isArabic) "قنوات البث" else "Live TV",
-                                    iconGlyph = "▣",
-                                    selected = selectedTab == 2,
-                                    onClick = { selectedTab = 2 },
-                                    modifier = Modifier.weight(0.95f)
-                                )
-                                TopNavTab(
-                                    label = if (isArabic) "جدول المباريات" else "Matches",
-                                    iconGlyph = "▦",
-                                    selected = selectedTab == 1,
-                                    onClick = { selectedTab = 1 },
-                                    modifier = Modifier.weight(1.25f)
-                                )
-                                TopNavTab(
-                                    label = if (isArabic) "حساباتي" else "Accounts",
-                                    iconGlyph = "⑂",
-                                    selected = selectedTab == 0,
-                                    onClick = { selectedTab = 0 },
-                                    modifier = Modifier.weight(0.95f)
-                                )
-                            }
+                            Column(
+    modifier = Modifier.fillMaxWidth(),
+    verticalArrangement = Arrangement.spacedBy(8.dp)
+) {
+    // الصف الأول: قنوات البث | جدول المباريات | ملخص المباريات
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(PanelBg)
+            .border(1.dp, BorderGreen, RoundedCornerShape(20.dp))
+            .padding(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        TopNavTab(
+            label = if (isArabic) "قنوات البث" else "Live TV",
+            iconGlyph = "▣",
+            selected = selectedTab == 2,
+            onClick = { selectedTab = 2 },
+            modifier = Modifier.weight(1f)
+        )
+        TopNavTab(
+            label = if (isArabic) "جدول المباريات" else "Matches",
+            iconGlyph = "▦",
+            selected = selectedTab == 1,
+            onClick = { selectedTab = 1 },
+            modifier = Modifier.weight(1f)
+        )
+        TopNavTab(
+            label = if (isArabic) "ملخص المباريات" else "Highlights",
+            iconGlyph = "▶",
+            selected = selectedTab == 3,
+            onClick = { selectedTab = 3 },
+            modifier = Modifier.weight(1f)
+        )
+    }
+
+    // الصف الثاني: مسلسلات | أفلام | حساباتي
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(PanelBg)
+            .border(1.dp, BorderGreen, RoundedCornerShape(20.dp))
+            .padding(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        TopNavTab(
+            label = if (isArabic) "مسلسلات" else "Series",
+            iconGlyph = "★",
+            selected = selectedTab == 4,
+            onClick = { selectedTab = 4 },
+            modifier = Modifier.weight(1f)
+        )
+        TopNavTab(
+            label = if (isArabic) "أفلام" else "Movies",
+            iconGlyph = "🎬",
+            selected = selectedTab == 5,
+            onClick = { selectedTab = 5 },
+            modifier = Modifier.weight(1f)
+        )
+        TopNavTab(
+            label = if (isArabic) "حساباتي" else "Accounts",
+            iconGlyph = "↳",
+            selected = selectedTab == 0,
+            onClick = { selectedTab = 0 },
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
 
                             Spacer(modifier = Modifier.height(14.dp))
 
