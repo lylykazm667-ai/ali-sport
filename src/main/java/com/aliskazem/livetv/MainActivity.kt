@@ -401,77 +401,77 @@ fun RemoteMediaTabScreen(
                     }
                 }
             }
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(bottom = 84.dp)
+            androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+    columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
+    modifier = Modifier.fillMaxSize(),
+    horizontalArrangement = Arrangement.spacedBy(10.dp),
+    verticalArrangement = Arrangement.spacedBy(10.dp),
+    contentPadding = PaddingValues(bottom = 84.dp)
+) {
+    items(categoryItems, key = { it.id.ifBlank { it.title + it.url } }) { item ->
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .clickable { onItemClick(item) },
+            color = PanelBg,
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.dp, BorderGreen)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                items(categoryItems, key = { it.id.ifBlank { it.title + it.url } }) { item ->
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable { onItemClick(item) },
-                        color = PanelBg,
-                        shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(1.dp, BorderGreen)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(56.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(Color(0xFF0A1428)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (item.image.isNotBlank()) {
-                                    RemoteCrestBadge(
-                                        crestUrl = item.image,
-                                        fallbackLabel = item.title,
-                                        modifier = Modifier.fillMaxSize()
-                                    )
-                                } else {
-                                    Text(
-                                        text = item.title.take(2),
-                                        color = Color.White,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 13.sp
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = item.title,
-                                    color = Color.White,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 14.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                if (item.subtitle.isNotBlank()) {
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = item.subtitle,
-                                        color = Color(0xFF9FB2D4),
-                                        fontSize = 12.sp,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                        }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(104.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xFF0A1428)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (item.image.isNotBlank()) {
+                        RemoteCrestBadge(
+                            crestUrl = item.image,
+                            fallbackLabel = item.title,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        Text(
+                            text = item.title.take(2),
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
+                        )
                     }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = item.title,
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (item.subtitle.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = item.subtitle,
+                        color = Color(0xFFFFB2D4),
+                        fontSize = 11.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }
     }
 }
+        }
+    }
 
 fun RemoteMediaEntry.toChannelItem(defaultBadge: String): ChannelItem {
     val safeId = id.ifBlank { "media_${title.hashCode()}_${url.hashCode()}" }
