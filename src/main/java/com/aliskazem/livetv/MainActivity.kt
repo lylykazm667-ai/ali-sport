@@ -162,6 +162,67 @@ data class StreamServerOption(
     val url: String,
     val active: Boolean = true
 )
+data class RemoteMediaItem(
+    val id: String = "",
+    val title: String = "",
+    val subtitle: String = "",
+    val image: String = "",
+    val url: String = ""
+)
+
+data class RemoteMediaSections(
+    val highlights: List<RemoteMediaItem> = emptyList(),
+    val series: List<RemoteMediaItem> = emptyList(),
+    val movies: List<RemoteMediaItem> = emptyList()
+)
+
+suspend fun fetchSectionList(jsonUrl: String): List<RemoteMediaItem> =
+    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        try {
+            val connection = (java.net.URL(jsonUrl).openConnection() as java.net.HttpURLConnection).apply {
+                connectTimeout = 8000
+                readTimeout = 8000
+                setRequestProperty("Cache-Control", "no-cache")
+            }
+            val body = connection.inputStream.bufferedReader().use { it.readText() }
+            connection.disconnect()
+            val arr = org.json.JSONArray(body)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.optJSONObject(i) ?: continue
+                    add(
+                        RemoteMediaItem(
+                            id = obj.optString("id"),
+                            title = obj.optString("title"),
+                            subtitle = obj.optString("subtitle"),
+                            image = obj.optString("image"),
+                            url = obj.optString("url")
+                        )
+                    )
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+suspend fun fetchAllRemoteMedia(): RemoteMediaSections =
+    kotlinx.coroutines.coroutineScope {
+        val h = kotlinx.coroutines.async {
+            fetchSectionList("https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/highlights.json")
+        }
+        val s = kotlinx.coroutines.async {
+            fetchSectionList("https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/series.json")
+        }
+        val m = kotlinx.coroutines.async {
+            fetchSectionList("https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/movies.json")
+        }
+        RemoteMediaSections(
+            highlights = h.await(),
+            series = s.await(),
+            movies = m.await()
+        )
+    }
 
 data class ChannelItem(
     val id: String,
