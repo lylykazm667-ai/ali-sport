@@ -1,13 +1,9 @@
 [
   {
-    "id": "world_cup_2026",
-    "category": "كأس العالم",
-    "tournament": "كأس العالم",
+    "id": "world_cup_iraq_norway",
     "title": "العراق ضد النرويج - ملخص المباراة",
-    "homeTeam": "العراق",
-    "awayTeam": "النرويج",
-    "categoryImage": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/highlights_images/tournaments_fifa-world-cup-2026--white_512x512.football-logos.cc.png",
+    "subtitle": "كأس العالم • ملخص كامل",
     "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/highlights_images/iraq_vs_norway.png",
-    "streamUrl": "https://cdndirector.dailymotion.com/cdn/manifest/video/xagb2re.m3u8?sec=zhjPLEojbwqldFq2r3XFETEwCSavyy1T2a5YWCv2zLZS57PAXHoaZkCvQ0WQzQoVLV--L8luxHtuncybMvxhRtSEwgac0iF0OLvdAtGiTarQEeUVgzIfqJY8BfLLTvBX"
+    "url": "https://cdndirector.dailymotion.com/cdn/manifest/video/xagb2re.m3u8?sec=zhjPLEojbwqldFq2r3XFETEwCSavyy1T2a5YWCv2zLZS57PAXHoaZkCvQ0WQzQoVLV--L8luxHtuncybMvxhRtSEwgac0iF0OLvdAtGiTarQEeUVgzIfqJY8BfLLTvBX"
   }
 ]
