@@ -8622,3 +8622,118 @@ var showManualStandings = false
 
         return ManualSportsData(matchesList, standingsMap, showManualStandings, extraLeaguesList)
 }
+private const val RAW_BASE_URL =
+    "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main"
+
+private fun parseRemoteMediaEntry(obj: JSONObject?): RemoteMediaEntry? {
+    if (obj == null) return null
+    val id = obj.optString("id", "").trim()
+    val title = obj.optString("title", "").trim()
+    val subtitle = obj.optString("subtitle", "").trim()
+    val badge = obj.optString("badge", "").trim()
+    val image = obj.optString("image", "").trim()
+    val url = obj.optString("url", "").trim()
+    val landscape = obj.optBoolean("landscape", true)
+
+    if (title.isBlank() && url.isBlank()) return null
+
+    return RemoteMediaEntry(
+        id = id,
+        title = title,
+        subtitle = subtitle,
+        badge = badge,
+        image = image,
+        url = url,
+        landscape = landscape
+    )
+}
+private fun parseRemoteMediaCategories(rawText: String): List<RemoteMediaCategory> {
+    val trimmed = rawText.trim()
+    if (trimmed.isEmpty()) return emptyList()
+
+    return try {
+        if (trimmed.startsWith("[")) {
+            val array = JSONArray(trimmed)
+            val entries = mutableListOf<RemoteMediaEntry>()
+            for (i in 0 until array.length()) {
+                parseRemoteMediaEntry(array.optJSONObject(i))?.let { entries.add(it) }
+            }
+            if (entries.isEmpty()) emptyList()
+            else listOf(
+                RemoteMediaCategory(
+                    id = "default",
+                    title = "",
+                    logo = "",
+                    items = entries
+                )
+            )
+        } else {
+            val root = JSONObject(trimmed)
+            val sectionsArray = root.optJSONArray("sections") ?: return emptyList()
+            val categories = mutableListOf<RemoteMediaCategory>()
+
+            for (i in 0 until sectionsArray.length()) {
+                val secObj = sectionsArray.optJSONObject(i) ?: continue
+                val id = secObj.optString("id", "section_$i").trim()
+                val title = secObj.optString("title", "").trim()
+                val logo = secObj.optString("logo", "").trim()
+                val itemsArray = secObj.optJSONArray("items") ?: JSONArray()
+
+                val items = mutableListOf<RemoteMediaEntry>()
+                for (j in 0 until itemsArray.length()) {
+                    parseRemoteMediaEntry(itemsArray.optJSONObject(j))?.let { items.add(it) }
+                }
+
+                categories.add(
+                    RemoteMediaCategory(
+                        id = id,
+                        title = title,
+                        logo = logo,
+                        items = items
+                    )
+                )
+            }
+            categories
+        }
+    } catch (_: Exception) {
+        emptyList()
+    }
+}
+private fun fetchRawText(urlString: String): String {
+    var connection: HttpURLConnection? = null
+    return try {
+        val url = URL(urlString)
+        connection = (url.openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 10_000
+            readTimeout = 10_000
+            setRequestProperty("Cache-Control", "no-cache")
+        }
+        if (connection.responseCode !in 200..299) return ""
+        connection.inputStream.use { input ->
+            BufferedReader(InputStreamReader(input, Charsets.UTF_8)).use { reader ->
+                reader.readText()
+            }
+        }
+    } catch (_: Exception) {
+        ""
+    } finally {
+        connection?.disconnect()
+    }
+}
+
+suspend fun fetchAllRemoteMediaData(): AllRemoteMediaData = withContext(Dispatchers.IO) {
+    val highlightsDeferred = async { fetchRawText("$RAW_BASE_URL/highlights.json") }
+    val seriesDeferred = async { fetchRawText("$RAW_BASE_URL/series.json") }
+    val moviesDeferred = async { fetchRawText("$RAW_BASE_URL/movies.json") }
+
+    val highlights = parseRemoteMediaCategories(highlightsDeferred.await())
+    val series = parseRemoteMediaCategories(seriesDeferred.await())
+    val movies = parseRemoteMediaCategories(moviesDeferred.await())
+
+    AllRemoteMediaData(
+        highlights = highlights,
+        series = series,
+        movies = movies
+    )
+}
