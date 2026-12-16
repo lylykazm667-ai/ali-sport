@@ -209,13 +209,13 @@ suspend fun fetchSectionList(jsonUrl: String): List<RemoteMediaItem> =
 
 suspend fun fetchAllRemoteMedia(): RemoteMediaSections =
     kotlinx.coroutines.coroutineScope {
-        val h = kotlinx.coroutines.async {
+        val h = async {
             fetchSectionList("https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/highlights.json")
         }
-        val s = kotlinx.coroutines.async {
+        val s = async {
             fetchSectionList("https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/series.json")
         }
-        val m = kotlinx.coroutines.async {
+        val m = async {
             fetchSectionList("https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/movies.json")
         }
         RemoteMediaSections(
