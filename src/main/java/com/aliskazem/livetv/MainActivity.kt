@@ -229,14 +229,18 @@ suspend fun fetchAllRemoteMedia(): RemoteMediaSections =
     }
 @Composable
 fun RemoteMediaTabScreen(
-    items: List<RemoteMediaItem>,
+    items: List<RemoteMediaCategory>,
     emptyTitle: String,
     emptySubtitle: String,
-    onItemClick: (RemoteMediaItem) -> Unit
+    onItemClick: (RemoteMediaEntry) -> Unit
 ) {
-    var selectedCategory by remember(items) { mutableStateOf<String?>(null) }
+    var selectedCategoryId by remember(items) { mutableStateOf<String?>(null) }
 
-    if (items.isEmpty()) {
+    val nonEmptyCategories = remember(items) {
+        items.filter { it.items.isNotEmpty() }
+    }
+
+    if (nonEmptyCategories.isEmpty()) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -271,12 +275,9 @@ fun RemoteMediaTabScreen(
         return
     }
 
-    val groupedByCategory = remember(items, emptyTitle) {
-        items.groupBy { it.category.trim().ifBlank { emptyTitle } }
-    }
+    val currentCategory = nonEmptyCategories.firstOrNull { it.id == selectedCategoryId }
 
-    val currentCategoryName = selectedCategory
-    if (currentCategoryName == null) {
+    if (currentCategory == null) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier.fillMaxSize(),
@@ -284,15 +285,16 @@ fun RemoteMediaTabScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(groupedByCategory.entries.toList(), key = { it.key }) { (catName, catItems) ->
-                val catImage = catItems.firstOrNull { it.categoryImage.isNotBlank() }?.categoryImage
-                    ?: catItems.firstOrNull { it.image.isNotBlank() }?.image.orEmpty()
-
+            items(nonEmptyCategories, key = { it.id }) { category ->
+                val catTitle = category.title.trim().ifBlank { emptyTitle }
+                val catImage = category.logo.trim().ifBlank {
+                    category.items.firstOrNull { it.image.isNotBlank() }?.image.orEmpty()
+                }
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(18.dp))
-                        .clickable { selectedCategory = catName },
+                        .clickable { selectedCategoryId = category.id },
                     color = PanelBg,
                     shape = RoundedCornerShape(18.dp),
                     border = BorderStroke(1.dp, BorderGreen)
@@ -309,24 +311,24 @@ fun RemoteMediaTabScreen(
                                 .background(Color(0xFF0A1428)),
                             contentAlignment = Alignment.Center
                         ) {
-                 if (catImage.isNotBlank()) {
-                RemoteCrestBadge(
-                    crestUrl = catImage,
-                    fallbackLabel = catName,
-                    modifier = Modifier.fillMaxSize()
-                )
-            } else {
-                Text(
-                    text = catName.take(2),
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp
-                )
-            }
+                            if (catImage.isNotBlank()) {
+                                RemoteCrestBadge(
+                                    crestUrl = catImage,
+                                    fallbackLabel = catTitle,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                Text(
+                                    text = catTitle.take(2),
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 18.sp
+                                )
+                            }
                         }
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
-                            text = catName,
+                            text = catTitle,
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp,
@@ -335,7 +337,7 @@ fun RemoteMediaTabScreen(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "${catItems.size}",
+                            text = "${category.items.size}",
                             color = Color(0xFF9FB2D4),
                             fontSize = 12.sp
                         )
@@ -344,8 +346,8 @@ fun RemoteMediaTabScreen(
             }
         }
     } else {
-        val categoryItems = groupedByCategory[currentCategoryName].orEmpty()
-
+        val categoryItems = currentCategory.items
+        val currentCategoryName = currentCategory.title.trim().ifBlank { emptyTitle }
         Column(modifier = Modifier.fillMaxSize()) {
             Surface(
                 modifier = Modifier
@@ -371,10 +373,9 @@ fun RemoteMediaTabScreen(
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                         )
                     }
-
                     Text(
                         text = currentCategoryName,
                         color = Color.White,
@@ -383,25 +384,23 @@ fun RemoteMediaTabScreen(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-
                     Surface(
                         modifier = Modifier
                             .clip(RoundedCornerShape(10.dp))
-                            .clickable { selectedCategory = null },
+                            .clickable { selectedCategoryId = null },
                         color = Color(0xFF13264A),
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Text(
-                            text = "← الأقسام",
+                            text = "الأقسام ←",
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                         )
                     }
                 }
             }
-
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -431,12 +430,12 @@ fun RemoteMediaTabScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (item.image.isNotBlank()) {
-    RemoteCrestBadge(
-        crestUrl = item.image,
-        fallbackLabel = item.title,
-        modifier = Modifier.fillMaxSize()
-    )
-} else {
+                                    RemoteCrestBadge(
+                                        crestUrl = item.image,
+                                        fallbackLabel = item.title,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                } else {
                                     Text(
                                         text = item.title.take(2),
                                         color = Color.White,
@@ -473,6 +472,7 @@ fun RemoteMediaTabScreen(
         }
     }
 }
+
 fun RemoteMediaItem.toChannelItem(defaultBadge: String): ChannelItem {
     val safeId = id.ifBlank { "media_${title.hashCode()}_${url.hashCode()}" }
     val safeName = title.ifBlank { subtitle.ifBlank { "Media" } }
