@@ -1,1 +1,10 @@
-[]
+{
+  "sections": [
+    {
+      "id": "featured_movies",
+      "title": "أفلام مميزة",
+      "logo": "",
+      "items": []
+    }
+  ]
+}
