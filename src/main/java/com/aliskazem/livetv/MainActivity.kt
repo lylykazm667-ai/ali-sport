@@ -232,6 +232,8 @@ fun RemoteMediaTabScreen(
     emptySubtitle: String,
     onItemClick: (RemoteMediaItem) -> Unit
 ) {
+    var selectedCategory by remember(items) { mutableStateOf<String?>(null) }
+
     if (items.isEmpty()) {
         Box(
             modifier = Modifier
@@ -264,54 +266,205 @@ fun RemoteMediaTabScreen(
                 }
             }
         }
-    } else {
-        LazyColumn(
+        return
+    }
+
+    val groupedByCategory = remember(items, emptyTitle) {
+        items.groupBy { it.category.trim().ifBlank { emptyTitle } }
+    }
+
+    val currentCategoryName = selectedCategory
+    if (currentCategoryName == null) {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = PaddingValues(bottom = 16.dp)
+            contentPadding = PaddingValues(bottom = 84.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(items, key = { it.id.ifBlank { it.title + it.url } }) { item ->
+            items(groupedByCategory.entries.toList(), key = { it.key }) { (catName, catItems) ->
+                val catImage = catItems.firstOrNull { it.categoryImage.isNotBlank() }?.categoryImage
+                    ?: catItems.firstOrNull { it.image.isNotBlank() }?.image.orEmpty()
+
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable { onItemClick(item) },
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable { selectedCategory = catName },
                     color = PanelBg,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(18.dp),
                     border = BorderStroke(1.dp, BorderGreen)
                 ) {
-                    Row(
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(110.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFF0A1428)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (catImage.isNotBlank()) {
+                                AsyncImage(
+                                    model = catImage,
+                                    contentDescription = catName,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop
+                                )
+                            } else {
+                                Text(
+                                    text = catName.take(2),
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 18.sp
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            text = catName,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "${catItems.size}",
+                            color = Color(0xFF9FB2D4),
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+            }
+        }
+    } else {
+        val categoryItems = groupedByCategory[currentCategoryName].orEmpty()
+
+        Column(modifier = Modifier.fillMaxSize()) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp),
+                color = PanelBg,
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, BorderGreen)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Surface(
+                        color = Color(0xFF13264A),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text(
+                            text = "${categoryItems.size}",
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+
+                    Text(
+                        text = currentCategoryName,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
+                    Surface(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { selectedCategory = null },
+                        color = Color(0xFF13264A),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text(
+                            text = "← الأقسام",
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            }
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(bottom = 84.dp)
+            ) {
+                items(categoryItems, key = { it.id.ifBlank { it.title + it.url } }) { item ->
+                    Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { onItemClick(item) },
+                        color = PanelBg,
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(1.dp, BorderGreen)
                     ) {
-                        if (item.image.isNotBlank()) {
-    RemoteCrestBadge(
-        crestUrl = item.image,
-        fallbackLabel = item.title,
-        modifier = Modifier.size(width = 76.dp, height = 54.dp)
-    )
-    Spacer(modifier = Modifier.width(12.dp))
-}
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = item.title,
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            if (item.subtitle.isNotBlank()) {
-                                Spacer(modifier = Modifier.height(4.dp))
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(Color(0xFF0A1428)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (item.image.isNotBlank()) {
+                                    AsyncImage(
+                                        model = item.image,
+                                        contentDescription = item.title,
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                } else {
+                                    Text(
+                                        text = item.title.take(2),
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 13.sp
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = item.subtitle,
-                                    color = Color(0xFFB8C7E0),
-                                    fontSize = 12.sp,
-                                    maxLines = 2,
+                                    text = item.title,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp,
+                                    maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
+                                if (item.subtitle.isNotBlank()) {
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = item.subtitle,
+                                        color = Color(0xFF8C7E0),
+                                        fontSize = 12.sp,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                             }
                         }
                     }
