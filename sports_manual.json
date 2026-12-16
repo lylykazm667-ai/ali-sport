@@ -631,14 +631,14 @@
       "date": "2026-12-16",
       "time": "23:00",
       "league": "كأس إيطاليا - دور الـ 16",
-      "status": "Live",
+      "status": "finished",
       "minute": "",
       "home_team": "نابولي",
       "home_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​schedule_images/italy_napoli_512x512.football-logos.cc.png",
-      "home_score": 1,
+      "home_score": 5,
       "away_team": "فيورنتينا",
       "away_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​schedule_images/italy_fiorentina_512x512.football-logos.cc.png",
-      "away_score": 1
+      "away_score": 6
     },
     {
       "id": "iraq_cup_alshorta_amanatbaghdad_20261217",
