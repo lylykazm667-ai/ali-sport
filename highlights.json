@@ -1,9 +1,20 @@
-[
-  {
-    "id": "world_cup_iraq_norway",
-    "title": "العراق ضد النرويج - ملخص المباراة",
-    "subtitle": "كأس العالم • ملخص كامل",
-    "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/highlights_images/iraq_vs_norway.jpg",
-    "url": "https://cdndirector.dailymotion.com/cdn/manifest/video/xagb2re.m3u8?sec=G5ZHzZIbJstUuPuetFjOg_2pCEJUkQx9fbElcKhvzulMcOUFTJ_gx9DUWt4PwCPyVPOvqnhnDFnHSKmy-2C_23wQ9O0aFz-djFuhN6GacdI"
-  }
-]
+{
+  "sections": [
+    {
+      "id": "world_cup",
+      "title": "كأس العالم",
+      "logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/logos/world_cup.png",
+      "items": [
+        {
+          "id": "world_cup_iraq_norway",
+          "title": "العراق ضد النرويج - ملخص المباراة",
+          "subtitle": "كأس العالم • ملخص كامل",
+          "badge": "كأس العالم",
+          "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/highlights_images/iraq_vs_norway.jpg",
+          "url": "https://cdndirector.dailymotion.com/cdn/manifest/video/xagb2re.m3u8?sec=G5ZHzZIbJstUuPuetFjOg_2pCEJUkQx9fbElcKhvzulMcOUFTJ_gx9DUWt4PwCPyVPOvqnhnDFnHSKmy-2C_23wQ9O0aFz-djFuhN6GacdI",
+          "landscape": true
+        }
+      ]
+    }
+  ]
+}
