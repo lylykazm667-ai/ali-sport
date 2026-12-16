@@ -487,6 +487,11 @@ fun RemoteMediaItem.toChannelItem(defaultBadge: String): ChannelItem {
         badgeTextColor = Color.White
     )
 }
+data class StreamServerOption(
+    val url: String,
+    val active: Boolean = true
+)
+
 data class ChannelItem(
     val id: String,
     val name: String,
