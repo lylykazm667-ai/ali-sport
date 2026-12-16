@@ -286,16 +286,13 @@ fun RemoteMediaTabScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (item.image.isNotBlank()) {
-                            AsyncImage(
-                                model = item.image,
-                                contentDescription = item.title,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .size(width = 76.dp, height = 54.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
-                        }
+    RemoteCrestBadge(
+        crestUrl = item.image,
+        fallbackLabel = item.title,
+        modifier = Modifier.size(width = 76.dp, height = 54.dp)
+    )
+    Spacer(modifier = Modifier.width(12.dp))
+}
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = item.title,
