@@ -5023,11 +5023,15 @@ val showUpdateBanner = updateConfig?.let { cfg ->
         activeCategoryId?.let { id -> liveCategories.find { it.id == id } }
     }
 
-    val selectedChannel = activeMediaChannel ?: remember(liveCategories, activeCategory, selectedChannelId) {
-        val chId = selectedChannelId ?: return@remember null
+    val selectedChannel: ChannelItem? = activeMediaChannel ?: remember(liveCategories, activeCategory, selectedChannelId) {
+    val chId = selectedChannelId
+    if (chId.isNullOrBlank()) {
+        null
+    } else {
         activeCategory?.channels?.find { it.id == chId }
             ?: liveCategories.asSequence().flatMap { it.channels.asSequence() }.find { it.id == chId }
     }
+}
 
     val showFullScreenPlayer = selectedChannel != null && !isMiniWindow
 
