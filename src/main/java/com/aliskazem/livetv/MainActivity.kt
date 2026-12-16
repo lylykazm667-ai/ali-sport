@@ -161,18 +161,15 @@ enum class PlayerScaleMode(val labelAr: String, val labelEn: String) {
     FIT_16_9("16:9", "16:9")
 }
 
-data class StreamServerOption(
-    val url: String,
-    val active: Boolean = true
-)
 data class RemoteMediaItem(
     val id: String = "",
     val title: String = "",
     val subtitle: String = "",
     val image: String = "",
-    val url: String = ""
+    val url: String = "",
+    val category: String = "",
+    val categoryImage: String = ""
 )
-
 data class RemoteMediaSections(
     val highlights: List<RemoteMediaItem> = emptyList(),
     val series: List<RemoteMediaItem> = emptyList(),
@@ -193,15 +190,17 @@ suspend fun fetchSectionList(jsonUrl: String): List<RemoteMediaItem> =
             buildList {
                 for (i in 0 until arr.length()) {
                     val obj = arr.optJSONObject(i) ?: continue
-                    add(
-                        RemoteMediaItem(
-                            id = obj.optString("id"),
-                            title = obj.optString("title"),
-                            subtitle = obj.optString("subtitle"),
-                            image = obj.optString("image"),
-                            url = obj.optString("url")
-                        )
+                                    add(
+                    RemoteMediaItem(
+                        id = obj.optString("id"),
+                        title = obj.optString("title"),
+                        subtitle = obj.optString("subtitle"),
+                        image = obj.optString("image"),
+                        url = obj.optString("url"),
+                        category = obj.optString("category"),
+                        categoryImage = obj.optString("categoryImage")
                     )
+                )
                 }
             }
         } catch (_: Exception) {
