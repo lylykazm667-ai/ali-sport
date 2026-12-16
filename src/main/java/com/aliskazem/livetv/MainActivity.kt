@@ -5486,10 +5486,10 @@ val showUpdateBanner = updateConfig?.let { cfg ->
 }
 
                             Spacer(modifier = Modifier.height(14.dp))
-var remoteMedia by remember { mutableStateOf(RemoteMediaSections()) }
-LaunchedEffect(Unit) {
-    remoteMedia = fetchAllRemoteMedia()
-}
+    var remoteMedia by remember { mutableStateOf(AllRemoteMediaData()) }
+    LaunchedEffect(Unit) {
+        remoteMedia = fetchAllRemoteMediaData()
+    }
 
 when (selectedTab) {
     2 -> {
