@@ -12,6 +12,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.mutableLongStateOf
 import android.view.Gravity
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
