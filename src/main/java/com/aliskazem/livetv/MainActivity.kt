@@ -1162,11 +1162,7 @@ private val ARABIC_TO_ENGLISH_PLAYERS: Map<String, String> by lazy {
 }
 
 private fun applyScreenOrientationForMode(activity: Activity?, isLandscapeStream: Boolean) {
-    val target = if (isLandscapeStream) {
-        ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-    } else {
-        ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
-    }
+    val target = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
     if (activity != null && activity.requestedOrientation != target) {
         activity.requestedOrientation = target
     }
