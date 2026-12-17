@@ -4834,11 +4834,28 @@ private fun StandardMediaPlayerOverlay(
     var activeSubMenu by remember { mutableStateOf(MediaSettingsSubMenu.MAIN) }
 
     var selectedQuality by remember { mutableStateOf("720p") }
-    var selectedResize by remember { mutableStateOf(MediaResizeOption.FIT) }
+    var selectedResize by remember { mutableStateOf(MediaResizeOption.FILL) }
     var selectedSeek by remember { mutableStateOf(MediaSeekStep.SEC_10) }
     var selectedSpeed by remember { mutableStateOf(MediaPlaybackSpeed.NORMAL) }
 
     val availableQualities = listOf("240p", "360p", "480p", "720p", "1080p")
+
+    val context = LocalContext.current
+    val activity = context as? Activity
+    val window = activity?.window
+
+    DisposableEffect(window) {
+        val insetsController = window?.let { w ->
+            WindowCompat.getInsetsController(w, w.decorView)
+        }
+        insetsController?.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        insetsController?.hide(WindowInsetsCompat.Type.systemBars())
+
+        onDispose {
+            insetsController?.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
 
     LaunchedEffect(exoPlayer) {
         exoPlayer.playbackParameters = androidx.media3.common.PlaybackParameters(selectedSpeed.speed)
@@ -4880,329 +4897,335 @@ private fun StandardMediaPlayerOverlay(
         selectedQuality = qualityLabel
     }
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color.Black)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null
-            ) {
-                if (!showSettingsSheet) {
-                    showControls = !showControls
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(Color.Black)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) {
+                    if (!showSettingsSheet) {
+                        showControls = !showControls
+                    }
                 }
-            }
-    ) {
-        AndroidView(
-            factory = { ctx ->
-                androidx.media3.ui.PlayerView(ctx).apply {
-                    player = exoPlayer
-                    useController = false
-                    resizeMode = selectedResize.mode
-                }
-            },
-            update = { view ->
-                view.player = exoPlayer
-                view.resizeMode = selectedResize.mode
-            },
-            modifier = Modifier.fillMaxSize()
-        )
-
-        if (showControls) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.35f))
+        ) {
+            AndroidView(
+                factory = { ctx ->
+                    androidx.media3.ui.PlayerView(ctx).apply {
+                        player = exoPlayer
+                        useController = false
+                        resizeMode = selectedResize.mode
+                    }
+                },
+                update = { view ->
+                    view.player = exoPlayer
+                    view.resizeMode = selectedResize.mode
+                },
+                modifier = Modifier.fillMaxSize()
             )
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.TopCenter)
-                    .padding(horizontal = 18.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
+            if (showControls) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.35f))
+                )
+
                 Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.TopCenter)
+                        .padding(horizontal = 18.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.weight(1f)
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    IconButton(onClick = onBack) {
+                    IconButton(
+                        onClick = {
+                            activeSubMenu = MediaSettingsSubMenu.MAIN
+                            showSettingsSheet = true
+                        }
+                    ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "رجوع",
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = "الإعدادات",
                             tint = Color.White
                         )
                     }
-                    Text(
-                        text = title,
-                        color = Color.White,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
 
-                IconButton(
-                    onClick = {
-                        activeSubMenu = MediaSettingsSubMenu.MAIN
-                        showSettingsSheet = true
-                    }
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Settings,
-                        contentDescription = "الإعدادات",
-                        tint = Color.White
-                    )
-                }
-            }
-
-            Row(
-                modifier = Modifier.align(Alignment.Center),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(44.dp)
-            ) {
-                IconButton(
-                    onClick = {
-                        val target = (currentPosMs - selectedSeek.seconds * 1000L).coerceAtLeast(0L)
-                        exoPlayer.seekTo(target)
-                        currentPosMs = target
-                    },
-                    modifier = Modifier.size(52.dp)
-                ) {
-                    Text(
-                        text = "⏪",
-                        color = Color.White,
-                        fontSize = 26.sp
-                    )
-                }
-
-                IconButton(
-                    onClick = {
-                        if (exoPlayer.isPlaying) {
-                            exoPlayer.pause()
-                            isPlaying = false
-                        } else {
-                            exoPlayer.play()
-                            isPlaying = true
-                        }
-                    },
-                    modifier = Modifier.size(64.dp)
-                ) {
-                    if (isPlaying) {
-                        Text(
-                            text = "❚❚",
-                            color = Color.White,
-                            fontSize = 28.sp,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Default.PlayArrow,
-                            contentDescription = "تشغيل",
-                            tint = Color.White,
-                            modifier = Modifier.size(46.dp)
-                        )
-                    }
-                }
-
-                IconButton(
-                    onClick = {
-                        val maxPos = if (durationMs > 0L) durationMs else currentPosMs + selectedSeek.seconds * 1000L
-                        val target = (currentPosMs + selectedSeek.seconds * 1000L).coerceAtMost(maxPos)
-                        exoPlayer.seekTo(target)
-                        currentPosMs = target
-                    },
-                    modifier = Modifier.size(52.dp)
-                ) {
-                    Text(
-                        text = "⏩",
-                        color = Color.White,
-                        fontSize = 26.sp
-                    )
-                }
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.BottomCenter)
-                    .padding(horizontal = 18.dp, vertical = 12.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = formatDuration(currentPosMs),
-                        color = Color.White,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-
-                    val progressFraction = if (durationMs > 0L) {
-                        (currentPosMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
-                    } else {
-                        0f
-                    }
-
-                    Slider(
-                        value = progressFraction,
-                        onValueChange = { frac ->
-                            if (durationMs > 0L) {
-                                currentPosMs = (frac * durationMs).toLong()
-                            }
-                        },
-                        onValueChangeFinished = {
-                            if (durationMs > 0L) {
-                                exoPlayer.seekTo(currentPosMs)
-                            }
-                        },
-                        colors = SliderDefaults.colors(
-                            thumbColor = Color(0xFFE50914),
-                            activeTrackColor = Color(0xFFE50914),
-                            inactiveTrackColor = Color.White.copy(alpha = 0.35f)
-                        ),
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.weight(1f)
-                    )
+                    ) {
+                        Spacer(modifier = Modifier.weight(1f))
+                        Text(
+                            text = title,
+                            color = Color.White,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.End
+                        )
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "رجوع",
+                                tint = Color.White
+                            )
+                        }
+                    }
+                }
 
-                    Text(
-                        text = formatDuration(durationMs),
-                        color = Color.White,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium
-                    )
+                Row(
+                    modifier = Modifier.align(Alignment.Center),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(44.dp)
+                ) {
+                    IconButton(
+                        onClick = {
+                            val target = (currentPosMs - selectedSeek.seconds * 1000L).coerceAtLeast(0L)
+                            exoPlayer.seekTo(target)
+                            currentPosMs = target
+                        },
+                        modifier = Modifier.size(52.dp)
+                    ) {
+                        Text(
+                            text = "◀◀",
+                            color = Color.White,
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
 
                     IconButton(
                         onClick = {
-                            selectedResize = if (selectedResize == MediaResizeOption.FIT) {
-                                MediaResizeOption.FILL
+                            if (exoPlayer.isPlaying) {
+                                exoPlayer.pause()
+                                isPlaying = false
                             } else {
-                                MediaResizeOption.FIT
+                                exoPlayer.play()
+                                isPlaying = true
                             }
+                        },
+                        modifier = Modifier.size(64.dp)
+                    ) {
+                        if (isPlaying) {
+                            Text(
+                                text = "❚❚",
+                                color = Color.White,
+                                fontSize = 28.sp,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.PlayArrow,
+                                contentDescription = "تشغيل",
+                                tint = Color.White,
+                                modifier = Modifier.size(46.dp)
+                            )
                         }
+                    }
+
+                    IconButton(
+                        onClick = {
+                            val maxPos = if (durationMs > 0L) durationMs else currentPosMs + selectedSeek.seconds * 1000L
+                            val target = (currentPosMs + selectedSeek.seconds * 1000L).coerceAtMost(maxPos)
+                            exoPlayer.seekTo(target)
+                            currentPosMs = target
+                        },
+                        modifier = Modifier.size(52.dp)
                     ) {
                         Text(
-                            text = if (selectedResize == MediaResizeOption.FIT) "⛶" else "▭",
+                            text = "▶▶",
                             color = Color.White,
-                            fontSize = 20.sp,
+                            fontSize = 22.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
                 }
-            }
-        }
 
-        if (showSettingsSheet) {
-            ModalBottomSheet(
-                onDismissRequest = {
-                    showSettingsSheet = false
-                    activeSubMenu = MediaSettingsSubMenu.MAIN
-                },
-                containerColor = Color(0xFF0C1622),
-                contentColor = Color.White
-            ) {
-                when (activeSubMenu) {
-                    MediaSettingsSubMenu.MAIN -> {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 20.dp)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.BottomCenter)
+                        .padding(horizontal = 18.dp, vertical = 12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        IconButton(
+                            onClick = {
+                                selectedResize = if (selectedResize == MediaResizeOption.FILL) {
+                                    MediaResizeOption.FIT
+                                } else {
+                                    MediaResizeOption.FILL
+                                }
+                            }
                         ) {
-                            MediaSettingRow(
-                                label = "دقة الفيديو",
-                                valueText = "<  $selectedQuality",
-                                iconGlyph = "⚙",
-                                onClick = { activeSubMenu = MediaSettingsSubMenu.QUALITY }
-                            )
-                            MediaSettingRow(
-                                label = "أبعاد الشاشة",
-                                valueText = "<  ${selectedResize.label}",
-                                iconGlyph = "⛶",
-                                onClick = { activeSubMenu = MediaSettingsSubMenu.ASPECT }
-                            )
-                            MediaSettingRow(
-                                label = "فترة تمرير الفيديو",
-                                valueText = "<  ${selectedSeek.label}",
-                                iconGlyph = "⏩",
-                                onClick = { activeSubMenu = MediaSettingsSubMenu.SEEK }
-                            )
-                            MediaSettingRow(
-                                label = "سرعة العرض",
-                                valueText = "<  ${selectedSpeed.label}",
-                                iconGlyph = "⚡",
-                                onClick = { activeSubMenu = MediaSettingsSubMenu.SPEED }
+                            Text(
+                                text = if (selectedResize == MediaResizeOption.FILL) "⛶" else "▭",
+                                color = Color.White,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold
                             )
                         }
-                    }
 
-                    MediaSettingsSubMenu.QUALITY -> {
-                        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
-                            availableQualities.forEach { q ->
+                        Text(
+                            text = formatDuration(currentPosMs),
+                            color = Color.White,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+
+                        val progressFraction = if (durationMs > 0L) {
+                            (currentPosMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+                        } else {
+                            0f
+                        }
+
+                        Slider(
+                            value = progressFraction,
+                            onValueChange = { frac ->
+                                if (durationMs > 0L) {
+                                    currentPosMs = (frac * durationMs).toLong()
+                                }
+                            },
+                            onValueChangeFinished = {
+                                if (durationMs > 0L) {
+                                    exoPlayer.seekTo(currentPosMs)
+                                }
+                            },
+                            colors = SliderDefaults.colors(
+                                thumbColor = Color(0xFFE50914),
+                                activeTrackColor = Color(0xFFE50914),
+                                inactiveTrackColor = Color.White.copy(alpha = 0.35f)
+                            ),
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        Text(
+                            text = formatDuration(durationMs),
+                            color = Color.White,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+            }
+
+            if (showSettingsSheet) {
+                ModalBottomSheet(
+                    onDismissRequest = {
+                        showSettingsSheet = false
+                        activeSubMenu = MediaSettingsSubMenu.MAIN
+                    },
+                    containerColor = Color(0xFF0C1622),
+                    contentColor = Color.White
+                ) {
+                    when (activeSubMenu) {
+                        MediaSettingsSubMenu.MAIN -> {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 20.dp)
+                            ) {
+                                MediaSettingRow(
+                                    label = "دقة الفيديو",
+                                    valueText = "<  $selectedQuality",
+                                    iconGlyph = "⚙",
+                                    onClick = { activeSubMenu = MediaSettingsSubMenu.QUALITY }
+                                )
+                                MediaSettingRow(
+                                    label = "أبعاد الشاشة",
+                                    valueText = "<  ${selectedResize.label}",
+                                    iconGlyph = "⛶",
+                                    onClick = { activeSubMenu = MediaSettingsSubMenu.ASPECT }
+                                )
+                                MediaSettingRow(
+                                    label = "فترة تمرير الفيديو",
+                                    valueText = "<  ${selectedSeek.label}",
+                                    iconGlyph = "▶▶",
+                                    onClick = { activeSubMenu = MediaSettingsSubMenu.SEEK }
+                                )
+                                MediaSettingRow(
+                                    label = "سرعة العرض",
+                                    valueText = "<  ${selectedSpeed.label}",
+                                    iconGlyph = "⚡",
+                                    onClick = { activeSubMenu = MediaSettingsSubMenu.SPEED }
+                                )
+                            }
+                        }
+
+                        MediaSettingsSubMenu.QUALITY -> {
+                            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
+                                availableQualities.forEach { q ->
+                                    MediaChoiceRow(
+                                        title = q,
+                                        selected = selectedQuality == q,
+                                        onClick = {
+                                            applyQualityConstraint(q)
+                                            activeSubMenu = MediaSettingsSubMenu.MAIN
+                                        }
+                                    )
+                                }
+                            }
+                        }
+
+                        MediaSettingsSubMenu.ASPECT -> {
+                            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
                                 MediaChoiceRow(
-                                    title = q,
-                                    selected = selectedQuality == q,
+                                    title = MediaResizeOption.FIT.label,
+                                    selected = selectedResize == MediaResizeOption.FIT,
                                     onClick = {
-                                        applyQualityConstraint(q)
+                                        selectedResize = MediaResizeOption.FIT
+                                        activeSubMenu = MediaSettingsSubMenu.MAIN
+                                    }
+                                )
+                                MediaChoiceRow(
+                                    title = MediaResizeOption.FILL.label,
+                                    selected = selectedResize == MediaResizeOption.FILL,
+                                    onClick = {
+                                        selectedResize = MediaResizeOption.FILL
                                         activeSubMenu = MediaSettingsSubMenu.MAIN
                                     }
                                 )
                             }
                         }
-                    }
 
-                    MediaSettingsSubMenu.ASPECT -> {
-                        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
-                            MediaChoiceRow(
-                                title = MediaResizeOption.FIT.label,
-                                selected = selectedResize == MediaResizeOption.FIT,
-                                onClick = {
-                                    selectedResize = MediaResizeOption.FIT
-                                    activeSubMenu = MediaSettingsSubMenu.MAIN
+                        MediaSettingsSubMenu.SEEK -> {
+                            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
+                                MediaSeekStep.entries.forEach { step ->
+                                    MediaChoiceRow(
+                                        title = step.label,
+                                        selected = selectedSeek == step,
+                                        onClick = {
+                                            selectedSeek = step
+                                            activeSubMenu = MediaSettingsSubMenu.MAIN
+                                        }
+                                    )
                                 }
-                            )
-                            MediaChoiceRow(
-                                title = MediaResizeOption.FILL.label,
-                                selected = selectedResize == MediaResizeOption.FILL,
-                                onClick = {
-                                    selectedResize = MediaResizeOption.FILL
-                                    activeSubMenu = MediaSettingsSubMenu.MAIN
-                                }
-                            )
-                        }
-                    }
-
-                    MediaSettingsSubMenu.SEEK -> {
-                        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
-                            MediaSeekStep.entries.forEach { step ->
-                                MediaChoiceRow(
-                                    title = step.label,
-                                    selected = selectedSeek == step,
-                                    onClick = {
-                                        selectedSeek = step
-                                        activeSubMenu = MediaSettingsSubMenu.MAIN
-                                    }
-                                )
                             }
                         }
-                    }
 
-                    MediaSettingsSubMenu.SPEED -> {
-                        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
-                            MediaPlaybackSpeed.entries.forEach { spd ->
-                                MediaChoiceRow(
-                                    title = spd.label,
-                                    selected = selectedSpeed == spd,
-                                    onClick = {
-                                        selectedSpeed = spd
-                                        exoPlayer.playbackParameters =
-                                            androidx.media3.common.PlaybackParameters(spd.speed)
-                                        activeSubMenu = MediaSettingsSubMenu.MAIN
-                                    }
-                                )
+                        MediaSettingsSubMenu.SPEED -> {
+                            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
+                                MediaPlaybackSpeed.entries.forEach { spd ->
+                                    MediaChoiceRow(
+                                        title = spd.label,
+                                        selected = selectedSpeed == spd,
+                                        onClick = {
+                                            selectedSpeed = spd
+                                            exoPlayer.playbackParameters =
+                                                androidx.media3.common.PlaybackParameters(spd.speed)
+                                            activeSubMenu = MediaSettingsSubMenu.MAIN
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
