@@ -5114,7 +5114,8 @@ Column(
                 fontWeight = FontWeight.Bold
             )
         }
-
+    }
+}
 if (showSettingsSheet) {
     ModalBottomSheet(
                     onDismissRequest = {
@@ -5230,8 +5231,9 @@ if (showSettingsSheet) {
             }
         }
     }
+        }
+    }
 }
-
 @Composable
 private fun MediaSettingRow(
     label: String,
