@@ -5747,20 +5747,18 @@ private fun RemoteCrestBadge(
 ) {
     val resolvedCode = leagueCode ?: detectLeagueCode(fallbackLabel, null)
     val effectiveUrl = crestUrl ?: resolvedCode?.let { LEAGUE_LOGO_URLS[it] }
-
     var bitmap by remember(effectiveUrl) {
         mutableStateOf(effectiveUrl?.let { CrestMemoryCache.get(it) })
     }
-
     LaunchedEffect(effectiveUrl) {
         if (bitmap == null && !effectiveUrl.isNullOrBlank()) {
             bitmap = fetchBitmapFromUrl(effectiveUrl)
         }
     }
-
-        Box(
+    Box(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .size(36.dp)
+            .clip(RoundedCornerShape(10.dp))
             .background(TileInnerBg),
         contentAlignment = Alignment.Center
     ) {
@@ -5772,7 +5770,7 @@ private fun RemoteCrestBadge(
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(4.dp)
+                    .padding(3.dp)
             )
         } else {
             LeagueFallbackMark(
