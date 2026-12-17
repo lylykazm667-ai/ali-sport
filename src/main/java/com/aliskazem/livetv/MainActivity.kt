@@ -8276,7 +8276,6 @@ private fun MatchesAndStandingsView(
                 fontSize = 12.sp
             )
         }
-    }
 
     Spacer(modifier = Modifier.height(10.dp))
 
