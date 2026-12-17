@@ -5809,7 +5809,7 @@ val showUpdateBanner = updateConfig?.let { cfg ->
                 if (activeMediaChannel != null) {
     StandardMediaPlayerOverlay(
     title = activeMediaChannel?.name.orEmpty(),
-    exoPlayer = shareExoPlayer,
+    exoPlayer = sharedExoPlayer,
     onBack = {
         activeMediaChannel = null
         isMiniWindow = false
