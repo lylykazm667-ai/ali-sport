@@ -237,7 +237,7 @@ fun RemoteMediaTabScreen(
     emptySubtitle: String,
     onItemClick: (RemoteMediaEntry) -> Unit
 ) {
-    var selectedCategoryId by remember(items) { mutableStateOf<String?>(null) }
+    var selectedCategoryId by remember(Unit) { mutableStateOf<String?>(null) }
 
     val nonEmptyCategories = remember(items) {
         items.filter { it.items.isNotEmpty() }
@@ -279,7 +279,7 @@ fun RemoteMediaTabScreen(
     }
 
     val currentCategory = nonEmptyCategories.firstOrNull { it.id == selectedCategoryId }
-
+    androidx.activity.compose.BackHandler(enabled = currentCategory != null) { selectedCategoryId = null }
     if (currentCategory == null) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
