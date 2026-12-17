@@ -4773,7 +4773,6 @@ private fun buildCustomMediaSourceForNewFormats(
                 .createMediaSource(mediaItem)
         }
     }
-}
 @Composable
 private fun BottomPromoBanner(
     bottomAd: BottomAdConfig,
