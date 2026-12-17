@@ -5499,50 +5499,44 @@ fun AliKazemSportApp(
     val tabHistory = remember { mutableStateListOf<Int>() }
 
     BackHandler(enabled = true) {
-        when {
-            // 1. إذا كنت داخل مشغل قناة، ارجع لقائمة قنوات الباقة
-            activeMediaChannel != null -> {
-    activeMediaChannel = null
-    isMiniWindow = false
-    applyScreenOrientationForMode(activity, isLandscapeStream = false)
-}
-            selectedChannelId != null -> {
-                selectedChannelId = null
-                selectedServerIndex = 0
-                isMiniWindow = false
-                applyScreenOrientationForMode(activity, isLandscapeStream = false)
-            }
-
-            // 2. إذا كنت داخل باقة معينة في قنوات البث، ارجع لقائمة الباقات
-            activeCategoryId != null -> {
-                activeCategoryId = null
-            }
-
-                    // 3. إذا كان هناك تبويب سابق مسجل في السجل، ارجع إليه خطوة واحدة
+    when {
+        activeMediaChannel != null -> {
+            activeMediaChannel = null
+            isMiniWindow = false
+            applyScreenOrientationForMode(activity, isLandscapeStream = false)
+        }
+        selectedChannelId != null -> {
+            selectedChannelId = null
+            selectedServerIndex = 0
+            isMiniWindow = false
+            applyScreenOrientationForMode(activity, isLandscapeStream = false)
+        }
+        activeCategoryId != null -> {
+            activeCategoryId = null
+        }
         tabHistory.isNotEmpty() -> {
-            selectedTab = tabHistory.removeAt(tabHistory.lastIndex)
+            val previousTab = tabHistory.removeAt(tabHistory.lastIndex)
+            if (previousTab != selectedTab) {
+                selectedTab = previousTab
+            } else if (tabHistory.isNotEmpty()) {
+                selectedTab = tabHistory.removeAt(tabHistory.lastIndex)
+            }
         }
-        // احتياطي: إذا لم يكن هناك سجل سابق ولسنا في التبويب الرئيسي (2)، ارجع للتبويب الرئيسي (2)
-        selectedTab != 2 -> {
-            selectedTab = 2
-        }
-
-            // 4. عندما تصل إلى التبويب الرئيسي ولا يوجد أي قسم فرعي مفتوح: خروج بضغطتين
-            else -> {
-                val now = System.currentTimeMillis()
-                if (now - lastBackPressTime <= 2000L) {
-                    (context as? Activity)?.finish()
-                } else {
-                    lastBackPressTime = now
-                    android.widget.Toast.makeText(
-                        context,
-                        "اضغط مرة أخرى للخروج من التطبيق",
-                        android.widget.Toast.LENGTH_SHORT
-                    ).show()
-                }
+        else -> {
+            val now = System.currentTimeMillis()
+            if (now - lastBackPressTime <= 2000L) {
+                (context as? Activity)?.finish()
+            } else {
+                lastBackPressTime = now
+                android.widget.Toast.makeText(
+                    context,
+                    "اضغط مرة أخرى للخروج من التطبيق",
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
+}
     var remoteConfig by remember {
         mutableStateOf(
             loadCachedChannelsJson(context)?.let { parseRemoteConfigJson(it, categories) }
