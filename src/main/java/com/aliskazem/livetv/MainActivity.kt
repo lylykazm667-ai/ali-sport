@@ -5114,8 +5114,6 @@ Column(
                 fontWeight = FontWeight.Bold
             )
         }
-    }
-}
 
 if (showSettingsSheet) {
     ModalBottomSheet(
