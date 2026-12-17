@@ -8456,7 +8456,6 @@ private fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): Matc
             }
         }
     }
-}
 
     return MatchStatusBadge(if (isArabic) "لم يبدأ" else "NS", isLive = false)
 }
