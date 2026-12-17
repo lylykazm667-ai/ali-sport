@@ -4725,50 +4725,59 @@ private fun buildCustomMediaSourceForNewFormats(
         .filter { it.isNotEmpty() }
         .any { lower.contains(it) }
 
-    val isHtmlStreamPage = lower.contains("/index.html") || lower.endsWith(".html") || lower.contains("/pages/")
-    val isHlsOrProxy = lower.contains(".m3u8") || lower.contains("/api/proxy") || matchesRemotePattern
+        val isMp4 = lower.substringBefore("?").endsWith(".mp4")
+        val isHtmlStreamPage = lower.contains("/index.html") || lower.endsWith(".html") || lower.contains("/pages/")
+        val isHlsOrProxy = lower.contains(".m3u8") || lower.contains("/api/proxy") || isMp4 || matchesRemotePattern
 
-    if (!isHtmlStreamPage && !isHlsOrProxy) {
-        return null
+        if (!isHtmlStreamPage && !isHlsOrProxy) {
+            return null
+        }
+
+        val uri = Uri.parse(clean)
+        val isDailymotion = lower.contains("dailymotion.com")
+        val defaultOrigin = when {
+            isDailymotion -> "https://www.dailymotion.com"
+            !uri.scheme.isNullOrBlank() && !uri.host.isNullOrBlank() -> "${uri.scheme}://${uri.host}"
+            else -> null
+        }
+        val effectiveOrigin = remoteOrigin?.takeIf { it.isNotBlank() } ?: defaultOrigin
+        val effectiveReferer = remoteReferer?.takeIf { it.isNotBlank() }
+            ?: if (isDailymotion) "https://www.dailymotion.com/" else effectiveOrigin?.let { "$it/" }
+
+        val factoryToUse = if ((isHtmlStreamPage || matchesRemotePattern || isDailymotion || isMp4) && effectiveOrigin != null) {
+            DefaultHttpDataSource.Factory()
+                .setUserAgent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
+                .setDefaultRequestProperties(
+                    buildMap {
+                        if (effectiveReferer != null) put("Referer", effectiveReferer)
+                        put("Origin", effectiveOrigin)
+                        put("Accept", "*/*")
+                    }
+                )
+                .setConnectTimeoutMs(15000)
+                .setReadTimeoutMs(20000)
+                .setAllowCrossProtocolRedirects(true)
+        } else {
+            baseHttpFactory
+        }
+
+        val mediaItemBuilder = MediaItem.Builder().setUri(clean)
+        if (!isMp4) {
+            mediaItemBuilder.setMimeType(MimeTypes.APPLICATION_M3U8)
+        }
+        val mediaItem = mediaItemBuilder.build()
+
+        return if (isMp4) {
+            androidx.media3.exoplayer.source.DefaultMediaSourceFactory(context)
+                .setDataSourceFactory(factoryToUse)
+                .createMediaSource(mediaItem)
+        } else {
+            HlsMediaSource.Factory(factoryToUse)
+                .setAllowChunklessPreparation(true)
+                .createMediaSource(mediaItem)
+        }
     }
-
-    val uri = Uri.parse(clean)
-    val defaultOrigin = if (!uri.scheme.isNullOrBlank() && !uri.host.isNullOrBlank()) {
-        "${uri.scheme}://${uri.host}"
-    } else {
-        null
-    }
-    val effectiveOrigin = remoteOrigin?.takeIf { it.isNotBlank() } ?: defaultOrigin
-    val effectiveReferer = remoteReferer?.takeIf { it.isNotBlank() }
-        ?: effectiveOrigin?.let { "$it/" }
-
-    val factoryToUse = if ((isHtmlStreamPage || matchesRemotePattern) && effectiveOrigin != null) {
-        DefaultHttpDataSource.Factory()
-            .setUserAgent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
-            .setDefaultRequestProperties(
-                buildMap {
-                    if (effectiveReferer != null) put("Referer", effectiveReferer)
-                    put("Origin", effectiveOrigin)
-                    put("Accept", "*/*")
-                }
-            )
-            .setConnectTimeoutMs(15000)
-            .setReadTimeoutMs(20000)
-            .setAllowCrossProtocolRedirects(true)
-    } else {
-        baseHttpFactory
-    }
-
-    val mediaItem = MediaItem.Builder()
-        .setUri(clean)
-        .setMimeType(MimeTypes.APPLICATION_M3U8)
-        .build()
-
-    return HlsMediaSource.Factory(factoryToUse)
-        .setAllowChunklessPreparation(true)
-        .createMediaSource(mediaItem)
 }
-
 @Composable
 private fun BottomPromoBanner(
     bottomAd: BottomAdConfig,
@@ -5191,13 +5200,25 @@ val showUpdateBanner = updateConfig?.let { cfg ->
         var sameServerRetryCount = 0
 
         val listener = object : Player.Listener {
-            override fun onPlayerError(error: PlaybackException) {
+                        override fun onPlayerError(error: PlaybackException) {
                 val url = activeStreamUrl ?: return
 
                 if (sameServerRetryCount < 1) {
                     sameServerRetryCount++
+                    val retrySource = buildCustomMediaSourceForNewFormats(
+                        context = context,
+                        streamUrl = url,
+                        baseHttpFactory = httpDataSourceFactory,
+                        remoteExtraPatterns = remoteConfig.extraStreamPatterns,
+                        remoteReferer = remoteConfig.customStreamReferer,
+                        remoteOrigin = remoteConfig.customStreamOrigin
+                    )
                     sharedExoPlayer.stop()
-                    sharedExoPlayer.setMediaItem(MediaItem.fromUri(url))
+                    if (retrySource != null) {
+                        sharedExoPlayer.setMediaSource(retrySource)
+                    } else {
+                        sharedExoPlayer.setMediaItem(MediaItem.fromUri(url))
+                    }
                     sharedExoPlayer.prepare()
                     sharedExoPlayer.playWhenReady = true
                 } else {
