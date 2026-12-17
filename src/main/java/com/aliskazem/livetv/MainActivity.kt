@@ -7265,30 +7265,33 @@ LaunchedEffect(Unit) {
         }
     }
 
-    if (manualSportsData.showManualStandings) {
-        manualSportsData.standings.keys.forEach { rawKey ->
-            val trimmed = rawKey.trim()
-            if (trimmed.isNotBlank()) {
-                val normalizedCode = when (trimmed.lowercase(Locale.ROOT)) {
-                    "iraqi_league", "iraq_league", "iraq" -> "IRQ"
-                    "saudi_pro", "saudi_league", "saudi" -> "SAU"
-                    else -> trimmed.uppercase(Locale.ROOT)
-                }
-                if (normalizedCode !in existingCodes) {
-                    val label = if (normalizedCode == "IRQ") "الدوري العراقي" else trimmed
-                    merged.add(
-                        LeagueOption(
-                            code = normalizedCode,
-                            shortLabelAr = label,
-                            shortLabelEn = label
+            if (manualSportsData.showManualStandings) {
+            manualSportsData.standings.keys.forEach { rawKey ->
+                val trimmed = rawKey.trim()
+                if (trimmed.isNotBlank()) {
+                    val normalizedCode = when (trimmed.lowercase(Locale.ROOT)) {
+                        "iraqi_league", "iraq_league", "iraq" -> "IRQ"
+                        "saudi_pro", "saudi_league", "saudi" -> "SAU"
+                        else -> trimmed.uppercase(Locale.ROOT)
+                    }
+                    if (normalizedCode !in existingCodes) {
+                        val label = if (normalizedCode == "IRQ") "الدوري العراقي" else trimmed
+                        merged.add(
+                            LeagueOption(
+                                code = normalizedCode,
+                                shortLabelAr = label,
+                                shortLabelEn = label
+                            )
                         )
-                    )
-                    existingCodes.add(normalizedCode)
+                        existingCodes.add(normalizedCode)
+                    }
                 }
             }
         }
+        merged
     }
-        val scorerLeagues = remember(remoteConfig.extraLeagues) {
+
+    val scorerLeagues = remember(remoteConfig.extraLeagues) {
         val merged = SCORER_LEAGUES.toMutableList()
         val existingCodes = merged.map { it.code.uppercase(Locale.ROOT) }.toMutableSet()
         remoteConfig.extraLeagues.forEach { ex ->
