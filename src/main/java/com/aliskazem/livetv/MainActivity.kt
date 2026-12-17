@@ -5030,95 +5030,95 @@ private fun StandardMediaPlayerOverlay(
                     }
 
                     IconButton(
-                        onClick = {
-                            val maxPos = if (durationMs > 0L) durationMs else currentPosMs + selectedSeek.seconds * 1000L
-                            val target = (currentPosMs + selectedSeek.seconds * 1000L).coerceAtMost(maxPos)
-                            exoPlayer.seekTo(target)
-                            currentPosMs = target
-                        },
-                        modifier = Modifier.size(52.dp)
-                    ) {
-                        Text(
-                            text = "▶▶",
-                            color = Color.White,
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.BottomCenter)
-                        .padding(horizontal = 18.dp, vertical = 12.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text(
-    text = formatDuration(currentPosMs),
-    color = Color.White,
-    fontSize = 13.sp,
-    fontWeight = FontWeight.Medium
-)
-
-val progressFraction = if (durationMs > 0L) {
-    (currentPosMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
-} else {
-    0f
-}
-
-Slider(
-    value = progressFraction,
-    onValueChange = { frac ->
-        if (durationMs > 0L) {
-            currentPosMs = (frac * durationMs).toLong()
-        }
-    },
-    onValueChangeFinished = {
-        if (durationMs > 0L) {
-            exoPlayer.seekTo(currentPosMs)
-        }
-    },
-    colors = SliderDefaults.colors(
-        thumbColor = Color(0xFFE50914),
-        activeTrackColor = Color(0xFFE50914),
-        inactiveTrackColor = Color.White.copy(alpha = 0.35f)
-    ),
-    modifier = Modifier.weight(1f)
-)
-
-Text(
-    text = formatDuration(durationMs),
-    color = Color.White,
-    fontSize = 13.sp,
-    fontWeight = FontWeight.Medium
-)
-
-IconButton(
     onClick = {
-        selectedResize = if (selectedResize == MediaResizeOption.FILL) {
-            MediaResizeOption.FIT
-        } else {
-            MediaResizeOption.FILL
-        }
-    }
+        val seekDeltaMs = selectedSeek.seconds * 1000L
+        val maxPos = if (durationMs > 0L) durationMs else currentPosMs + seekDeltaMs
+        val target = (currentPosMs + seekDeltaMs).coerceIn(0L, maxPos)
+        exoPlayer.seekTo(target)
+        currentPosMs = target
+    },
+    modifier = Modifier.size(52.dp)
 ) {
     Text(
-        text = if (selectedResize == MediaResizeOption.FILL) "[]" else "▭",
+        text = "▶▶",
         color = Color.White,
-        fontSize = 20.sp,
+        fontSize = 22.sp,
         fontWeight = FontWeight.Bold
     )
 }
+
+Column(
+    modifier = Modifier
+        .fillMaxWidth()
+        .align(Alignment.BottomCenter)
+        .padding(horizontal = 18.dp, vertical = 12.dp)
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            text = formatDuration(currentPosMs),
+            color = Color.White,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium
+        )
+
+        val progressFraction = if (durationMs > 0L) {
+            (currentPosMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+        } else {
+            0f
+        }
+
+        Slider(
+            value = progressFraction,
+            onValueChange = { frac ->
+                if (durationMs > 0L) {
+                    currentPosMs = (frac * durationMs).toLong().coerceIn(0L, durationMs)
+                }
+            },
+            onValueChangeFinished = {
+                if (durationMs > 0L) {
+                    exoPlayer.seekTo(currentPosMs)
+                }
+            },
+            colors = SliderDefaults.colors(
+                thumbColor = Color(0xFFE50914),
+                activeTrackColor = Color(0xFFE50914),
+                inactiveTrackColor = Color.White.copy(alpha = 0.35f)
+            ),
+            modifier = Modifier.weight(1f)
+        )
+
+        Text(
+            text = formatDuration(durationMs),
+            color = Color.White,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium
+        )
+
+        IconButton(
+            onClick = {
+                selectedResize = if (selectedResize == MediaResizeOption.FILL) {
+                    MediaResizeOption.FIT
+                } else {
+                    MediaResizeOption.FILL
                 }
             }
+        ) {
+            Text(
+                text = if (selectedResize == MediaResizeOption.FILL) "[]" else "▭",
+                color = Color.White,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
 
-            if (showSettingsSheet) {
-                ModalBottomSheet(
+if (showSettingsSheet) {
+    ModalBottomSheet(
                     onDismissRequest = {
                         showSettingsSheet = false
                         activeSubMenu = MediaSettingsSubMenu.MAIN
