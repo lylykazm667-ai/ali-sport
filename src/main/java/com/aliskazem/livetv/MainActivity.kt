@@ -4786,6 +4786,497 @@ val factoryToUse = if (isTwimg) {
                 .createMediaSource(mediaItem)
         }
     }
+enum class MediaSeekStep(val seconds: Long, val label: String) {
+    SEC_5(5L, "5 ثواني"),
+    SEC_10(10L, "10 ثواني"),
+    SEC_15(15L, "15 ثانية"),
+    SEC_20(20L, "20 ثانية"),
+    SEC_25(25L, "25 ثانية")
+}
+
+enum class MediaPlaybackSpeed(val speed: Float, val label: String) {
+    X_0_25(0.25f, "0.25x"),
+    X_0_5(0.5f, "0.5x"),
+    X_0_75(0.75f, "0.75x"),
+    NORMAL(1.0f, "الافتراضي"),
+    X_1_25(1.25f, "1.25x")
+}
+
+enum class MediaResizeOption(val mode: Int, val label: String) {
+    FIT(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT, "متناسق"),
+    FILL(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL, "ممتلئ")
+}
+
+private enum class MediaSettingsSubMenu {
+    MAIN, QUALITY, ASPECT, SEEK, SPEED
+}
+
+@OptIn(androidx.media3.common.util.UnstableApi::class)
+@Composable
+private fun StandardMediaPlayerOverlay(
+    title: String,
+    exoPlayer: androidx.media3.exoplayer.ExoPlayer,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var showControls by remember { mutableStateOf(true) }
+    var isPlaying by remember { mutableStateOf(exoPlayer.isPlaying) }
+    var currentPosMs by remember { mutableLongStateOf(exoPlayer.currentPosition.coerceAtLeast(0L)) }
+    var durationMs by remember { mutableLongStateOf(exoPlayer.duration.coerceAtLeast(0L)) }
+
+    var showSettingsSheet by remember { mutableStateOf(false) }
+    var activeSubMenu by remember { mutableStateOf(MediaSettingsSubMenu.MAIN) }
+
+    var selectedQuality by remember { mutableStateOf("720p") }
+    var selectedResize by remember { mutableStateOf(MediaResizeOption.FIT) }
+    var selectedSeek by remember { mutableStateOf(MediaSeekStep.SEC_10) }
+    var selectedSpeed by remember { mutableStateOf(MediaPlaybackSpeed.NORMAL) }
+
+    val availableQualities = listOf("240p", "360p", "480p", "720p", "1080p")
+
+    LaunchedEffect(exoPlayer) {
+        exoPlayer.playbackParameters = androidx.media3.common.PlaybackParameters(selectedSpeed.speed)
+        while (true) {
+            isPlaying = exoPlayer.isPlaying
+            currentPosMs = exoPlayer.currentPosition.coerceAtLeast(0L)
+            val dur = exoPlayer.duration
+            durationMs = if (dur > 0L) dur else 0L
+            kotlinx.coroutines.delay(500L)
+        }
+    }
+
+    fun formatDuration(ms: Long): String {
+        val totalSec = (ms / 1000L).coerceAtLeast(0L)
+        val hours = totalSec / 3600L
+        val minutes = (totalSec % 3600L) / 60L
+        val seconds = totalSec % 60L
+        return if (hours > 0L) {
+            String.format(java.util.Locale.US, "%d:%02d:%02d", hours, minutes, seconds)
+        } else {
+            String.format(java.util.Locale.US, "%02d:%02d", minutes, seconds)
+        }
+    }
+
+    fun applyQualityConstraint(qualityLabel: String) {
+        val maxHeight = when (qualityLabel) {
+            "240p" -> 240
+            "360p" -> 360
+            "480p" -> 480
+            "720p" -> 720
+            "1080p" -> 1080
+            else -> Int.MAX_VALUE
+        }
+        exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters
+            .buildUpon()
+            .setMaxVideoSizeSd()
+            .let { builder ->
+                if (maxHeight >= 720) {
+                    exoPlayer.trackSelectionParameters.buildUpon()
+                        .setMaxVideoHeight(maxHeight)
+                        .clearVideoSizeConstraints()
+                        .setMaxVideoHeight(maxHeight)
+                } else {
+                    builder.setMaxVideoHeight(maxHeight)
+                }
+            }
+            .build()
+        selectedQuality = qualityLabel
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null
+            ) {
+                if (!showSettingsSheet) {
+                    showControls = !showControls
+                }
+            }
+    ) {
+        AndroidView(
+            factory = { ctx ->
+                androidx.media3.ui.PlayerView(ctx).apply {
+                    player = exoPlayer
+                    useController = false
+                    resizeMode = selectedResize.mode
+                }
+            },
+            update = { view ->
+                view.player = exoPlayer
+                view.resizeMode = selectedResize.mode
+            },
+            modifier = Modifier.fillMaxSize()
+        )
+
+        if (showControls) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.35f))
+            )
+
+            // الشريط العلوي: زر السهم للرجوع + عنوان العمل على اليسار، وزر الإعدادات على اليمين
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.TopCenter)
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "رجوع",
+                            tint = Color.White
+                        )
+                    }
+                    Text(
+                        text = title,
+                        color = Color.White,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                IconButton(
+                    onClick = {
+                        activeSubMenu = MediaSettingsSubMenu.MAIN
+                        showSettingsSheet = true
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Tune,
+                        contentDescription = "الإعدادات",
+                        tint = Color.White
+                    )
+                }
+            }
+
+            // أزرار المنتصف: ترجيع سريع - تشغيل/إيقاف - تقديم سريع
+            Row(
+                modifier = Modifier.align(Alignment.Center),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(44.dp)
+            ) {
+                IconButton(
+                    onClick = {
+                        val target = (currentPosMs - selectedSeek.seconds * 1000L).coerceAtLeast(0L)
+                        exoPlayer.seekTo(target)
+                        currentPosMs = target
+                    },
+                    modifier = Modifier.size(52.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.FastRewind,
+                        contentDescription = "ترجيع",
+                        tint = Color.White,
+                        modifier = Modifier.size(34.dp)
+                    )
+                }
+
+                IconButton(
+                    onClick = {
+                        if (exoPlayer.isPlaying) {
+                            exoPlayer.pause()
+                            isPlaying = false
+                        } else {
+                            exoPlayer.play()
+                            isPlaying = true
+                        }
+                    },
+                    modifier = Modifier.size(64.dp)
+                ) {
+                    Icon(
+                        imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                        contentDescription = if (isPlaying) "إيقاف مؤقت" else "تشغيل",
+                        tint = Color.White,
+                        modifier = Modifier.size(46.dp)
+                    )
+                }
+
+                IconButton(
+                    onClick = {
+                        val maxPos = if (durationMs > 0L) durationMs else currentPosMs + selectedSeek.seconds * 1000L
+                        val target = (currentPosMs + selectedSeek.seconds * 1000L).coerceAtMost(maxPos)
+                        exoPlayer.seekTo(target)
+                        currentPosMs = target
+                    },
+                    modifier = Modifier.size(52.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.FastForward,
+                        contentDescription = "تقديم",
+                        tint = Color.White,
+                        modifier = Modifier.size(34.dp)
+                    )
+                }
+            }
+
+            // الشريط السفلي: الوقت الحالي + شريط التقدم الأحمر + الوقت الكلي + زر تغيير الأبعاد
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 18.dp, vertical = 12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = formatDuration(currentPosMs),
+                        color = Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+
+                    val progressFraction = if (durationMs > 0L) {
+                        (currentPosMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+                    } else {
+                        0f
+                    }
+
+                    Slider(
+                        value = progressFraction,
+                        onValueChange = { frac ->
+                            if (durationMs > 0L) {
+                                currentPosMs = (frac * durationMs).toLong()
+                            }
+                        },
+                        onValueChangeFinished = {
+                            if (durationMs > 0L) {
+                                exoPlayer.seekTo(currentPosMs)
+                            }
+                        },
+                        colors = SliderDefaults.colors(
+                            thumbColor = Color(0xFFE50914),
+                            activeTrackColor = Color(0xFFE50914),
+                            inactiveTrackColor = Color.White.copy(alpha = 0.35f)
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    Text(
+                        text = formatDuration(durationMs),
+                        color = Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+
+                    IconButton(
+                        onClick = {
+                            selectedResize = if (selectedResize == MediaResizeOption.FIT) {
+                                MediaResizeOption.FILL
+                            } else {
+                                MediaResizeOption.FIT
+                            }
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.FullscreenExit,
+                            contentDescription = "أبعاد الشاشة",
+                            tint = Color.White
+                        )
+                    }
+                }
+            }
+        }
+
+        if (showSettingsSheet) {
+            ModalBottomSheet(
+                onDismissRequest = {
+                    showSettingsSheet = false
+                    activeSubMenu = MediaSettingsSubMenu.MAIN
+                },
+                containerColor = Color(0xFF0C1622),
+                contentColor = Color.White
+            ) {
+                when (activeSubMenu) {
+                    MediaSettingsSubMenu.MAIN -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 20.dp)
+                        ) {
+                            MediaSettingRow(
+                                label = "دقة الفيديو",
+                                valueText = "<  $selectedQuality",
+                                icon = Icons.Default.Settings,
+                                onClick = { activeSubMenu = MediaSettingsSubMenu.QUALITY }
+                            )
+                            MediaSettingRow(
+                                label = "أبعاد الشاشة",
+                                valueText = "<  ${selectedResize.label}",
+                                icon = Icons.Default.OpenInFull,
+                                onClick = { activeSubMenu = MediaSettingsSubMenu.ASPECT }
+                            )
+                            MediaSettingRow(
+                                label = "فترة تمرير الفيديو",
+                                valueText = "<  ${selectedSeek.label}",
+                                icon = Icons.Default.FastForward,
+                                onClick = { activeSubMenu = MediaSettingsSubMenu.SEEK }
+                            )
+                            MediaSettingRow(
+                                label = "سرعة العرض",
+                                valueText = "<  ${selectedSpeed.label}",
+                                icon = Icons.Default.Speed,
+                                onClick = { activeSubMenu = MediaSettingsSubMenu.SPEED }
+                            )
+                        }
+                    }
+
+                    MediaSettingsSubMenu.QUALITY -> {
+                        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
+                            availableQualities.forEach { q ->
+                                MediaChoiceRow(
+                                    title = q,
+                                    selected = selectedQuality == q,
+                                    onClick = {
+                                        applyQualityConstraint(q)
+                                        activeSubMenu = MediaSettingsSubMenu.MAIN
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    MediaSettingsSubMenu.ASPECT -> {
+                        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
+                            MediaChoiceRow(
+                                title = MediaResizeOption.FIT.label,
+                                selected = selectedResize == MediaResizeOption.FIT,
+                                onClick = {
+                                    selectedResize = MediaResizeOption.FIT
+                                    activeSubMenu = MediaSettingsSubMenu.MAIN
+                                }
+                            )
+                            MediaChoiceRow(
+                                title = MediaResizeOption.FILL.label,
+                                selected = selectedResize == MediaResizeOption.FILL,
+                                onClick = {
+                                    selectedResize = MediaResizeOption.FILL
+                                    activeSubMenu = MediaSettingsSubMenu.MAIN
+                                }
+                            )
+                        }
+                    }
+
+                    MediaSettingsSubMenu.SEEK -> {
+                        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
+                            MediaSeekStep.entries.forEach { step ->
+                                MediaChoiceRow(
+                                    title = step.label,
+                                    selected = selectedSeek == step,
+                                    onClick = {
+                                        selectedSeek = step
+                                        activeSubMenu = MediaSettingsSubMenu.MAIN
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    MediaSettingsSubMenu.SPEED -> {
+                        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
+                            MediaPlaybackSpeed.entries.forEach { spd ->
+                                MediaChoiceRow(
+                                    title = spd.label,
+                                    selected = selectedSpeed == spd,
+                                    onClick = {
+                                        selectedSpeed = spd
+                                        exoPlayer.playbackParameters =
+                                            androidx.media3.common.PlaybackParameters(spd.speed)
+                                        activeSubMenu = MediaSettingsSubMenu.MAIN
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MediaSettingRow(
+    label: String,
+    valueText: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = valueText,
+            color = Color.White.copy(alpha = 0.85f),
+            fontSize = 14.sp
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = label,
+                color = Color.White,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium
+            )
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = Color.White
+            )
+        }
+    }
+}
+@Composable
+private fun MediaChoiceRow(
+    title: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = if (selected) "✓" else "",
+            color = Color(0xFF0099FF),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = title,
+            color = if (selected) Color(0xFF0099FF) else Color.White,
+            fontSize = 15.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+        )
+    }
+}
+
 @Composable
 private fun BottomPromoBanner(
     bottomAd: BottomAdConfig,
