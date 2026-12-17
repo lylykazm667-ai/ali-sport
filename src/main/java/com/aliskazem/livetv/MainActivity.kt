@@ -5496,6 +5496,7 @@ fun AliKazemSportApp(
     var reloadNonce by remember { mutableIntStateOf(0) }
     var showCastDialog by remember { mutableStateOf(false) }
     var lastBackPressTime by remember { mutableLongStateOf(0L) }
+    val tabHistory = remember { mutableStateListOf<Int>() }
 
     BackHandler(enabled = true) {
         when {
@@ -5517,10 +5518,14 @@ fun AliKazemSportApp(
                 activeCategoryId = null
             }
 
-            // 3. إذا كنت في أي تبويب آخر غير التبويب الرئيسي (2)، ارجع للتبويب الرئيسي (2)
-            selectedTab != 2 -> {
-                selectedTab = 2
-            }
+                    // 3. إذا كان هناك تبويب سابق مسجل في السجل، ارجع إليه خطوة واحدة
+        tabHistory.isNotEmpty() -> {
+            selectedTab = tabHistory.removeAt(tabHistory.lastIndex)
+        }
+        // احتياطي: إذا لم يكن هناك سجل سابق ولسنا في التبويب الرئيسي (2)، ارجع للتبويب الرئيسي (2)
+        selectedTab != 2 -> {
+            selectedTab = 2
+        }
 
             // 4. عندما تصل إلى التبويب الرئيسي ولا يوجد أي قسم فرعي مفتوح: خروج بضغطتين
             else -> {
