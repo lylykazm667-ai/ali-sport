@@ -5656,7 +5656,33 @@ val showUpdateBanner = updateConfig?.let { cfg ->
         DefaultMediaSourceFactory(context, extractorsFactory)
             .setDataSourceFactory(httpDataSourceFactory)
     }
+val playbackPrefs = remember {
+    context.getSharedPreferences("media_resume_positions", Context.MODE_PRIVATE)
+}
 
+fun getMediaResumeKey(item: ChannelItem?, url: String?): String? {
+    val idOrUrl = when {
+        item != null && item.id.isNotBlank() -> "item_${item.id}"
+        !url.isNullOrBlank() -> "url_${url.hashCode()}"
+        else -> null
+    }
+    return idOrUrl
+}
+
+fun getSavedPlaybackPosition(key: String?): Long {
+    if (key == null) return 0L
+    return playbackPrefs.getLong(key, 0L).coerceAtLeast(0L)
+}
+
+fun savePlaybackPosition(key: String?, posMs: Long, durationMs: Long) {
+    if (key == null) return
+    val cleanPos = when {
+        posMs < 5_000L -> 0L
+        durationMs > 15_000L && posMs >= durationMs - 10_000L -> 0L
+        else -> posMs
+    }
+    playbackPrefs.edit().putLong(key, cleanPos).apply()
+}
     val sharedExoPlayer = remember {
         ExoPlayer.Builder(context)
             .setMediaSourceFactory(mediaSourceFactory)
@@ -5704,7 +5730,15 @@ val showUpdateBanner = updateConfig?.let { cfg ->
         sharedExoPlayer.volume = if (isMuted) 0f else 1f
     }
 
-        LaunchedEffect(activeStreamUrl, reloadNonce, remoteConfig) {
+        val currentResumeKey = remember(activeMediaChannel, activeStreamUrl) {
+    if (activeMediaChannel != null) {
+        getMediaResumeKey(activeMediaChannel, activeStreamUrl)
+    } else {
+        null
+    }
+}
+
+LaunchedEffect(activeStreamUrl, reloadNonce, remoteConfig, currentResumeKey) {
     if (!activeStreamUrl.isNullOrBlank()) {
         val customSource = buildCustomMediaSourceForNewFormats(
             context = context,
@@ -5719,11 +5753,40 @@ val showUpdateBanner = updateConfig?.let { cfg ->
         } else {
             sharedExoPlayer.setMediaItem(MediaItem.fromUri(activeStreamUrl))
         }
+
+        val savedPos = getSavedPlaybackPosition(currentResumeKey)
+        if (savedPos > 0L) {
+            sharedExoPlayer.seekTo(savedPos)
+        }
+
         sharedExoPlayer.volume = if (isMuted) 0f else 1f
         sharedExoPlayer.prepare()
         sharedExoPlayer.playWhenReady = true
     } else {
         sharedExoPlayer.stop()
+    }
+}
+
+LaunchedEffect(currentResumeKey, sharedExoPlayer) {
+    if (currentResumeKey != null) {
+        while (true) {
+            kotlinx.coroutines.delay(5_000L)
+            val pos = sharedExoPlayer.currentPosition.coerceAtLeast(0L)
+            val dur = sharedExoPlayer.duration.coerceAtLeast(0L)
+            if (pos > 0L) {
+                savePlaybackPosition(currentResumeKey, pos, dur)
+            }
+        }
+    }
+}
+
+DisposableEffect(currentResumeKey, sharedExoPlayer) {
+    onDispose {
+        if (currentResumeKey != null) {
+            val pos = sharedExoPlayer.currentPosition.coerceAtLeast(0L)
+            val dur = sharedExoPlayer.duration.coerceAtLeast(0L)
+            savePlaybackPosition(currentResumeKey, pos, dur)
+        }
     }
 }
     DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUrl) {
