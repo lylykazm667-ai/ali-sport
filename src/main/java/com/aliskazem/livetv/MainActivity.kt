@@ -5782,6 +5782,7 @@ DisposableEffect(currentResumeKey, sharedExoPlayer) {
             savePlaybackPosition(currentResumeKey, pos, dur)
         }
     }
+}
     DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUrl) {
         var sameServerRetryCount = 0
 
