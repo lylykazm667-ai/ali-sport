@@ -7545,7 +7545,6 @@ val manualDayMatches = remember(manualSportsDataState.value.matches, selectedDay
                 awayScore = if (isLiveMatch || isFinishedMatch) m.awayScore else null
             )
         }
-}
 
 val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
     val apiMatches = matches.filter {
