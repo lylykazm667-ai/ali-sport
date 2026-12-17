@@ -5979,178 +5979,209 @@ val showUpdateBanner = updateConfig?.let { cfg ->
                                 .fillMaxSize()
                                 .padding(bottom = 74.dp)
                         ) {
-                            Column(
-    modifier = Modifier.fillMaxWidth(),
-    verticalArrangement = Arrangement.spacedBy(8.dp)
-) {
-    // الصف الأول: قنوات البث | جدول المباريات | ملخص المباريات
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(PanelBg)
-            .border(1.dp, BorderGreen, RoundedCornerShape(20.dp))
-            .padding(6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        TopNavTab(
-            label = if (isArabic) "قنوات البث" else "Live TV",
-            iconGlyph = "▣",
-            selected = selectedTab == 2,
-                        onClick = { if (selectedTab != 2) { if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab); selectedTab = 2 } },
-            modifier = Modifier.weight(1f)
-        )
-        TopNavTab(
-            label = if (isArabic) "جدول المباريات" else "Matches",
-            iconGlyph = "📅",
-            selected = selectedTab == 1,
-            onClick = { if (selectedTab != 1) { if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab); selectedTab = 1 } },
-            modifier = Modifier.weight(1f)
-        )
-        TopNavTab(
-            label = if (isArabic) "ملخصات" else "Highlights",
-            iconGlyph = "▶",
-            selected = selectedTab == 3,
-            onClick = { if (selectedTab != 3) { if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab); selectedTab = 3 } },
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
-// الصف الثاني: مسلسلات | أفلام | حساباتي
-Row(
-    modifier = Modifier
-        .fillMaxWidth()
-        .clip(RoundedCornerShape(20.dp))
-        .background(PanelBg)
-        .border(1.dp, BorderGreen, RoundedCornerShape(20.dp))
-        .padding(6.dp),
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
-    verticalAlignment = Alignment.CenterVertically
-) {
-    TopNavTab(
-        label = if (isArabic) "مسلسلات" else "Series",
-        iconGlyph = "★",
-        selected = selectedTab == 4,
-        onClick = { if (selectedTab != 4) { if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab); selectedTab = 4 } },
-        modifier = Modifier.weight(1f)
-    )
-    TopNavTab(
-        label = if (isArabic) "أفلام" else "Movies",
-        iconGlyph = "🎬",
-        selected = selectedTab == 5,
-        onClick = { if (selectedTab != 5) { if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab); selectedTab = 5 } },
-        modifier = Modifier.weight(1f)
-    )
-    TopNavTab(
-        label = if (isArabic) "حساباتي" else "Accounts",
-        iconGlyph = "👤",
-        selected = selectedTab == 0,
-        onClick = { if (selectedTab != 0) { if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab); selectedTab = 0 } },
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
+                                                        Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                // الصف الأول: قنوات البث | جدول المباريات | ملخصات
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(PanelBg)
+                                        .border(1.dp, BorderGreen, RoundedCornerShape(20.dp))
+                                        .padding(6.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    TopNavTab(
+                                        label = if (isArabic) "قنوات البث" else "Live TV",
+                                        iconGlyph = "▣",
+                                        selected = selectedTab == 2,
+                                        onClick = {
+                                            if (selectedTab != 2) {
+                                                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                                                selectedTab = 2
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    TopNavTab(
+                                        label = if (isArabic) "جدول المباريات" else "Matches",
+                                        iconGlyph = "📅",
+                                        selected = selectedTab == 1,
+                                        onClick = {
+                                            if (selectedTab != 1) {
+                                                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                                                selectedTab = 1
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    TopNavTab(
+                                        label = if (isArabic) "ملخصات" else "Highlights",
+                                        iconGlyph = "▶",
+                                        selected = selectedTab == 3,
+                                        onClick = {
+                                            if (selectedTab != 3) {
+                                                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                                                selectedTab = 3
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+
+                                // الصف الثاني: مسلسلات | أفلام | حساباتي
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(PanelBg)
+                                        .border(1.dp, BorderGreen, RoundedCornerShape(20.dp))
+                                        .padding(6.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    TopNavTab(
+                                        label = if (isArabic) "مسلسلات" else "Series",
+                                        iconGlyph = "★",
+                                        selected = selectedTab == 4,
+                                        onClick = {
+                                            if (selectedTab != 4) {
+                                                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                                                selectedTab = 4
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    TopNavTab(
+                                        label = if (isArabic) "أفلام" else "Movies",
+                                        iconGlyph = "🎬",
+                                        selected = selectedTab == 5,
+                                        onClick = {
+                                            if (selectedTab != 5) {
+                                                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                                                selectedTab = 5
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    TopNavTab(
+                                        label = if (isArabic) "حساباتي" else "Accounts",
+                                        iconGlyph = "👤",
+                                        selected = selectedTab == 0,
+                                        onClick = {
+                                            if (selectedTab != 0) {
+                                                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                                                selectedTab = 0
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
 
                             Spacer(modifier = Modifier.height(14.dp))
-    var remoteMedia by remember { mutableStateOf(AllRemoteMediaData()) }
-    LaunchedEffect(Unit) {
-        remoteMedia = fetchAllRemoteMediaData()
-    }
 
-when (selectedTab) {
-    2 -> {
-        if (activeCategory == null) {
-            CategoriesGridView(
-                categories = liveCategories,
-                onSelectCategory = { cat -> activeCategoryId = cat.id }
-            )
-        } else {
-            CategoryChannelsGridView(
-                category = activeCategory,
-                selectedChannel = selectedChannel,
-                isArabic = isArabic,
-                onBackToCategories = { activeCategoryId = null },
-                onSelectChannel = { ch ->
-                    val availableServers = ch.effectiveServers()
-                    val activeIndices = availableServers.indices.filter { availableServers[it].active }
-                    selectedServerIndex = if (activeIndices.isNotEmpty()) {
-                        activeIndices[Random.nextInt(activeIndices.size)]
-                    } else {
-                        0
-                    }
-                    selectedChannelId = ch.id
-                    isMiniWindow = false
-                    applyScreenOrientationForMode(activity, isLandscapeStream = true)
-                }
-            )
-        }
-    }
-    1 -> {
-        MatchesAndStandingsView(
-            fallbackMatches = fallbackMatches,
-            remoteConfig = remoteConfig,
-            isArabic = isArabic
-        )
-    }
-    3 -> {
-        RemoteMediaTabScreen(
-            items = remoteMedia.highlights,
-            emptyTitle = if (isArabic) "لا توجد ملخصات حالياً" else "No highlights yet",
-            emptySubtitle = if (isArabic) "سيتم إضافة الملخصات قريباً" else "Highlights will be added soon",
-            onItemClick = { item ->
-                if (item.url.isNotBlank()) {
-                    selectedChannelId = null
-                    selectedServerIndex = 0
-                    isMiniWindow = false
-                    activeMediaChannel = item.toChannelItem(
-                        defaultBadge = if (isArabic) "ملخص" else "VOD"
-                    )
-                    applyScreenOrientationForMode(activity, isLandscapeStream = true)
-                }
-            }
-        )
-    }
-    4 -> {
-        RemoteMediaTabScreen(
-            items = remoteMedia.series,
-            emptyTitle = if (isArabic) "لا توجد مسلسلات حالياً" else "No series yet",
-            emptySubtitle = if (isArabic) "سيتم إضافة المسلسلات قريباً" else "Series will be added soon",
-            onItemClick = { item ->
-                if (item.url.isNotBlank()) {
-                    selectedChannelId = null
-                    selectedServerIndex = 0
-                    isMiniWindow = false
-                    activeMediaChannel = item.toChannelItem(
-                        defaultBadge = if (isArabic) "مسلسل" else "SERIES"
-                    )
-                    applyScreenOrientationForMode(activity, isLandscapeStream = true)
-                }
-            }
-        )
-    }
-    5 -> {
-        RemoteMediaTabScreen(
-            items = remoteMedia.movies,
-            emptyTitle = if (isArabic) "لا توجد أفلام حالياً" else "No movies yet",
-            emptySubtitle = if (isArabic) "سيتم إضافة الأفلام قريباً" else "Movies will be added soon",
-            onItemClick = { item ->
-                if (item.url.isNotBlank()) {
-                    selectedChannelId = null
-                    selectedServerIndex = 0
-                    isMiniWindow = false
-                    activeMediaChannel = item.toChannelItem(
-                        defaultBadge = if (isArabic) "فيلم" else "MOVIE"
-                    )
-                    applyScreenOrientationForMode(activity, isLandscapeStream = true)
-                }
-            }
-        )
-    }
-    else -> {
-        AccountsTabView(accounts = accounts)
-    }
-}
+                            var remoteMedia by remember { mutableStateOf(AllRemoteMediaData()) }
+                            LaunchedEffect(Unit) {
+                                remoteMedia = fetchAllRemoteMediaData()
+                            }
+
+                            when (selectedTab) {
+                                2 -> {
+                                    if (activeCategory == null) {
+                                        CategoriesGridView(
+                                            categories = liveCategories,
+                                            onSelectCategory = { cat -> activeCategoryId = cat.id }
+                                        )
+                                    } else {
+                                        CategoryChannelsGridView(
+                                            category = activeCategory,
+                                            selectedChannel = selectedChannel,
+                                            isArabic = isArabic,
+                                            onBackToCategories = { activeCategoryId = null },
+                                            onSelectChannel = { ch ->
+                                                val availableServers = ch.effectiveServers()
+                                                val activeIndices = availableServers.indices.filter { availableServers[it].active }
+                                                selectedServerIndex = if (activeIndices.isNotEmpty()) {
+                                                    activeIndices[Random.nextInt(activeIndices.size)]
+                                                } else {
+                                                    0
+                                                }
+                                                selectedChannelId = ch.id
+                                                isMiniWindow = false
+                                                applyScreenOrientationForMode(activity, isLandscapeStream = true)
+                                            }
+                                        )
+                                    }
+                                }
+                                1 -> {
+                                    MatchesAndStandingsView(
+                                        fallbackMatches = fallbackMatches,
+                                        remoteConfig = remoteConfig,
+                                        isArabic = isArabic
+                                    )
+                                }
+                                3 -> {
+                                    RemoteMediaTabScreen(
+                                        items = remoteMedia.highlights,
+                                        emptyTitle = if (isArabic) "لا توجد ملخصات حالياً" else "No highlights yet",
+                                        emptySubtitle = if (isArabic) "سيتم إضافة الملخصات قريباً" else "Highlights will be added soon",
+                                        onItemClick = { item ->
+                                            if (item.url.isNotBlank()) {
+                                                selectedChannelId = null
+                                                selectedServerIndex = 0
+                                                isMiniWindow = false
+                                                activeMediaChannel = item.toChannelItem(
+                                                    defaultBadge = if (isArabic) "ملخص" else "VOD"
+                                                )
+                                                applyScreenOrientationForMode(activity, isLandscapeStream = true)
+                                            }
+                                        }
+                                    )
+                                }
+                                4 -> {
+                                    RemoteMediaTabScreen(
+                                        items = remoteMedia.series,
+                                        emptyTitle = if (isArabic) "لا توجد مسلسلات حالياً" else "No series yet",
+                                        emptySubtitle = if (isArabic) "سيتم إضافة المسلسلات قريباً" else "Series will be added soon",
+                                        onItemClick = { item ->
+                                            if (item.url.isNotBlank()) {
+                                                selectedChannelId = null
+                                                selectedServerIndex = 0
+                                                isMiniWindow = false
+                                                activeMediaChannel = item.toChannelItem(
+                                                    defaultBadge = if (isArabic) "مسلسل" else "SERIES"
+                                                )
+                                                applyScreenOrientationForMode(activity, isLandscapeStream = true)
+                                            }
+                                        }
+                                    )
+                                }
+                                5 -> {
+                                    RemoteMediaTabScreen(
+                                        items = remoteMedia.movies,
+                                        emptyTitle = if (isArabic) "لا توجد أفلام حالياً" else "No movies yet",
+                                        emptySubtitle = if (isArabic) "سيتم إضافة الأفلام قريباً" else "Movies will be added soon",
+                                        onItemClick = { item ->
+                                            if (item.url.isNotBlank()) {
+                                                selectedChannelId = null
+                                                selectedServerIndex = 0
+                                                isMiniWindow = false
+                                                activeMediaChannel = item.toChannelItem(
+                                                    defaultBadge = if (isArabic) "فيلم" else "MOVIE"
+                                                )
+                                                applyScreenOrientationForMode(activity, isLandscapeStream = true)
+                                            }
+                                        }
+                                    )
+                                }
+                                else -> {
+                                    AccountsTabView(accounts = accounts)
+                                }
+                            }
                         }
 
                         BottomPromoBanner(
@@ -6164,15 +6195,16 @@ when (selectedTab) {
                 }
             }
         }
+
+        if (showCastDialog) {
+            CastGuideDialog(
+                isArabic = isArabic,
+                onOpenCastSettings = { openCastSettings(context, activity) },
+                onDismiss = { showCastDialog = false }
+            )
+        }
     }
-    if (showCastDialog) {
-    CastGuideDialog(
-        isArabic = isArabic,
-        onOpenCastSettings = { openCastSettings(context, activity) },
-        onDismiss = { showCastDialog = false }
-    )
-}
-}
+}     
 
 @Composable
 private fun LeagueFallbackMark(
