@@ -5338,10 +5338,13 @@ private fun BottomPromoBanner(
         }
     }
 
-        val imageUrl = when {
+    val imageUrl = when {
         rawBanner.isEmpty() -> ""
         rawBanner.startsWith("http://", ignoreCase = true) || rawBanner.startsWith("https://", ignoreCase = true) -> rawBanner
-        rawBanner.endsWith(".png", ignoreCase = true) || rawBanner.endsWith(".jpg", ignoreCase = true) || rawBanner.endsWith(".jpeg", ignoreCase = true) || rawBanner.endsWith(".webp", ignoreCase = true) ->
+        rawBanner.endsWith(".png", ignoreCase = true) ||
+            rawBanner.endsWith(".jpg", ignoreCase = true) ||
+            rawBanner.endsWith(".jpeg", ignoreCase = true) ||
+            rawBanner.endsWith(".webp", ignoreCase = true) ->
             "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/$rawBanner"
         drawableResId != 0 -> ""
         else -> "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/$rawBanner.png"
@@ -5364,7 +5367,6 @@ private fun BottomPromoBanner(
         }
     }
 
-    // حركة صعود وهبوط مستمرة وناعمة (من فوق إلى تحت ثم يصعد)
     val infiniteTransition = rememberInfiniteTransition(label = "BannerVerticalFloat")
     val verticalOffsetDp by infiniteTransition.animateFloat(
         initialValue = -6f,
@@ -5376,7 +5378,6 @@ private fun BottomPromoBanner(
         label = "BannerOffsetY"
     )
 
-    // تدرج عمودي بألوان الصورة (أزرق ملكي -> أزرق ليلي -> لمسة ذهبية خفيفة)
     val bannerVerticalBrush = Brush.verticalGradient(
         colors = listOf(
             Color(0xFF1D4ED8),
@@ -5445,30 +5446,30 @@ private fun BottomPromoBanner(
                     .border(1.dp, SkyAccent, RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                            val bmp = loadedBitmap
-            if (bmp != null) {
-                Image(
-                    bitmap = bmp.asImageBitmap(),
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
-                )
-            } else if (drawableResId != 0) {
-                Image(
-                    painter = painterResource(id = drawableResId),
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
-                )
-            } else {
-                Text(
-                    text = "AK",
-                    color = SkyAccent,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    maxLines = 1
-                )
-               }
+                val bmp = loadedBitmap
+                if (bmp != null) {
+                    Image(
+                        bitmap = bmp.asImageBitmap(),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else if (drawableResId != 0) {
+                    Image(
+                        painter = painterResource(id = drawableResId),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Text(
+                        text = "AK",
+                        color = SkyAccent,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1
+                    )
+                }
             }
         }
     }
