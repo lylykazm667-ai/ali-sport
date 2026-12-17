@@ -8410,6 +8410,8 @@ private fun MatchesAndStandingsView(
             }
         }
     }
+            }
+        }
             
 private data class MatchStatusBadge(val label: String, val isLive: Boolean)
 
