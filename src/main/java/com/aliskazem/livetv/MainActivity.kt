@@ -4821,7 +4821,10 @@ private enum class MediaSettingsSubMenu {
     MAIN, QUALITY, ASPECT, SEEK, SPEED
 }
 
-@OptIn(androidx.media3.common.util.UnstableApi::class)
+@OptIn(
+    androidx.media3.common.util.UnstableApi::class,
+    androidx.compose.material3.ExperimentalMaterial3Api::class
+)
 @Composable
 private fun StandardMediaPlayerOverlay(
     title: String,
@@ -4878,17 +4881,8 @@ private fun StandardMediaPlayerOverlay(
         }
         exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters
             .buildUpon()
-            .setMaxVideoSizeSd()
-            .let { builder ->
-                if (maxHeight >= 720) {
-                    exoPlayer.trackSelectionParameters.buildUpon()
-                        .setMaxVideoHeight(maxHeight)
-                        .clearVideoSizeConstraints()
-                        .setMaxVideoHeight(maxHeight)
-                } else {
-                    builder.setMaxVideoHeight(maxHeight)
-                }
-            }
+            .clearVideoSizeConstraints()
+            .setMaxVideoSize(Int.MAX_VALUE, maxHeight)
             .build()
         selectedQuality = qualityLabel
     }
@@ -4928,7 +4922,6 @@ private fun StandardMediaPlayerOverlay(
                     .background(Color.Black.copy(alpha = 0.35f))
             )
 
-            // الشريط العلوي: زر السهم للرجوع + عنوان العمل على اليسار، وزر الإعدادات على اليمين
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -4966,14 +4959,13 @@ private fun StandardMediaPlayerOverlay(
                     }
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Tune,
+                        imageVector = Icons.Default.Settings,
                         contentDescription = "الإعدادات",
                         tint = Color.White
                     )
                 }
             }
 
-            // أزرار المنتصف: ترجيع سريع - تشغيل/إيقاف - تقديم سريع
             Row(
                 modifier = Modifier.align(Alignment.Center),
                 verticalAlignment = Alignment.CenterVertically,
@@ -4987,11 +4979,10 @@ private fun StandardMediaPlayerOverlay(
                     },
                     modifier = Modifier.size(52.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.FastRewind,
-                        contentDescription = "ترجيع",
-                        tint = Color.White,
-                        modifier = Modifier.size(34.dp)
+                    Text(
+                        text = "⏪",
+                        color = Color.White,
+                        fontSize = 26.sp
                     )
                 }
 
@@ -5007,12 +4998,21 @@ private fun StandardMediaPlayerOverlay(
                     },
                     modifier = Modifier.size(64.dp)
                 ) {
-                    Icon(
-                        imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = if (isPlaying) "إيقاف مؤقت" else "تشغيل",
-                        tint = Color.White,
-                        modifier = Modifier.size(46.dp)
-                    )
+                    if (isPlaying) {
+                        Text(
+                            text = "❚❚",
+                            color = Color.White,
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = "تشغيل",
+                            tint = Color.White,
+                            modifier = Modifier.size(46.dp)
+                        )
+                    }
                 }
 
                 IconButton(
@@ -5024,16 +5024,14 @@ private fun StandardMediaPlayerOverlay(
                     },
                     modifier = Modifier.size(52.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.FastForward,
-                        contentDescription = "تقديم",
-                        tint = Color.White,
-                        modifier = Modifier.size(34.dp)
+                    Text(
+                        text = "⏩",
+                        color = Color.White,
+                        fontSize = 26.sp
                     )
                 }
             }
 
-            // الشريط السفلي: الوقت الحالي + شريط التقدم الأحمر + الوقت الكلي + زر تغيير الأبعاد
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -5094,10 +5092,11 @@ private fun StandardMediaPlayerOverlay(
                             }
                         }
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.FullscreenExit,
-                            contentDescription = "أبعاد الشاشة",
-                            tint = Color.White
+                        Text(
+                            text = if (selectedResize == MediaResizeOption.FIT) "⛶" else "▭",
+                            color = Color.White,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
@@ -5123,25 +5122,25 @@ private fun StandardMediaPlayerOverlay(
                             MediaSettingRow(
                                 label = "دقة الفيديو",
                                 valueText = "<  $selectedQuality",
-                                icon = Icons.Default.Settings,
+                                iconGlyph = "⚙",
                                 onClick = { activeSubMenu = MediaSettingsSubMenu.QUALITY }
                             )
                             MediaSettingRow(
                                 label = "أبعاد الشاشة",
                                 valueText = "<  ${selectedResize.label}",
-                                icon = Icons.Default.OpenInFull,
+                                iconGlyph = "⛶",
                                 onClick = { activeSubMenu = MediaSettingsSubMenu.ASPECT }
                             )
                             MediaSettingRow(
                                 label = "فترة تمرير الفيديو",
                                 valueText = "<  ${selectedSeek.label}",
-                                icon = Icons.Default.FastForward,
+                                iconGlyph = "⏩",
                                 onClick = { activeSubMenu = MediaSettingsSubMenu.SEEK }
                             )
                             MediaSettingRow(
                                 label = "سرعة العرض",
                                 valueText = "<  ${selectedSpeed.label}",
-                                icon = Icons.Default.Speed,
+                                iconGlyph = "⚡",
                                 onClick = { activeSubMenu = MediaSettingsSubMenu.SPEED }
                             )
                         }
@@ -5224,7 +5223,7 @@ private fun StandardMediaPlayerOverlay(
 private fun MediaSettingRow(
     label: String,
     valueText: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    iconGlyph: String,
     onClick: () -> Unit
 ) {
     Row(
@@ -5250,14 +5249,15 @@ private fun MediaSettingRow(
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium
             )
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = Color.White
+            Text(
+                text = iconGlyph,
+                color = Color.White,
+                fontSize = 16.sp
             )
         }
     }
 }
+                                       
 @Composable
 private fun MediaChoiceRow(
     title: String,
