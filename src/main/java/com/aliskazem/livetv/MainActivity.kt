@@ -5050,7 +5050,7 @@ private fun StandardMediaPlayerOverlay(
 Column(
     modifier = Modifier
         .fillMaxWidth()
-        .align(Alignment.CenterHorizontally)
+        .align(Alignment.BottomCenter)
         .padding(horizontal = 18.dp, vertical = 12.dp)
 ) {
     Row(
