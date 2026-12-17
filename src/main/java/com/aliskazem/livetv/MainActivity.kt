@@ -7288,8 +7288,6 @@ LaunchedEffect(Unit) {
             }
         }
     }
-    merged
-    }
         val scorerLeagues = remember(remoteConfig.extraLeagues) {
         val merged = SCORER_LEAGUES.toMutableList()
         val existingCodes = merged.map { it.code.uppercase(Locale.ROOT) }.toMutableSet()
