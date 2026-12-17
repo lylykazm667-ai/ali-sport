@@ -8191,17 +8191,17 @@ if (manualSportsData.showManualStandings && manualTeamsForLeague.isNotEmpty()) {
 }
 }
 
-else -> {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-                    scorerLeagues.forEach { league ->
-                        val selected = league.code == selectedScorerLeague.code
-                        val labelTxt = if (isArabic) league.shortLabelAr else league.shortLabelEn
+        } else -> {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                scorerLeagues.forEach { league ->
+                    val selected = league.code == selectedScorerLeague.code
+                    val labelTxt = if (isArabic) league.shortLabelAr else league.shortLabelEn
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -8228,17 +8228,17 @@ else -> {
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(PanelBg)
-                        .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
-                        .padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(PanelBg)
+                .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
                     Box(
                         modifier = Modifier
                             .weight(1f)
