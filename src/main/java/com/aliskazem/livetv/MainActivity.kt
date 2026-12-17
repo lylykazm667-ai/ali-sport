@@ -5058,63 +5058,62 @@ private fun StandardMediaPlayerOverlay(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        IconButton(
-                            onClick = {
-                                selectedResize = if (selectedResize == MediaResizeOption.FILL) {
-                                    MediaResizeOption.FIT
-                                } else {
-                                    MediaResizeOption.FILL
-                                }
-                            }
-                        ) {
-                            Text(
-                                text = if (selectedResize == MediaResizeOption.FILL) "⛶" else "▭",
-                                color = Color.White,
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-
                         Text(
-                            text = formatDuration(currentPosMs),
-                            color = Color.White,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium
-                        )
+    text = formatDuration(currentPosMs),
+    color = Color.White,
+    fontSize = 13.sp,
+    fontWeight = FontWeight.Medium
+)
 
-                        val progressFraction = if (durationMs > 0L) {
-                            (currentPosMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
-                        } else {
-                            0f
-                        }
+val progressFraction = if (durationMs > 0L) {
+    (currentPosMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+} else {
+    0f
+}
 
-                        Slider(
-                            value = progressFraction,
-                            onValueChange = { frac ->
-                                if (durationMs > 0L) {
-                                    currentPosMs = (frac * durationMs).toLong()
-                                }
-                            },
-                            onValueChangeFinished = {
-                                if (durationMs > 0L) {
-                                    exoPlayer.seekTo(currentPosMs)
-                                }
-                            },
-                            colors = SliderDefaults.colors(
-                                thumbColor = Color(0xFFE50914),
-                                activeTrackColor = Color(0xFFE50914),
-                                inactiveTrackColor = Color.White.copy(alpha = 0.35f)
-                            ),
-                            modifier = Modifier.weight(1f)
-                        )
+Slider(
+    value = progressFraction,
+    onValueChange = { frac ->
+        if (durationMs > 0L) {
+            currentPosMs = (frac * durationMs).toLong()
+        }
+    },
+    onValueChangeFinished = {
+        if (durationMs > 0L) {
+            exoPlayer.seekTo(currentPosMs)
+        }
+    },
+    colors = SliderDefaults.colors(
+        thumbColor = Color(0xFFE50914),
+        activeTrackColor = Color(0xFFE50914),
+        inactiveTrackColor = Color.White.copy(alpha = 0.35f)
+    ),
+    modifier = Modifier.weight(1f)
+)
 
-                        Text(
-                            text = formatDuration(durationMs),
-                            color = Color.White,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
+Text(
+    text = formatDuration(durationMs),
+    color = Color.White,
+    fontSize = 13.sp,
+    fontWeight = FontWeight.Medium
+)
+
+IconButton(
+    onClick = {
+        selectedResize = if (selectedResize == MediaResizeOption.FILL) {
+            MediaResizeOption.FIT
+        } else {
+            MediaResizeOption.FILL
+        }
+    }
+) {
+    Text(
+        text = if (selectedResize == MediaResizeOption.FILL) "[]" else "▭",
+        color = Color.White,
+        fontSize = 20.sp,
+        fontWeight = FontWeight.Bold
+    )
+}
                 }
             }
 
