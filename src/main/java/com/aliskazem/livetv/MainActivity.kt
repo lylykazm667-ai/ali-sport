@@ -7496,18 +7496,16 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
             else loadScorers(selectedScorerLeague.code)
         }
     }
-
-    val manualSportsDataState = remember { mutableStateOf(ManualSportsData()) }
-
-LaunchedEffect(selectedDayKey, remoteConfig) {
-    withContext(Dispatchers.IO) {
-        manualSportsDataState.value = fetchManualSportsData(MANUAL_SPORTS_URL)
+    
+    LaunchedEffect(selectedDayKey, remoteConfig) {
+        withContext(Dispatchers.IO) {
+            manualSportsData = fetchManualSportsData(MANUAL_SPORTS_URL)
+        }
     }
-}
 
-val manualDayMatches = remember(manualSportsDataState.value.matches, selectedDayKey, isArabic) {
-    manualSportsDataState.value.matches
-        .filter { it.date.trim() == selectedDayKey.trim() }
+    val manualDayMatches = remember(manualSportsData.matches, selectedDayKey, isArabic) {
+        manualSportsData.matches
+            .filter { it.date.trim() == selectedDayKey.trim() }
         .map { m ->
             val st = m.status.trim().lowercase(Locale.ROOT)
             val isLiveMatch = st == "live" || st == "مباشر"
@@ -7526,7 +7524,7 @@ val manualDayMatches = remember(manualSportsDataState.value.matches, selectedDay
             }
 
             LiveMatchItem(
-                id = if (m.id.isNotBlank()) m.id else "manual_${m.date}_${m.homeTeam}_${m.awayTeam}",
+                            id = if (m.id.isNotBlank()) m.id else "manual_${m.date}_${m.homeTeam}_${m.awayTeam}",
                 utcIso = "${m.date}T${m.time.ifBlank { "00:00" }}:00Z",
                 baghdadDate = m.date,
                 timeText = m.time.ifBlank { if (isArabic) "لم تبدأ" else "NS" },
