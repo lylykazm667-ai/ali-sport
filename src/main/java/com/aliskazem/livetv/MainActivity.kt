@@ -7289,17 +7289,25 @@ LaunchedEffect(Unit) {
         }
     }
 
-    val scorerLeagues = remember(remoteConfig.extraLeagues) {
+        val scorerLeagues = remember(remoteConfig.extraLeagues) {
         val merged = SCORER_LEAGUES.toMutableList()
         val existingCodes = merged.map { it.code.uppercase(Locale.ROOT) }.toMutableSet()
         remoteConfig.extraLeagues.forEach { ex ->
             val codeUpper = ex.code.uppercase(Locale.ROOT)
-            if (codeUpper != "IRQ" && !isExcludedCompetition(ex.name, codeUpper) && codeUpper !in existingCodes && codeUpper in REGIONAL_API_FOOTBALL_LEAGUE_IDS) {
+            if (
+                codeUpper != "IRQ" &&
+                !isExcludedCompetition(ex.name, codeUpper) &&
+                codeUpper !in existingCodes &&
+                codeUpper in REGIONAL_API_FOOTBALL_LEAGUE_IDS
+            ) {
                 merged.add(LeagueOption(code = codeUpper, shortLabelAr = ex.shortLabel, shortLabelEn = ex.shortLabel))
                 existingCodes.add(codeUpper)
             }
-        }  
+        }
+        merged
     }
+}
+
 
     val cachedInitialMatches = remember { loadMatchesCache(context) }
 
