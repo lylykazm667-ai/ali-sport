@@ -5802,14 +5802,14 @@ val showUpdateBanner = updateConfig?.let { cfg ->
             if (showFullScreenPlayer && selectedChannel != null) {
                 if (activeMediaChannel != null) {
     StandardMediaPlayerOverlay(
-        title = activeMediaChannel?.name.orEmpty(),
-        exoPlayer = sharedExoPlayer,
-        onBack = {
-            activeMediaChannel = null
-            isMiniWindow = false
-            applyScreenOrientationForMode(activity, isLandscapeStream = false)
-        }
-    )
+    title = activeMediaChannel?.name.orEmpty(),
+    exoPlayer = shareExoPlayer,
+    onBack = {
+        activeMediaChannel = null
+        isMiniWindow = false
+        applyScreenOrientationForMode(activity, isLandscapeStream = false)
+    }
+)
 } else {
     FullScreenStreamPlayer(
         channel = selectedChannel,
