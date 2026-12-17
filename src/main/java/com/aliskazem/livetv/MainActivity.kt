@@ -5774,38 +5774,50 @@ val showUpdateBanner = updateConfig?.let { cfg ->
                 )
         ) {
             if (showFullScreenPlayer && selectedChannel != null) {
-                FullScreenStreamPlayer(
-                    channel = selectedChannel,
-                    exoPlayer = sharedExoPlayer,
-                    selectedServerIndex = safeServerIndex,
-                    isMuted = isMuted,
-                    scaleMode = scaleMode,
-                    isArabic = isArabic,
-                    onToggleMute = { isMuted = !isMuted },
-                    onCycleScaleMode = {
-                        scaleMode = when (scaleMode) {
-                            PlayerScaleMode.STRETCH -> PlayerScaleMode.FIT_16_9
-                            PlayerScaleMode.FIT_16_9 -> PlayerScaleMode.STRETCH
-                        }
-                    },
-                    onReload = { reloadNonce++ },
-                    onEnterMiniWindow = {
-    if (overlayManager.hasOverlayPermission()) {
-        isMiniWindow = true
-        applyScreenOrientationForMode(activity, isLandscapeStream = false)
-    } else {
-        overlayManager.requestOverlayPermission(activity)
-    }
-},
-                    onSelectServer = { idx -> selectedServerIndex = idx },
-                                onBackToChannels = {
-                selectedChannelId = null
-                activeMediaChannel = null
-                selectedServerIndex = 0
-                isMiniWindow = false
-                applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                if (activeMediaChannel != null) {
+    StandardMediaPlayerOverlay(
+        title = activeMediaChannel?.name.orEmpty(),
+        exoPlayer = sharedExoPlayer,
+        onBack = {
+            activeMediaChannel = null
+            isMiniWindow = false
+            applyScreenOrientationForMode(activity, isLandscapeStream = false)
+        }
+    )
+} else {
+    FullScreenStreamPlayer(
+        channel = selectedChannel,
+        exoPlayer = sharedExoPlayer,
+        selectedServerIndex = safeServerIndex,
+        isMuted = isMuted,
+        scaleMode = scaleMode,
+        isArabic = isArabic,
+        onToggleMute = { isMuted = !isMuted },
+        onCycleScaleMode = {
+            scaleMode = when (scaleMode) {
+                PlayerScaleMode.STRETCH -> PlayerScaleMode.FIT_16_9
+                PlayerScaleMode.FIT_16_9 -> PlayerScaleMode.STRETCH
             }
-                )
+        },
+        onReload = { reloadNonce++ },
+        onEnterMiniWindow = {
+            if (overlayManager.hasOverlayPermission()) {
+                isMiniWindow = true
+                applyScreenOrientationForMode(activity, isLandscapeStream = false)
+            } else {
+                overlayManager.requestOverlayPermission(activity)
+            }
+        },
+        onSelectServer = { idx -> selectedServerIndex = idx },
+        onBackToChannels = {
+            selectedChannelId = null
+            activeMediaChannel = null
+            selectedServerIndex = 0
+            isMiniWindow = false
+            applyScreenOrientationForMode(activity, isLandscapeStream = false)
+        }
+    )
+}
             } else {
                             Column(modifier = Modifier.fillMaxSize()) {
                 if (showUpdateBanner) {
