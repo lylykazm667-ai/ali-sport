@@ -677,10 +677,10 @@
       "minute": "",
       "home_team": "دهوك",
       "home_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​schedule_images/iraq_duhok-sc_512x512.football-logos.cc.png",
-      "home_score": 1,
+      "home_score": 2,
       "away_team": "النجف",
       "away_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​schedule_images/iraq_al-najaf_512x512.football-logos.cc.png",
-      "away_score": 0
+      "away_score": 1
     },
     {
       "id": "iraq_cup_alnaft_alqasim_20261217",
@@ -708,7 +708,7 @@
       "home_score": 0,
       "away_team": "الاتحاد",
       "away_logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​schedule_images/saudi-arabia_al-ittihad_512x512.football-logos.cc.png",
-      "away_score": 0
+      "away_score": 1
     },
     {
       "id": "saudi_alhilal_abha_20261217",
