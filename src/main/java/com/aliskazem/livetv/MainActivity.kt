@@ -7237,35 +7237,35 @@ private fun MatchesAndStandingsView(
     var selectedMatchForDetails by remember { mutableStateOf<LiveMatchItem?>(null) }
     var selectedTeamForSchedule by remember { mutableStateOf<StandingRowItem?>(null) }
     var selectedPlayerQuery by remember { mutableStateOf<SelectedPlayerQuery?>(null) }
-var manualSportsData by remember { mutableStateOf(ManualSportsData()) }
+    var manualSportsData by remember { mutableStateOf(ManualSportsData()) }
 
-LaunchedEffect(Unit) {
-    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        val fetched = fetchManualSportsData(MANUAL_SPORTS_URL)
-        manualSportsData = fetched
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) {
+            manualSportsData = fetchManualSportsData(MANUAL_SPORTS_URL)
+        }
     }
-}
+
     val standingLeagues = remember(remoteConfig.extraLeagues, remoteConfig.customStandings, manualSportsData) {
-    val merged = STANDING_LEAGUES.toMutableList()
-    val existingCodes = merged.map { it.code.uppercase(Locale.ROOT) }.toMutableSet()
+        val merged = STANDING_LEAGUES.toMutableList()
+        val existingCodes = merged.map { it.code.uppercase(Locale.ROOT) }.toMutableSet()
 
-    remoteConfig.extraLeagues.forEach { ex ->
-        val codeUpper = ex.code.uppercase(Locale.ROOT)
-        if (!isExcludedCompetition(ex.name, codeUpper) && codeUpper !in existingCodes) {
-            merged.add(LeagueOption(code = codeUpper, shortLabelAr = ex.shortLabel, shortLabelEn = ex.shortLabel))
-            existingCodes.add(codeUpper)
+        remoteConfig.extraLeagues.forEach { ex ->
+            val codeUpper = ex.code.uppercase(Locale.ROOT)
+            if (!isExcludedCompetition(ex.name, codeUpper) && codeUpper !in existingCodes) {
+                merged.add(LeagueOption(code = codeUpper, shortLabelAr = ex.shortLabel, shortLabelEn = ex.shortLabel))
+                existingCodes.add(codeUpper)
+            }
         }
-    }
 
-    remoteConfig.customStandings.keys.forEach { rawKey ->
-        val codeUpper = rawKey.trim().uppercase(Locale.ROOT)
-        if (!isExcludedCompetition(codeUpper, codeUpper) && codeUpper !in existingCodes) {
-            merged.add(LeagueOption(code = codeUpper, shortLabelAr = codeUpper, shortLabelEn = codeUpper))
-            existingCodes.add(codeUpper)
+        remoteConfig.customStandings.keys.forEach { rawKey ->
+            val codeUpper = rawKey.trim().uppercase(Locale.ROOT)
+            if (!isExcludedCompetition(codeUpper, codeUpper) && codeUpper !in existingCodes) {
+                merged.add(LeagueOption(code = codeUpper, shortLabelAr = codeUpper, shortLabelEn = codeUpper))
+                existingCodes.add(codeUpper)
+            }
         }
-    }
 
-            if (manualSportsData.showManualStandings) {
+        if (manualSportsData.showManualStandings) {
             manualSportsData.standings.keys.forEach { rawKey ->
                 val trimmed = rawKey.trim()
                 if (trimmed.isNotBlank()) {
@@ -7308,8 +7308,6 @@ LaunchedEffect(Unit) {
         }
         merged
     }
-}
-
 
     val cachedInitialMatches = remember { loadMatchesCache(context) }
 
@@ -7372,19 +7370,21 @@ LaunchedEffect(Unit) {
             isRefreshing = false
         }
     }
-val hasLiveMatches = remember(matches) {
-    matches.any { it.status == MatchFeedStatus.LIVE || it.status == MatchFeedStatus.HALFTIME }
-}
 
-LaunchedEffect(selectedDayKey, hasLiveMatches) {
-    loadMatches(manual = false)
-
-    while (true) {
-        val pollIntervalMs = if (hasLiveMatches) 12_000L else 60_000L
-        delay(pollIntervalMs)
-        loadMatches(manual = false)
+    val hasLiveMatches = remember(matches) {
+        matches.any { it.status == MatchFeedStatus.LIVE || it.status == MatchFeedStatus.HALFTIME }
     }
-}
+
+    LaunchedEffect(selectedDayKey, hasLiveMatches) {
+        loadMatches(manual = false)
+
+        while (true) {
+            val pollIntervalMs = if (hasLiveMatches) 12_000L else 60_000L
+            delay(pollIntervalMs)
+            loadMatches(manual = false)
+        }
+    }
+
     fun loadStandings(code: String) {
         scope.launch {
             val cachedRows = loadStandingsCache(context, code)
@@ -7496,7 +7496,7 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
             else loadScorers(selectedScorerLeague.code)
         }
     }
-    
+
     LaunchedEffect(selectedDayKey, remoteConfig) {
         withContext(Dispatchers.IO) {
             manualSportsData = fetchManualSportsData(MANUAL_SPORTS_URL)
@@ -7506,55 +7506,56 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
     val manualDayMatches = remember(manualSportsData.matches, selectedDayKey, isArabic) {
         manualSportsData.matches
             .filter { it.date.trim() == selectedDayKey.trim() }
-        .map { m ->
-            val st = m.status.trim().lowercase(Locale.ROOT)
-            val isLiveMatch = st == "live" || st == "مباشر"
-            val isFinishedMatch = st == "finished" || st == "انتهت"
+            .map { m ->
+                val st = m.status.trim().lowercase(Locale.ROOT)
+                val isLiveMatch = st == "live" || st == "مباشر"
+                val isFinishedMatch = st == "finished" || st == "انتهت"
 
-            val feedStatus = when {
-                isLiveMatch -> MatchFeedStatus.LIVE
-                isFinishedMatch -> MatchFeedStatus.FINISHED
-                else -> MatchFeedStatus.SCHEDULED
+                val feedStatus = when {
+                    isLiveMatch -> MatchFeedStatus.LIVE
+                    isFinishedMatch -> MatchFeedStatus.FINISHED
+                    else -> MatchFeedStatus.SCHEDULED
+                }
+
+                val minuteVal = when {
+                    isLiveMatch -> m.minute.trim().ifBlank { if (isArabic) "مباشر" else "LIVE" }
+                    isFinishedMatch -> if (isArabic) "انتهت" else "FT"
+                    else -> null
+                }
+
+                LiveMatchItem(
+                    id = if (m.id.isNotBlank()) m.id else "manual_${m.date}_${m.homeTeam}_${m.awayTeam}",
+                    utcIso = "${m.date}T${m.time.ifBlank { "00:00" }}:00Z",
+                    baghdadDate = m.date,
+                    timeText = m.time.ifBlank { if (isArabic) "لم تبدأ" else "NS" },
+                    homeTeam = m.homeTeam,
+                    awayTeam = m.awayTeam,
+                    homeTeamRaw = m.homeTeam,
+                    awayTeamRaw = m.awayTeam,
+                    homeCrestUrl = m.homeLogo.takeIf { it.isNotBlank() },
+                    awayCrestUrl = m.awayLogo.takeIf { it.isNotBlank() },
+                    league = m.league.ifBlank { if (isArabic) "مباريات متنوعة" else "Matches" },
+                    leagueCode = m.league.takeIf { it.isNotBlank() },
+                    leagueLogoUrl = m.homeLogo.takeIf { it.isNotBlank() },
+                    status = feedStatus,
+                    minute = minuteVal,
+                    homeScore = if (isLiveMatch || isFinishedMatch) m.homeScore else null,
+                    awayScore = if (isLiveMatch || isFinishedMatch) m.awayScore else null
+                )
             }
-
-            val minuteVal = when {
-                isLiveMatch -> m.minute.trim().ifBlank { if (isArabic) "مباشر" else "LIVE" }
-                isFinishedMatch -> if (isArabic) "انتهت" else "FT"
-                else -> null
-            }
-
-            LiveMatchItem(
-                            id = if (m.id.isNotBlank()) m.id else "manual_${m.date}_${m.homeTeam}_${m.awayTeam}",
-                utcIso = "${m.date}T${m.time.ifBlank { "00:00" }}:00Z",
-                baghdadDate = m.date,
-                timeText = m.time.ifBlank { if (isArabic) "لم تبدأ" else "NS" },
-                homeTeam = m.homeTeam,
-                awayTeam = m.awayTeam,
-                homeTeamRaw = m.homeTeam,
-                awayTeamRaw = m.awayTeam,
-                homeCrestUrl = m.homeLogo.takeIf { it.isNotBlank() },
-                awayCrestUrl = m.awayLogo.takeIf { it.isNotBlank() },
-                league = m.league.ifBlank { if (isArabic) "مباريات متنوعة" else "Matches" },
-                leagueCode = m.league.takeIf { it.isNotBlank() },
-                leagueLogoUrl = m.homeLogo.takeIf { it.isNotBlank() },
-                status = feedStatus,
-                minute = minuteVal,
-                homeScore = if (isLiveMatch || isFinishedMatch) m.homeScore else null,
-                awayScore = if (isLiveMatch || isFinishedMatch) m.awayScore else null
-            )
-        }
-
-val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
-    val apiMatches = matches.filter {
-        it.baghdadDate == selectedDayKey &&
-            !isExcludedCompetition(it.league, it.leagueCode) &&
-            !isExcludedCompetition(it.homeTeam) &&
-            !isExcludedCompetition(it.awayTeam)
     }
-    manualDayMatches + apiMatches
-}
 
-            val orderedEntries = remember(dayMatches, remoteConfig.extraLeagues, manualSportsData.extraLeagues) {
+    val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
+        val apiMatches = matches.filter {
+            it.baghdadDate == selectedDayKey &&
+                !isExcludedCompetition(it.league, it.leagueCode) &&
+                !isExcludedCompetition(it.homeTeam) &&
+                !isExcludedCompetition(it.awayTeam)
+        }
+        manualDayMatches + apiMatches
+    }
+
+    val orderedEntries = remember(dayMatches, remoteConfig.extraLeagues, manualSportsData.extraLeagues) {
         val mergedExtraLeagues = buildList {
             val manualCodes = manualSportsData.extraLeagues.map { it.code.trim().uppercase(Locale.ROOT) }.toSet()
             remoteConfig.extraLeagues.forEach { ex ->
@@ -7966,14 +7967,14 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
                                 .padding(horizontal = 12.dp, vertical = 8.dp)
                         ) {
                             RemoteCrestBadge(
-    crestUrl = resolveLeagueLogoUrl(
-        league.code,
-        manualSportsData.extraLeagues + remoteConfig.extraLeagues
-    ),
-    fallbackLabel = labelTxt,
-    modifier = Modifier.size(18.dp),
-    leagueCode = league.code
-)
+                                crestUrl = resolveLeagueLogoUrl(
+                                    league.code,
+                                    manualSportsData.extraLeagues + remoteConfig.extraLeagues
+                                ),
+                                fallbackLabel = labelTxt,
+                                modifier = Modifier.size(18.dp),
+                                leagueCode = league.code
+                            )
                             Text(
                                 text = labelTxt,
                                 color = if (selected) Color.White else TextMuted,
@@ -7983,7 +7984,11 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
                         }
                     }
                 }
-                
+            }
+        }
+    }
+}
+               
 val manualTeamsForLeague: List<ManualTeamStanding> = remember(manualSportsData, selectedStandingLeague.code) {
     if (!manualSportsData.showManualStandings) {
         emptyList()
