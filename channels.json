@@ -2,12 +2,12 @@
   "version": 2,
      "bottomAd": {
     "enabled": true,
-    "title": "اضغط هنا لمتابعة حسابي تيك توك",
-    "subtitle": "اهداف و ملخصات و كل شي تابعوا حسابي",
+    "title": "مباراة ريال مدريد x ريال افيلا",
+    "subtitle": "تشاهدونها على قناة bein sports 2",
     "bannerUri": "f9",
     "targetUrl": "https://www.tiktok.com/@ali.kazem70",
-    "placeholderTitle": "اضغط هنا لمتابعة حسابي تيك توك",
-    "placeholderSubtitle": "اهداف و ملخصات و كل شي تابعوا حسابي"
+    "placeholderTitle": "مباراة ريال مدريد x ريال افيلا",
+    "placeholderSubtitle": "تشاهدونها على قناة bein sports 2"
   },
     "remoteStreamRules": {
     "extraPatterns": [".mpd", "/playlist.m3u8"],
