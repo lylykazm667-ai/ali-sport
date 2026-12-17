@@ -5746,12 +5746,10 @@ private fun RemoteCrestBadge(
         }
     }
 
-    Box(
+        Box(
         modifier = modifier
-            .size(22.dp)
-            .clip(CircleShape)
-            .background(TileInnerBg)
-            .border(1.dp, BorderGreen, CircleShape),
+            .clip(RoundedCornerShape(12.dp))
+            .background(TileInnerBg),
         contentAlignment = Alignment.Center
     ) {
         val loaded = bitmap
@@ -5762,7 +5760,7 @@ private fun RemoteCrestBadge(
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(2.dp)
+                    .padding(4.dp)
             )
         } else {
             LeagueFallbackMark(
