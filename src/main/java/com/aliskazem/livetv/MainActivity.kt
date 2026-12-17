@@ -7289,9 +7289,6 @@ LaunchedEffect(Unit) {
         }
     }
 
-    merged
-}
-
     val scorerLeagues = remember(remoteConfig.extraLeagues) {
         val merged = SCORER_LEAGUES.toMutableList()
         val existingCodes = merged.map { it.code.uppercase(Locale.ROOT) }.toMutableSet()
@@ -7301,8 +7298,7 @@ LaunchedEffect(Unit) {
                 merged.add(LeagueOption(code = codeUpper, shortLabelAr = ex.shortLabel, shortLabelEn = ex.shortLabel))
                 existingCodes.add(codeUpper)
             }
-        }
-        merged
+        }  
     }
 
     val cachedInitialMatches = remember { loadMatchesCache(context) }
