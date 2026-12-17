@@ -299,33 +299,32 @@ fun RemoteMediaTabScreen(
                     shape = RoundedCornerShape(18.dp),
                     border = BorderStroke(1.dp, BorderGreen)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                                    Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(150.dp)
+                            .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(110.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0xFF0A1428)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (catImage.isNotBlank()) {
-                                RemoteCrestBadge(
-                                    crestUrl = catImage,
-                                    fallbackLabel = catTitle,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            } else {
-                                Text(
-                                    text = catTitle.take(2),
-                                    color = Color.White,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 18.sp
-                                )
-                            }
+                        if (catImage.isNotBlank()) {
+                            RemoteCrestBadge(
+                                crestUrl = catImage,
+                                fallbackLabel = catTitle,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            Text(
+                                text = catTitle.take(2),
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp
+                            )
                         }
+                    }
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = catTitle,
@@ -418,35 +417,32 @@ fun RemoteMediaTabScreen(
             shape = RoundedCornerShape(16.dp),
             border = BorderStroke(1.dp, BorderGreen)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(104.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF0A1428)),
-                    contentAlignment = Alignment.Center
+                            Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    if (item.image.isNotBlank()) {
-                        RemoteCrestBadge(
-                            crestUrl = item.image,
-                            fallbackLabel = item.title,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    } else {
-                        Text(
-                            text = item.title.take(2),
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp
-                        )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(145.dp)
+                            .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (item.image.isNotBlank()) {
+                            RemoteCrestBadge(
+                                crestUrl = item.image,
+                                fallbackLabel = item.title,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            Text(
+                                text = item.title.take(2),
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp
+                            )
+                        }
                     }
-                }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = item.title,
