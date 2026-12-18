@@ -4083,6 +4083,217 @@ private class SystemOverlayPipManager(
         store.clear()
     }
 }
+@androidx.annotation.OptIn(UnstableApi::class)
+private class MediaOverlayPipManager(
+    private val context: Context,
+    private val exoPlayer: ExoPlayer,
+    private val onExpandMedia: (mediaKey: String, title: String) -> Unit,
+    private val onCloseOverlay: () -> Unit
+) : LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner {
+
+    private val lifecycleRegistry = LifecycleRegistry(this)
+    private val store = ViewModelStore()
+    private val savedStateRegistryController = SavedStateRegistryController.create(this)
+
+    private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    private var overlayView: ComposeView? = null
+    private var layoutParams: WindowManager.LayoutParams? = null
+
+    private var currentMediaKey by mutableStateOf<String?>(null)
+    private var currentMediaTitle by mutableStateOf<String?>(null)
+
+    init {
+        savedStateRegistryController.performRestore(null)
+        lifecycleRegistry.currentState = Lifecycle.State.CREATED
+    }
+
+    override val lifecycle: Lifecycle get() = lifecycleRegistry
+    override val viewModelStore: ViewModelStore get() = store
+    override val savedStateRegistry: SavedStateRegistry get() = savedStateRegistryController.savedStateRegistry
+
+    fun hasOverlayPermission(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(context)
+    }
+
+    fun requestOverlayPermission(activity: Activity?) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(context)) {
+            val intent = Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:${context.packageName}")
+            ).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            activity?.startActivity(intent) ?: context.startActivity(intent)
+        }
+    }
+
+    fun showMedia(mediaKey: String, title: String) {
+        currentMediaKey = mediaKey
+        currentMediaTitle = title
+        if (overlayView != null) {
+            return
+        }
+        val typeFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        } else {
+            @Suppress("DEPRECATION")
+            WindowManager.LayoutParams.TYPE_PHONE
+        }
+
+        val density = context.resources.displayMetrics.density
+        val widthPx = (230f * density).roundToInt()
+        val heightPx = (142f * density).roundToInt()
+
+        val params = WindowManager.LayoutParams(
+            widthPx,
+            heightPx,
+            typeFlag,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.START
+            x = 28
+            y = 48
+        }
+
+        val view = ComposeView(context).apply {
+            setViewTreeLifecycleOwner(this@MediaOverlayPipManager)
+            setViewTreeViewModelStoreOwner(this@MediaOverlayPipManager)
+            setViewTreeSavedStateRegistryOwner(this@MediaOverlayPipManager)
+            setContent {
+                val activeTitle = currentMediaTitle ?: title
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color.Black)
+                        .border(1.5.dp, SkyAccent, RoundedCornerShape(14.dp))
+                        .pointerInput(Unit) {
+                            detectDragGestures { change, dragAmount ->
+                                change.consume()
+                                params.x = (params.x + dragAmount.x.roundToInt()).coerceAtLeast(0)
+                                params.y = (params.y - dragAmount.y.roundToInt()).coerceAtLeast(0)
+                                try {
+                                    windowManager.updateViewLayout(this@apply, params)
+                                } catch (_: Exception) {
+                                }
+                            }
+                        }
+                ) {
+                    AndroidView(
+                        factory = { ctx ->
+                            PlayerView(ctx).apply {
+                                player = exoPlayer
+                                useController = false
+                                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
+                            }
+                        },
+                        update = { pv ->
+                            pv.player = exoPlayer
+                            pv.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
+                        },
+                        modifier = Modifier.fillMaxSize()
+                    )
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .align(Alignment.TopCenter)
+                            .background(Color.Black.copy(alpha = 0.68f))
+                            .padding(horizontal = 6.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = activeTitle,
+                            color = Color.White,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Box(
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .clip(CircleShape)
+                                    .background(SkyAccent)
+                                    .clickable {
+                                        val mKey = currentMediaKey
+                                        val mTitle = currentMediaTitle
+                                        dismiss()
+                                        if (mKey != null && mTitle != null) {
+                                            onExpandMedia(mKey, mTitle)
+                                        }
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "⤢",
+                                    color = Color.White,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+
+                            Box(
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .clip(CircleShape)
+                                    .background(LiveRed)
+                                    .clickable {
+                                        dismiss()
+                                        onCloseOverlay()
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "إغلاق",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        lifecycleRegistry.currentState = Lifecycle.State.STARTED
+        lifecycleRegistry.currentState = Lifecycle.State.RESUMED
+        try {
+            windowManager.addView(view, params)
+            overlayView = view
+            layoutParams = params
+        } catch (_: Exception) {
+        }
+    }
+
+    fun dismiss() {
+        val v = overlayView
+        if (v != null) {
+            try {
+                windowManager.removeView(v)
+            } catch (_: Exception) {
+            }
+            overlayView = null
+            layoutParams = null
+        }
+        currentMediaKey = null
+        currentMediaTitle = null
+        lifecycleRegistry.currentState = Lifecycle.State.CREATED
+    }
+
+    fun destroy() {
+        dismiss()
+        lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
+        store.clear()
+    }
+}
 
 class MainActivity : ComponentActivity() {
     internal var isInPipMode by mutableStateOf(false)
