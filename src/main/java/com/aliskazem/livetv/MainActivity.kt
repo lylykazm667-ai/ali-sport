@@ -5131,9 +5131,6 @@ private fun StandardMediaPlayerOverlay(
                         )
                     }
                 }
-val activity = LocalContext.current as? Activity
-val isInPip = (activity as? MainActivity)?.isInPipMode ?: false
-if (!isInPip) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
