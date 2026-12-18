@@ -5298,7 +5298,7 @@ private fun StandardMediaPlayerOverlay(
             }
         }
     }
-
+    }
 @Composable
 private fun MediaSettingRow(
     label: String,
