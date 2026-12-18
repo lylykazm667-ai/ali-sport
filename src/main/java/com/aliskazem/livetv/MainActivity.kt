@@ -5178,15 +5178,16 @@ private fun StandardMediaPlayerOverlay(
                     val activity = LocalContext.current as? Activity
 IconButton(
     onClick = {
-        if (onEnterPip != null) {
-            onEnterPip()
-        } else if (activity != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val params = PictureInPictureParams.Builder()
-                .setAspectRatio(Rational(16, 9))
-                .build()
-            activity.enterPictureInPictureMode(params)
-        }
-    },
+    showSettingsSheet = false
+    if (onEnterPip != null) {
+        onEnterPip()
+    } else if (activity != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val params = PictureInPictureParams.Builder()
+            .setAspectRatio(Rational(16, 9))
+            .build()
+        activity.enterPictureInPictureMode(params)
+    }
+},
     modifier = Modifier.size(36.dp)
 ) {
     Text(
