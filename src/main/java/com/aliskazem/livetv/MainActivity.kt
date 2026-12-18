@@ -5194,8 +5194,6 @@ IconButton(
         fontWeight = FontWeight.ExtraBold
     )
 }
-}
-}
                          IconButton(
                             onClick = {
                                 selectedResize = if (selectedResize == MediaResizeOption.FILL) {
