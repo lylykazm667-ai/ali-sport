@@ -180,7 +180,8 @@ data class RemoteMediaItem(
 data class RemoteMediaSections(
     val highlights: List<RemoteMediaItem> = emptyList(),
     val series: List<RemoteMediaItem> = emptyList(),
-    val movies: List<RemoteMediaItem> = emptyList()
+    val movies: List<RemoteMediaItem> = emptyList(),
+    val games: List<RemoteMediaItem> = emptyList()
 )
 
 suspend fun fetchSectionList(jsonUrl: String): List<RemoteMediaItem> =
