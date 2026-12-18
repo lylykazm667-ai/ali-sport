@@ -411,9 +411,9 @@ fun RemoteMediaTabScreen(
                 }
             }
             androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
-    columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
+    columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(3),
     modifier = Modifier.fillMaxSize(),
-    horizontalArrangement = Arrangement.spacedBy(10.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
     verticalArrangement = Arrangement.spacedBy(10.dp),
     contentPadding = PaddingValues(bottom = 84.dp)
 ) {
@@ -421,23 +421,23 @@ fun RemoteMediaTabScreen(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .clickable { onItemClick(item) },
             color = PanelBg,
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(12.dp),
             border = BorderStroke(1.dp, BorderGreen)
         ) {
-                            Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(105.dp)
+                        .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(145.dp)
-                            .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
                         if (item.image.isNotBlank()) {
                             RemoteCrestBadge(
                                 crestUrl = item.image,
