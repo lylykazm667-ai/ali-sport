@@ -6166,9 +6166,10 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
         ?: activeMediaChannel?.url.orEmpty(),
     title = activeMediaChannel?.name.orEmpty(),
     exoPlayer = sharedExoPlayer,
-                onBack = {
+                            onBack = {
                 activeMediaChannel = null
                 isMiniWindow = false
+                isMediaMiniWindow = false
                 applyScreenOrientationForMode(activity, isLandscapeStream = false)
             },
             onEnterPip = {
