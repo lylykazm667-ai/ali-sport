@@ -6163,6 +6163,9 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
     val activeMedia = activeMediaChannel
     if (activeMedia != null && !isMediaMiniWindow) {
         val mediaKey = activeMedia.id.ifBlank { activeMedia.url }
+        LaunchedEffect(mediaKey) {
+            applyScreenOrientationForMode(activity, isLandscapeStream = true)
+        }
         StandardMediaPlayerOverlay(
             mediaKey = mediaKey,
             title = activeMedia.name,
@@ -6189,7 +6192,6 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                 isMiniWindow = false
                 isMediaMiniWindow = true
                 activeMediaChannel = null
-                applyScreenOrientationForMode(activity, isLandscapeStream = false)
             }
         )
     } else {
@@ -6225,7 +6227,7 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                 applyScreenOrientationForMode(activity, isLandscapeStream = false)
             }
         )
-    }                    
+    }
             } else {
                             Column(modifier = Modifier.fillMaxSize()) {
                 if (showUpdateBanner) {
