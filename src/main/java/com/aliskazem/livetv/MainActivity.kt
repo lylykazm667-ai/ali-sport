@@ -226,10 +226,14 @@ suspend fun fetchAllRemoteMedia(): RemoteMediaSections =
         val m = async {
             fetchSectionList("https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/movies.json")
         }
+        val g = async {
+    fetchSectionList("https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/games.json")
+}
         RemoteMediaSections(
             highlights = h.await(),
             series = s.await(),
-            movies = m.await()
+            movies = m.await(),
+            games = g.await()
         )
     }
 @Composable
@@ -6273,6 +6277,25 @@ Row(
                                         }
                                     )
                                 }
+                                    7 -> {
+    RemoteMediaTabScreen(
+        items = remoteMedia.games,
+        emptyTitle = if (isArabic) "لا توجد ألعاب حالياً" else "No games yet",
+        emptySubtitle = if (isArabic) "سيتم إضافة الألعاب قريباً" else "Games will be added soon",
+        onItemClick = { item ->
+            if (item.url.isNotBlank()) {
+                selectedChannelId = null
+                selectedServerIndex = 0
+                isMiniWindow = false
+                activeMediaChannel = item.toChannelItem(
+                    defaultBadge = if (isArabic) "لعبة" else "GAME"
+                )
+                applyScreenOrientationForMode(activity, isLandscapeStream)
+            }
+        }
+    )
+}
+
                                 else -> {
                                     AccountsTabView(accounts = accounts)
                                 }
