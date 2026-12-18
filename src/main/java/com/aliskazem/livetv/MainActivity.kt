@@ -7935,55 +7935,59 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
                                             Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                                modifier = Modifier.weight(1f)
-                                            ) {
-                                                RemoteCrestBadge(
-                                                    crestUrl = match.homeCrestUrl,
-                                                    fallbackLabel = homeLbl
-                                                )
-                                                Text(
-                                                    text = homeLbl,
-                                                    color = TextWhite,
-                                                    fontWeight = FontWeight.Bold,
-                                                    fontSize = 13.sp,
-                                                    maxLines = 2,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                            }
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    modifier = Modifier.weight(1f)
+) {
+    RemoteCrestBadge(
+        crestUrl = match.homeCrestUrl,
+        fallbackLabel = homeLbl,
+        modifier = Modifier.size(24.dp)
+    )
+    Text(
+        text = homeLbl,
+        color = TextWhite,
+        fontWeight = FontWeight.Bold,
+        fontSize = 12.sp,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
+}
 
-                                            Text(
-                                                text = centerDisplay,
-                                                color = if (isStartedOrFinished) SkyAccent else TextWhite,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                fontSize = 13.sp,
-                                                modifier = Modifier
-                                                    .padding(horizontal = 8.dp)
-                                                    .clip(RoundedCornerShape(8.dp))
-                                                    .background(TileInnerBg)
-                                                    .border(1.dp, BorderGreen, RoundedCornerShape(8.dp))
-                                                    .padding(horizontal = 10.dp, vertical = 4.dp)
-                                            )
+Text(
+    text = centerDisplay,
+    color = if (isStartedOrFinished) SkyAccent else TextWhite,
+    fontWeight = FontWeight.ExtraBold,
+    fontSize = 12.sp,
+    modifier = Modifier
+        .padding(horizontal = 6.dp)
+        .clip(RoundedCornerShape(8.dp))
+        .background(TileInnerBg)
+        .border(1.dp, BorderGreen, RoundedCornerShape(8.dp))
+        .padding(horizontal = 8.dp, vertical = 3.dp)
+)
 
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                                modifier = Modifier.weight(1f)
-                                            ) {
-                                                Text(
-                                                    text = awayLbl,
-                                                    color = TextWhite,
-                                                    fontWeight = FontWeight.Bold,
-                                                    fontSize = 13.sp,
-                                                    textAlign = TextAlign.End,
-                                                    maxLines = 2,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                    modifier = Modifier.weight(1f)
-                                                )
-                                                RemoteCrestBadge(
-                                                    crestUrl = match.awayCrestUrl,
-                                                    fallbackLabel = awayLbl
+Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    modifier = Modifier.weight(1f)
+) {
+    Text(
+        text = awayLbl,
+        color = TextWhite,
+        fontWeight = FontWeight.Bold,
+        fontSize = 12.sp,
+        textAlign = TextAlign.End,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(1f)
+    )
+    RemoteCrestBadge(
+        crestUrl = match.awayCrestUrl,
+        fallbackLabel = awayLbl,
+        modifier = Modifier.size(24.dp)
+    )
+}
                                                 )
                                             }
                                         }
