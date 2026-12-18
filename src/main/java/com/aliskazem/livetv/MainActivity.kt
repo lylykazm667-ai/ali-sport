@@ -6159,42 +6159,43 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                     vertical = if (showFullScreenPlayer) 0.dp else 12.dp
                 )
         ) {
-            if (showFullScreenPlayer && selectedChannel != null) {
-                if (activeMediaChannel != null) {
-    StandardMediaPlayerOverlay(
-    mediaKey = activeMediaChannel?.id?.ifBlank { activeMediaChannel?.url.orEmpty() }
-        ?: activeMediaChannel?.url.orEmpty(),
-    title = activeMediaChannel?.name.orEmpty(),
-    exoPlayer = sharedExoPlayer,
-                            onBack = {
-                activeMediaChannel = null
-                isMiniWindow = false
-                isMediaMiniWindow = false
-                applyScreenOrientationForMode(activity, isLandscapeStream = false)
-            },
+                        if (showFullScreenPlayer && selectedChannel != null) {
+                if (activeMediaChannel != null && !isMediaMiniWindow) {
+                    StandardMediaPlayerOverlay(
+                        mediaKey = activeMediaChannel?.id?.ifBlank { activeMediaChannel?.url.orEmpty() }
+                            ?: activeMediaChannel?.url.orEmpty(),
+                        title = activeMediaChannel?.name.orEmpty(),
+                        exoPlayer = sharedExoPlayer,
+                        onBack = {
+                            activeMediaChannel = null
+                            isMiniWindow = false
+                            isMediaMiniWindow = false
+                            applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                        },
                         onEnterPip = {
-                val media = activeMediaChannel ?: return@StandardMediaPlayerOverlay
-                val mediaKey = media.id?.ifBlank { media.url.orEmpty() } ?: media.url.orEmpty()
-                val mediaTitle = media.name.orEmpty()
-                val pos = sharedExoPlayer.currentPosition.coerceAtLeast(0L)
-                val dur = sharedExoPlayer.duration.coerceAtLeast(0L)
-                if (pos > 0L && dur > 0L) {
-                    PlaybackProgressStore.saveProgress(
-                        context = context,
-                        key = mediaKey,
-                        positionMs = pos,
-                        durationMs = dur
+                            val media = activeMediaChannel ?: return@StandardMediaPlayerOverlay
+                            val mediaKey = media.id?.ifBlank { media.url.orEmpty() } ?: media.url.orEmpty()
+                            val mediaTitle = media.name.orEmpty()
+                            val pos = sharedExoPlayer.currentPosition.coerceAtLeast(0L)
+                            val dur = sharedExoPlayer.duration.coerceAtLeast(0L)
+                            if (pos > 0L && dur > 0L) {
+                                PlaybackProgressStore.saveProgress(
+                                    context = context,
+                                    key = mediaKey,
+                                    positionMs = pos,
+                                    durationMs = dur
+                                )
+                            }
+                            miniMediaKey = mediaKey
+                            miniMediaTitle = mediaTitle
+                            isMiniWindow = false
+                            isMediaMiniWindow = true
+                            activeMediaChannel = null
+                            applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                        }
                     )
                 }
-                miniMediaKey = mediaKey
-                miniMediaTitle = mediaTitle
-                activeMediaChannel = null
-                isMiniWindow = false
-                isMediaMiniWindow = true
-                applyScreenOrientationForMode(activity, isLandscapeStream = false)
-            }
-        )
-} else {
+            } else {
     FullScreenStreamPlayer(
         channel = selectedChannel,
         exoPlayer = sharedExoPlayer,
