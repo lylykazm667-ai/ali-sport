@@ -6172,7 +6172,7 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                 isMediaMiniWindow = false
                 applyScreenOrientationForMode(activity, isLandscapeStream = false)
             },
-            onEnterPip = {
+                        onEnterPip = {
                 val media = activeMediaChannel ?: return@StandardMediaPlayerOverlay
                 val mediaKey = media.id?.ifBlank { media.url.orEmpty() } ?: media.url.orEmpty()
                 val mediaTitle = media.name.orEmpty()
@@ -6188,6 +6188,8 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                 }
                 miniMediaKey = mediaKey
                 miniMediaTitle = mediaTitle
+                activeMediaChannel = null
+                isMiniWindow = false
                 isMediaMiniWindow = true
                 applyScreenOrientationForMode(activity, isLandscapeStream = false)
             }
