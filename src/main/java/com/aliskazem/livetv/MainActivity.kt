@@ -3832,7 +3832,34 @@ private fun groupMatchesByLeagueOrdered(
     }
     return entries
 }
+private object PlaybackProgressStore {
+    private const val PREFS_NAME = "alikazem_watch_progress_v1"
 
+    private fun prefs(context: Context) =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    fun saveProgress(context: Context, key: String, positionMs: Long, durationMs: Long) {
+        if (key.isBlank() || positionMs < 5_000L) return
+        val editor = prefs(context).edit()
+        if (durationMs > 0L && positionMs >= (durationMs * 0.95).toLong()) {
+            editor.remove("pos_$key").remove("dur_$key")
+        } else {
+            editor.putLong("pos_$key", positionMs)
+            if (durationMs > 0L) editor.putLong("dur_$key", durationMs)
+        }
+        editor.apply()
+    }
+
+    fun getSavedPosition(context: Context, key: String): Long {
+        if (key.isBlank()) return 0L
+        return prefs(context).getLong("pos_$key", 0L).coerceAtLeast(0L)
+    }
+
+    fun getSavedDuration(context: Context, key: String): Long {
+        if (key.isBlank()) return 0L
+        return prefs(context).getLong("dur_$key", 0L).coerceAtLeast(0L)
+    }
+}
 private object AppContextHolder {
     var appContext: Context? = null
 }
