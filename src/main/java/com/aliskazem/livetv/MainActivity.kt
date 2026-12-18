@@ -8193,7 +8193,6 @@ if (manualSportsData.showManualStandings && manualTeamsForLeague.isNotEmpty()) {
     }
 }
 }
-}
 
 else -> {
     Row(
