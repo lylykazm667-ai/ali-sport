@@ -133,8 +133,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.BorderStroke
 import android.app.PictureInPictureParams
 import android.util.Rational
-import androidx.compose.material.icons.rounded.Fullscreen
-import androidx.compose.material.icons.rounded.PictureInPictureAlt
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.PictureInPicture
 
 private const val FOOTBALL_DATA_API_KEY = "b11ae4a8257e485a83389f1ef51b8df8"
 private val REGIONAL_API_FOOTBALL_KEYS = listOf(
