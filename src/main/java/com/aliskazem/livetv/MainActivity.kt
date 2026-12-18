@@ -4855,7 +4855,8 @@ private fun StandardMediaPlayerOverlay(
     title: String,
     exoPlayer: androidx.media3.exoplayer.ExoPlayer,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+        modifier: Modifier = Modifier,
+    onEnterPip: (() -> Unit)? = null
 ) {
     var showControls by remember { mutableStateOf(true) }
     var isPlaying by remember { mutableStateOf(exoPlayer.isPlaying) }
@@ -5168,7 +5169,20 @@ private fun StandardMediaPlayerOverlay(
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium
                         )
-                    IconButton(
+                    if (onEnterPip != null) {
+    IconButton(
+        onClick = onEnterPip,
+        modifier = Modifier.size(36.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.PictureInPictureAlt,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(20.dp)
+        )
+    }
+}
+                         IconButton(
                             onClick = {
                                 selectedResize = if (selectedResize == MediaResizeOption.FILL) {
                                     MediaResizeOption.FIT
