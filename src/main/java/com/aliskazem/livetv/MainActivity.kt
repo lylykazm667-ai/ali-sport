@@ -5816,6 +5816,10 @@ fun AliKazemSportApp(
     var showCastDialog by remember { mutableStateOf(false) }
     var lastBackPressTime by remember { mutableLongStateOf(0L) }
     val tabHistory = remember { mutableStateListOf<Int>() }
+    var selectedHighlightCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedSeriesCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedMoviesCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedGamesCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
 
     BackHandler(enabled = true) {
         when {
