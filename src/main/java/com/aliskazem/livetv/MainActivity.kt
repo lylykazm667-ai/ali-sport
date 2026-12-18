@@ -6067,103 +6067,115 @@ val showUpdateBanner = updateConfig?.let { cfg ->
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 // الصف الأول: قنوات البث | جدول المباريات | ملخصات
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(20.dp))
-                                        .background(PanelBg)
-                                        .border(1.dp, BorderGreen, RoundedCornerShape(20.dp))
-                                        .padding(6.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    TopNavTab(
-                                        label = if (isArabic) "قنوات البث" else "Live TV",
-                                        iconGlyph = "▣",
-                                        selected = selectedTab == 2,
-                                        onClick = {
-                                            if (selectedTab != 2) {
-                                                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
-                                                selectedTab = 2
-                                            }
-                                        },
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    TopNavTab(
-                                        label = if (isArabic) "جدول المباريات" else "Matches",
-                                        iconGlyph = "📅",
-                                        selected = selectedTab == 1,
-                                        onClick = {
-                                            if (selectedTab != 1) {
-                                                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
-                                                selectedTab = 1
-                                            }
-                                        },
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    TopNavTab(
-                                        label = if (isArabic) "ملخصات" else "Highlights",
-                                        iconGlyph = "▶",
-                                        selected = selectedTab == 3,
-                                        onClick = {
-                                            if (selectedTab != 3) {
-                                                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
-                                                selectedTab = 3
-                                            }
-                                        },
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                }
+Row(
+    modifier = Modifier
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(20.dp))
+        .background(PanelBg)
+        .border(1.dp, BorderGreen, RoundedCornerShape(20.dp))
+        .padding(6.dp),
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    TopNavTab(
+        label = if (isArabic) "قنوات البث" else "Live TV",
+        iconGlyph = "▣",
+        selected = selectedTab == 2,
+        onClick = {
+            if (selectedTab != 2) {
+                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                selectedTab = 2
+            }
+        },
+        modifier = Modifier.weight(0.95f)
+    )
+    TopNavTab(
+        label = if (isArabic) "جدول المباريات" else "Matches",
+        iconGlyph = "▦",
+        selected = selectedTab == 1,
+        onClick = {
+            if (selectedTab != 1) {
+                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                selectedTab = 1
+            }
+        },
+        modifier = Modifier.weight(1.25f)
+    )
+    TopNavTab(
+        label = if (isArabic) "ملخصات" else "Highlights",
+        iconGlyph = "▶",
+        selected = selectedTab == 3,
+        onClick = {
+            if (selectedTab != 3) {
+                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                selectedTab = 3
+            }
+        },
+        modifier = Modifier.weight(0.95f)
+    )
+}
 
-                                // الصف الثاني: مسلسلات | أفلام | حساباتي
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(20.dp))
-                                        .background(PanelBg)
-                                        .border(1.dp, BorderGreen, RoundedCornerShape(20.dp))
-                                        .padding(6.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    TopNavTab(
-                                        label = if (isArabic) "مسلسلات" else "Series",
-                                        iconGlyph = "★",
-                                        selected = selectedTab == 4,
-                                        onClick = {
-                                            if (selectedTab != 4) {
-                                                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
-                                                selectedTab = 4
-                                            }
-                                        },
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    TopNavTab(
-                                        label = if (isArabic) "أفلام" else "Movies",
-                                        iconGlyph = "🎬",
-                                        selected = selectedTab == 5,
-                                        onClick = {
-                                            if (selectedTab != 5) {
-                                                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
-                                                selectedTab = 5
-                                            }
-                                        },
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    TopNavTab(
-                                        label = if (isArabic) "حساباتي" else "Accounts",
-                                        iconGlyph = "👤",
-                                        selected = selectedTab == 0,
-                                        onClick = {
-                                            if (selectedTab != 0) {
-                                                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
-                                                selectedTab = 0
-                                            }
-                                        },
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                }
-                            }
+// الصف الثاني: ألعاب | مسلسلات | أفلام | حساباتي
+Row(
+    modifier = Modifier
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(20.dp))
+        .background(PanelBg)
+        .border(1.dp, BorderGreen, RoundedCornerShape(20.dp))
+        .padding(6.dp),
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    TopNavTab(
+        label = if (isArabic) "ألعاب" else "Games",
+        iconGlyph = "❖",
+        selected = selectedTab == 7,
+        onClick = {
+            if (selectedTab != 7) {
+                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                selectedTab = 7
+            }
+        },
+        modifier = Modifier.weight(1f)
+    )
+    TopNavTab(
+        label = if (isArabic) "مسلسلات" else "Series",
+        iconGlyph = "★",
+        selected = selectedTab == 4,
+        onClick = {
+            if (selectedTab != 4) {
+                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                selectedTab = 4
+            }
+        },
+        modifier = Modifier.weight(1f)
+    )
+    TopNavTab(
+        label = if (isArabic) "أفلام" else "Movies",
+        iconGlyph = "◈",
+        selected = selectedTab == 5,
+        onClick = {
+            if (selectedTab != 5) {
+                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                selectedTab = 5
+            }
+        },
+        modifier = Modifier.weight(1f)
+    )
+    TopNavTab(
+        label = if (isArabic) "حساباتي" else "Accounts",
+        iconGlyph = "◉",
+        selected = selectedTab == 6,
+        onClick = {
+            if (selectedTab != 6) {
+                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                selectedTab = 6
+            }
+        },
+        modifier = Modifier.weight(1f)
+    )
+}
+}
 
                             Spacer(modifier = Modifier.height(14.dp))
 
