@@ -5837,9 +5837,21 @@ fun AliKazemSportApp(
             }
 
             // 2. إذا كنت داخل باقة معينة في قنوات البث، ارجع لقائمة الباقات
-            activeCategoryId != null -> {
-                activeCategoryId = null
-            }
+          activeCategoryId != null -> {
+            activeCategoryId = null
+        }
+        selectedTab == 3 && selectedHighlightCategoryId != null -> {
+            selectedHighlightCategoryId = null
+        }
+        selectedTab == 4 && selectedSeriesCategoryId != null -> {
+            selectedSeriesCategoryId = null
+        }
+        selectedTab == 5 && selectedMoviesCategoryId != null -> {
+            selectedMoviesCategoryId = null
+        }
+        selectedTab == 7 && selectedGamesCategoryId != null -> {
+            selectedGamesCategoryId = null
+        }
 
                     // 3. إذا كان هناك تبويب سابق مسجل في السجل، ارجع إليه خطوة واحدة
         tabHistory.isNotEmpty() -> {
