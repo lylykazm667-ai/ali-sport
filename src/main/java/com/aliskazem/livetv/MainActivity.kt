@@ -579,7 +579,8 @@ data class RemoteMediaCategory(
 data class AllRemoteMediaData(
     val highlights: List<RemoteMediaCategory> = emptyList(),
     val series: List<RemoteMediaCategory> = emptyList(),
-    val movies: List<RemoteMediaCategory> = emptyList()
+    val movies: List<RemoteMediaCategory> = emptyList(),
+    val games: List<RemoteMediaCategory> = emptyList()
 )
 
 data class StandingRowItem(
