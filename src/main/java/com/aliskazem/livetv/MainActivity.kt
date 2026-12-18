@@ -8551,23 +8551,23 @@ private fun CategoriesGridView(
     onSelectCategory: (CategoryItem) -> Unit
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        modifier = Modifier.fillMaxSize(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(bottom = 20.dp)
-    ) {
-        items(categories, key = { it.id.name }) { category ->
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(TileBg)
-                    .border(1.5.dp, BorderGreen, RoundedCornerShape(20.dp))
-                    .clickable { onSelectCategory(category) }
-                    .padding(10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {          
+    columns = GridCells.Fixed(3),
+    modifier = Modifier.fillMaxSize(),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(10.dp),
+    contentPadding = PaddingValues(bottom = 84.dp)
+) {
+    items(categories, key = { it.id.name }) { category ->
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(TileBg)
+                .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
+                .clickable { onSelectCategory(category) }
+                .padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
