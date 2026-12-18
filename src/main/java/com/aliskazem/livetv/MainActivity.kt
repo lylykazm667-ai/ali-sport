@@ -5125,23 +5125,6 @@ private fun StandardMediaPlayerOverlay(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        IconButton(
-                            onClick = {
-                                selectedResize = if (selectedResize == MediaResizeOption.FILL) {
-                                    MediaResizeOption.FIT
-                                } else {
-                                    MediaResizeOption.FILL
-                                }
-                            }
-                        ) {
-                            Text(
-                                text = if (selectedResize == MediaResizeOption.FILL) "⛶" else "▭",
-                                color = Color.White,
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-
                         Text(
                             text = formatDuration(currentPosMs),
                             color = Color.White,
@@ -5175,13 +5158,28 @@ private fun StandardMediaPlayerOverlay(
                             modifier = Modifier.weight(1f)
                         )
 
-                        Text(
-                            text = formatDuration(durationMs),
-                            color = Color.White,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium
-                        )
+                                        Text(
+                    text = formatDuration(durationMs),
+                    color = Color.White,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                                                                IconButton(
+                    onClick = {
+                        selectedResize = if (selectedResize == MediaResizeOption.FIT) {
+                            MediaResizeOption.FILL
+                        } else {
+                            MediaResizeOption.FIT
+                        }
                     }
+                ) {
+                    Text(
+                        text = if (selectedResize == MediaResizeOption.FILL) "[ ]" else "[ ]",
+                        color = Color.White,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
                 }
             }
 
