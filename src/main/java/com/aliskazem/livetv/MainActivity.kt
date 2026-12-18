@@ -7986,8 +7986,6 @@ Row(
         crestUrl = match.awayCrestUrl,
         fallbackLabel = awayLbl,
         modifier = Modifier.size(24.dp)
-    )
-}
                                                 )
                                             }
                                         }
