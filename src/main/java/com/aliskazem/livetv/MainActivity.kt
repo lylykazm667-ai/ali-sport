@@ -6166,12 +6166,31 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
         ?: activeMediaChannel?.url.orEmpty(),
     title = activeMediaChannel?.name.orEmpty(),
     exoPlayer = sharedExoPlayer,
-    onBack = {
-        activeMediaChannel = null
-        isMiniWindow = false
-        applyScreenOrientationForMode(activity, isLandscapeStream = false)
-    }
-)
+                onBack = {
+                activeMediaChannel = null
+                isMiniWindow = false
+                applyScreenOrientationForMode(activity, isLandscapeStream = false)
+            },
+            onEnterPip = {
+                val media = activeMediaChannel ?: return@StandardMediaPlayerOverlay
+                val mediaKey = media.id?.ifBlank { media.url.orEmpty() } ?: media.url.orEmpty()
+                val mediaTitle = media.name.orEmpty()
+                val pos = sharedExoPlayer.currentPosition.coerceAtLeast(0L)
+                val dur = sharedExoPlayer.duration.coerceAtLeast(0L)
+                if (pos > 0L && dur > 0L) {
+                    PlaybackProgressStore.saveProgress(
+                        context = context,
+                        key = mediaKey,
+                        positionMs = pos,
+                        durationMs = dur
+                    )
+                }
+                miniMediaKey = mediaKey
+                miniMediaTitle = mediaTitle
+                isMediaMiniWindow = true
+                applyScreenOrientationForMode(activity, isLandscapeStream = false)
+            }
+        )
 } else {
     FullScreenStreamPlayer(
         channel = selectedChannel,
