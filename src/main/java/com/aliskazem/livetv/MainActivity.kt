@@ -398,20 +398,20 @@ fun RemoteMediaTabScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                     Surface(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .clickable { selectedCategoryId = null },
-                        color = Color(0xFF13264A),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text(
-                            text = "الأقسام ←",
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                        )
-                    }
+    modifier = Modifier
+        .clip(RoundedCornerShape(10.dp))
+        .clickable { onSelectCategory(null) },
+    color = Color(0xFF13264A),
+    shape = RoundedCornerShape(10.dp)
+) {
+    Text(
+        text = "الأقسام ←",
+        color = Color.White,
+        fontWeight = FontWeight.Bold,
+        fontSize = 13.sp,
+        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+    )
+}
                 }
             }
             androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
