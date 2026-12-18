@@ -6160,74 +6160,72 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                 )
         ) {
                         if (showFullScreenPlayer && selectedChannel != null) {
-                if (activeMediaChannel != null && !isMediaMiniWindow) {
-                    StandardMediaPlayerOverlay(
-                        mediaKey = activeMediaChannel?.id?.ifBlank { activeMediaChannel?.url.orEmpty() }
-                            ?: activeMediaChannel?.url.orEmpty(),
-                        title = activeMediaChannel?.name.orEmpty(),
-                        exoPlayer = sharedExoPlayer,
-                        onBack = {
-                            activeMediaChannel = null
-                            isMiniWindow = false
-                            isMediaMiniWindow = false
-                            applyScreenOrientationForMode(activity, isLandscapeStream = false)
-                        },
-                        onEnterPip = {
-                            val media = activeMediaChannel ?: return@StandardMediaPlayerOverlay
-                            val mediaKey = media.id?.ifBlank { media.url.orEmpty() } ?: media.url.orEmpty()
-                            val mediaTitle = media.name.orEmpty()
-                            val pos = sharedExoPlayer.currentPosition.coerceAtLeast(0L)
-                            val dur = sharedExoPlayer.duration.coerceAtLeast(0L)
-                            if (pos > 0L && dur > 0L) {
-                                PlaybackProgressStore.saveProgress(
-                                    context = context,
-                                    key = mediaKey,
-                                    positionMs = pos,
-                                    durationMs = dur
-                                )
-                            }
-                            miniMediaKey = mediaKey
-                            miniMediaTitle = mediaTitle
-                            isMiniWindow = false
-                            isMediaMiniWindow = true
-                            activeMediaChannel = null
-                            applyScreenOrientationForMode(activity, isLandscapeStream = false)
-                        }
+    val activeMedia = activeMediaChannel
+    if (activeMedia != null && !isMediaMiniWindow) {
+        val mediaKey = activeMedia.id.ifBlank { activeMedia.url }
+        StandardMediaPlayerOverlay(
+            mediaKey = mediaKey,
+            title = activeMedia.name,
+            exoPlayer = sharedExoPlayer,
+            onBack = {
+                activeMediaChannel = null
+                isMiniWindow = false
+                isMediaMiniWindow = false
+                applyScreenOrientationForMode(activity, isLandscapeStream = false)
+            },
+            onEnterPip = {
+                val pos = sharedExoPlayer.currentPosition.coerceAtLeast(0L)
+                val dur = sharedExoPlayer.duration.coerceAtLeast(0L)
+                if (pos > 0L && dur > 0L) {
+                    PlaybackProgressStore.saveProgress(
+                        context = context,
+                        key = mediaKey,
+                        positionMs = pos,
+                        durationMs = dur
                     )
                 }
-            } else {
-    FullScreenStreamPlayer(
-        channel = selectedChannel,
-        exoPlayer = sharedExoPlayer,
-        selectedServerIndex = safeServerIndex,
-        isMuted = isMuted,
-        scaleMode = scaleMode,
-        isArabic = isArabic,
-        onToggleMute = { isMuted = !isMuted },
-        onCycleScaleMode = {
-            scaleMode = when (scaleMode) {
-                PlayerScaleMode.STRETCH -> PlayerScaleMode.FIT_16_9
-                PlayerScaleMode.FIT_16_9 -> PlayerScaleMode.STRETCH
-            }
-        },
-        onReload = { reloadNonce++ },
-        onEnterMiniWindow = {
-            if (overlayManager.hasOverlayPermission()) {
-                isMiniWindow = true
+                miniMediaKey = mediaKey
+                miniMediaTitle = activeMedia.name
+                isMiniWindow = false
+                isMediaMiniWindow = true
+                activeMediaChannel = null
                 applyScreenOrientationForMode(activity, isLandscapeStream = false)
-            } else {
-                overlayManager.requestOverlayPermission(activity)
             }
-        },
-        onSelectServer = { idx -> selectedServerIndex = idx },
-        onBackToChannels = {
-            selectedChannelId = null
-            activeMediaChannel = null
-            selectedServerIndex = 0
-            isMiniWindow = false
-            applyScreenOrientationForMode(activity, isLandscapeStream = false)
-        }
-    )
+        )
+    } else {
+        FullScreenStreamPlayer(
+            channel = selectedChannel,
+            exoPlayer = sharedExoPlayer,
+            selectedServerIndex = safeServerIndex,
+            isMuted = isMuted,
+            scaleMode = scaleMode,
+            isArabic = isArabic,
+            onToggleMute = { isMuted = !isMuted },
+            onCycleScaleMode = {
+                scaleMode = when (scaleMode) {
+                    PlayerScaleMode.STRETCH -> PlayerScaleMode.FIT_16_9
+                    PlayerScaleMode.FIT_16_9 -> PlayerScaleMode.STRETCH
+                }
+            },
+            onReload = { reloadNonce++ },
+            onEnterMiniWindow = {
+                if (overlayManager.hasOverlayPermission()) {
+                    isMiniWindow = true
+                    applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                } else {
+                    overlayManager.requestOverlayPermission(activity)
+                }
+            },
+            onSelectServer = { idx -> selectedServerIndex = idx },
+            onBackToChannels = {
+                selectedChannelId = null
+                activeMediaChannel = null
+                selectedServerIndex = 0
+                isMiniWindow = false
+                applyScreenOrientationForMode(activity, isLandscapeStream = false)
+            }
+        )
+    }
 }
             } else {
                             Column(modifier = Modifier.fillMaxSize()) {
