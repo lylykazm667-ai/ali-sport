@@ -6227,6 +6227,7 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
         )
     }
 }
+}                        
             } else {
                             Column(modifier = Modifier.fillMaxSize()) {
                 if (showUpdateBanner) {
