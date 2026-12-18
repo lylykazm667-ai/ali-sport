@@ -5173,18 +5173,27 @@ private fun StandardMediaPlayerOverlay(
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium
                         )
-                    if (onEnterPip != null) {
-    IconButton(
-        onClick = onEnterPip,
-        modifier = Modifier.size(36.dp)
-    ) {
-        Text(
-            text = "⧉",
-            color = Color.White,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.ExtraBold
-        )
-    }
+                    val activity = LocalContext.current as? Activity
+IconButton(
+    onClick = {
+        if (onEnterPip != null) {
+            onEnterPip()
+        } else if (activity != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val params = PictureInPictureParams.Builder()
+                .setAspectRatio(Rational(16, 9))
+                .build()
+            activity.enterPictureInPictureMode(params)
+        }
+    },
+    modifier = Modifier.size(36.dp)
+) {
+    Text(
+        text = "⧉",
+        color = Color.White,
+        fontSize = 16.sp,
+        fontWeight = FontWeight.ExtraBold
+    )
+}
 }
                          IconButton(
                             onClick = {
