@@ -288,7 +288,9 @@ fun RemoteMediaTabScreen(
     }
 
     val currentCategory = nonEmptyCategories.firstOrNull { it.id == selectedCategoryId }
-    androidx.activity.compose.BackHandler(enabled = currentCategory != null) { selectedCategoryId = null }
+    androidx.activity.compose.BackHandler(enabled = currentCategory != null) {
+    onSelectCategory(null)
+}
     if (currentCategory == null) {
         LazyVerticalGrid(
     columns = GridCells.Fixed(3),
