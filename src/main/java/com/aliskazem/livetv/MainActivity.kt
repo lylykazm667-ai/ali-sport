@@ -5181,6 +5181,7 @@ private fun StandardMediaPlayerOverlay(
     }
 }
 }
+        }
                          IconButton(
                             onClick = {
                                 selectedResize = if (selectedResize == MediaResizeOption.FILL) {
