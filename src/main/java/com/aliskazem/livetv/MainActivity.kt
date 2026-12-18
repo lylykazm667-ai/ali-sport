@@ -5298,7 +5298,6 @@ private fun StandardMediaPlayerOverlay(
             }
         }
     }
-}
 
 @Composable
 private fun MediaSettingRow(
@@ -9399,3 +9398,5 @@ suspend fun fetchAllRemoteMediaData(): AllRemoteMediaData = withContext(Dispatch
         movies = movies
     )
 }
+    }
+    
