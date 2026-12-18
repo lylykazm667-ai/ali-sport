@@ -7828,8 +7828,8 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
                 } else {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        contentPadding = PaddingValues(bottom = 20.dp)
+                                            verticalArrangement = Arrangement.spacedBy(14.dp),
+                                            contentPadding = PaddingValues(top = 6.dp, bottom = 92.dp)
                     ) {
                         items(
                             items = orderedEntries,
@@ -7850,7 +7850,7 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
                                             .clip(RoundedCornerShape(12.dp))
                                             .background(TileBg)
                                             .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
-                                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                                            .padding(horizontal = 12.dp, vertical = 12.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
