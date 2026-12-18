@@ -6291,7 +6291,7 @@ Row(
                 activeMediaChannel = item.toChannelItem(
                     defaultBadge = if (isArabic) "لعبة" else "GAME"
                 )
-                applyScreenOrientationForMode(activity, isLandscapeStream)
+                applyScreenOrientationForMode(activity, isLandscapeStream = true)
             }
         }
     )
@@ -9440,15 +9440,13 @@ suspend fun fetchAllRemoteMediaData(): AllRemoteMediaData = withContext(Dispatch
     val highlightsDeferred = async { fetchRawText("$RAW_BASE_URL/highlights.json") }
     val seriesDeferred = async { fetchRawText("$RAW_BASE_URL/series.json") }
     val moviesDeferred = async { fetchRawText("$RAW_BASE_URL/movies.json") }
-
-    val highlights = parseRemoteMediaCategories(highlightsDeferred.await())
-    val series = parseRemoteMediaCategories(seriesDeferred.await())
-    val movies = parseRemoteMediaCategories(moviesDeferred.await())
+    val gamesDeferred = async { fetchRawText("$RAW_BASE_URL/games.json") }
 
     AllRemoteMediaData(
-        highlights = highlights,
-        series = series,
-        movies = movies
+        highlights = parseRemoteMediaCategories(highlightsDeferred.await()),
+        series = parseRemoteMediaCategories(seriesDeferred.await()),
+        movies = parseRemoteMediaCategories(moviesDeferred.await()),
+        games = parseRemoteMediaCategories(gamesDeferred.await())
     )
 }
 fun enterPipMode(activity: Activity) {
