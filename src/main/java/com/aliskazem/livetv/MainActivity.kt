@@ -6536,6 +6536,8 @@ Row(
                 items = remoteMedia.highlights,
                 emptyTitle = if (isArabic) "لا توجد ملخصات حالياً" else "No highlights yet",
                 emptySubtitle = if (isArabic) "سيتم إضافة الملخصات قريباً" else "Highlights will be added soon",
+                selectedCategoryId = selectedHighlightCategoryId,
+onSelectCategory = { selectedHighlightCategoryId = it },
                 onItemClick = { item ->
                     if (item.url.isNotBlank()) {
                         selectedChannelId = null
@@ -6551,9 +6553,11 @@ Row(
             )
         }        4 -> {
             RemoteMediaTabScreen(
-                items = remoteMedia.series,
+                items = remoteMedia.series, 
                 emptyTitle = if (isArabic) "لا توجد مسلسلات حالياً" else "No series yet",
                 emptySubtitle = if (isArabic) "سيتم إضافة المسلسلات قريباً" else "Series will be added soon",
+                selectedCategoryId = selectedSeriesCategoryId,
+onSelectCategory = { selectedSeriesCategoryId = it },
                 onItemClick = { item ->
                     if (item.url.isNotBlank()) {
                         selectedChannelId = null
@@ -6573,6 +6577,8 @@ Row(
                 items = remoteMedia.movies,
                 emptyTitle = if (isArabic) "لا توجد أفلام حالياً" else "No movies yet",
                 emptySubtitle = if (isArabic) "سيتم إضافة الأفلام قريباً" else "Movies will be added soon",
+                selectedCategoryId = selectedMoviesCategoryId,
+onSelectCategory = { selectedMoviesCategoryId = it },
                 onItemClick = { item ->
                     if (item.url.isNotBlank()) {
                         selectedChannelId = null
@@ -6592,6 +6598,8 @@ Row(
                 items = remoteMedia.games,
                 emptyTitle = if (isArabic) "لا توجد ألعاب حالياً" else "No games yet",
                 emptySubtitle = if (isArabic) "سيتم إضافة الألعاب قريباً" else "Games will be added soon",
+                selectedCategoryId = selectedGamesCategoryId,
+onSelectCategory = { selectedGamesCategoryId = it },
                 onItemClick = { item ->
                     if (item.url.isNotBlank()) {
                         selectedChannelId = null
