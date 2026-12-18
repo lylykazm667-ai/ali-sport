@@ -6225,9 +6225,7 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                 applyScreenOrientationForMode(activity, isLandscapeStream = false)
             }
         )
-    }
-}
-}                        
+    }                    
             } else {
                             Column(modifier = Modifier.fillMaxSize()) {
                 if (showUpdateBanner) {
