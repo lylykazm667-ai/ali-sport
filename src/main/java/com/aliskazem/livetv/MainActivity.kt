@@ -289,35 +289,35 @@ fun RemoteMediaTabScreen(
     androidx.activity.compose.BackHandler(enabled = currentCategory != null) { selectedCategoryId = null }
     if (currentCategory == null) {
         LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 84.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+    columns = GridCells.Fixed(3),
+    modifier = Modifier.fillMaxSize(),
+    contentPadding = PaddingValues(bottom = 84.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(10.dp)
+) {
+    items(nonEmptyCategories, key = { it.id }) { category ->
+        val catTitle = category.title.trim().ifBlank { emptyTitle }
+        val catImage = category.logo.trim().ifBlank {
+            category.items.firstOrNull { it.image.isNotBlank() }?.image.orEmpty()
+        }
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .clickable { selectedCategoryId = category.id },
+            color = PanelBg,
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(1.dp, BorderGreen)
         ) {
-            items(nonEmptyCategories, key = { it.id }) { category ->
-                val catTitle = category.title.trim().ifBlank { emptyTitle }
-                val catImage = category.logo.trim().ifBlank {
-                    category.items.firstOrNull { it.image.isNotBlank() }?.image.orEmpty()
-                }
-                Surface(
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
-                        .clickable { selectedCategoryId = category.id },
-                    color = PanelBg,
-                    shape = RoundedCornerShape(18.dp),
-                    border = BorderStroke(1.dp, BorderGreen)
-                ) {
-                                    Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(150.dp)
-                            .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)),
+                        .height(105.dp)
+                        .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         if (catImage.isNotBlank()) {
