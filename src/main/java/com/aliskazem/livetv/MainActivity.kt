@@ -5917,8 +5917,8 @@ val showUpdateBanner = updateConfig?.let { cfg ->
     }
 }
 
-    val showFullScreenPlayer = selectedChannel != null && !isMiniWindow
-
+    val showFullScreenPlayer = (selectedChannel != null && !isMiniWindow) ||
+    (activeMediaChannel != null && !isMediaMiniWindow)
     val serverOptions = remember(selectedChannel) {
         selectedChannel?.effectiveServers().orEmpty()
     }
@@ -6018,7 +6018,43 @@ val showUpdateBanner = updateConfig?.let { cfg ->
             overlayManager.dismiss()
         }
     }
+val mediaOverlayManager = remember(context, sharedExoPlayer) {
+    MediaOverlayPipManager(
+        context = context,
+        exoPlayer = sharedExoPlayer,
+        onExpandMedia = { mediaKey, title ->
+            isMediaMiniWindow = false
+            miniMediaKey = mediaKey
+            miniMediaTitle = title
+        },
+        onCloseOverlay = {
+            isMediaMiniWindow = false
+            miniMediaKey = null
+            miniMediaTitle = null
+        }
+    )
+}
 
+DisposableEffect(mediaOverlayManager) {
+    onDispose {
+        mediaOverlayManager.destroy()
+    }
+}
+
+LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChannel) {
+    val key = miniMediaKey
+    val title = miniMediaTitle
+    if (isMediaMiniWindow && key != null && title != null) {
+        if (!mediaOverlayManager.hasOverlayPermission()) {
+            mediaOverlayManager.requestOverlayPermission(activity)
+            isMediaMiniWindow = false
+        } else {
+            mediaOverlayManager.showMedia(mediaKey = key, title = title)
+        }
+    } else {
+        mediaOverlayManager.dismiss()
+    }
+}
     LaunchedEffect(sharedExoPlayer, isMuted) {
         sharedExoPlayer.volume = if (isMuted) 0f else 1f
     }
