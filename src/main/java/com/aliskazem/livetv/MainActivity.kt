@@ -4847,6 +4847,7 @@ private enum class MediaSettingsSubMenu {
 )
 @Composable
 private fun StandardMediaPlayerOverlay(
+    mediaKey: String,
     title: String,
     exoPlayer: androidx.media3.exoplayer.ExoPlayer,
     onBack: () -> Unit,
@@ -4870,7 +4871,35 @@ private fun StandardMediaPlayerOverlay(
     val context = LocalContext.current
     val activity = context as? Activity
     val window = activity?.window
+    var hasRestoredPosition by remember(mediaKey) { mutableStateOf(false) }
 
+    fun saveCurrentProgress() {
+        val pos = exoPlayer.currentPosition.coerceAtLeast(0L)
+        val dur = exoPlayer.duration.coerceAtLeast(0L)
+        PlaybackProgressStore.saveProgress(context, mediaKey, pos, dur)
+    }
+
+    DisposableEffect(exoPlayer, mediaKey) {
+        val listener = object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_READY && !hasRestoredPosition) {
+                    val savedPos = PlaybackProgressStore.getSavedPosition(context, mediaKey)
+                    val dur = exoPlayer.duration
+                    if (savedPos > 0L && (dur <= 0L || savedPos < dur - 3_000L)) {
+                        exoPlayer.seekTo(savedPos)
+                        currentPosMs = savedPos
+                    }
+                    hasRestoredPosition = true
+                }
+            }
+        }
+        exoPlayer.addListener(listener)
+        onDispose {
+            saveCurrentProgress()
+            exoPlayer.removeListener(listener)
+        }
+    }
+    
     DisposableEffect(window) {
         val insetsController = window?.let { w ->
             WindowCompat.getInsetsController(w, w.decorView)
@@ -4884,13 +4913,19 @@ private fun StandardMediaPlayerOverlay(
         }
     }
 
-    LaunchedEffect(exoPlayer) {
+        LaunchedEffect(exoPlayer, mediaKey) {
         exoPlayer.playbackParameters = androidx.media3.common.PlaybackParameters(selectedSpeed.speed)
+        var ticks = 0
         while (true) {
             isPlaying = exoPlayer.isPlaying
             currentPosMs = exoPlayer.currentPosition.coerceAtLeast(0L)
             val dur = exoPlayer.duration
             durationMs = if (dur > 0L) dur else 0L
+
+            ticks++
+            if (ticks % 6 == 0 && exoPlayer.isPlaying) { // كل 3 ثوانٍ تقريباً (6 * 500ms)
+                saveCurrentProgress()
+            }
             kotlinx.coroutines.delay(500L)
         }
     }
