@@ -5180,8 +5180,6 @@ private fun StandardMediaPlayerOverlay(
                                 fontWeight = FontWeight.Bold      
                         )
                     }
-                }
-
             if (showSettingsSheet) {
                 ModalBottomSheet(
                     onDismissRequest = {
