@@ -5008,7 +5008,12 @@ private fun StandardMediaPlayerOverlay(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier.weight(1f)
     ) {
-        IconButton(onClick = onBack) {
+                        IconButton(
+            onClick = {
+                saveCurrentProgress()
+                onBack()
+            }
+        ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "رجوع",
