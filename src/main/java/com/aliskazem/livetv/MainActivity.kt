@@ -5175,7 +5175,7 @@ private fun StandardMediaPlayerOverlay(
         modifier = Modifier.size(36.dp)
     ) {
         Icon(
-            imageVector = Icons.Rounded.PictureInPictureAlt,
+            imageVector = Icons.Default.PictureInPicture,
             contentDescription = null,
             tint = Color.White,
             modifier = Modifier.size(20.dp)
