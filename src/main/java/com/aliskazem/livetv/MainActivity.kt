@@ -244,9 +244,10 @@ fun RemoteMediaTabScreen(
     items: List<RemoteMediaCategory>,
     emptyTitle: String,
     emptySubtitle: String,
+    selectedCategoryId: String?,
+    onSelectCategory: (String?) -> Unit,
     onItemClick: (RemoteMediaEntry) -> Unit
 ) {
-    var selectedCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
     val nonEmptyCategories = remember(items) {
         items.filter { it.items.isNotEmpty() }
     }
@@ -305,7 +306,7 @@ fun RemoteMediaTabScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .clickable { selectedCategoryId = category.id },
+                .clickable { onSelectCategory(category.id) },
             color = PanelBg,
             shape = RoundedCornerShape(12.dp),
             border = BorderStroke(1.dp, BorderGreen)
