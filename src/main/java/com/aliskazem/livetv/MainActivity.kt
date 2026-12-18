@@ -4084,6 +4084,8 @@ private class SystemOverlayPipManager(
 }
 
 class MainActivity : ComponentActivity() {
+    private var isInPipMode by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
         super.onCreate(savedInstanceState)
