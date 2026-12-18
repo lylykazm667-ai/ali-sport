@@ -8661,15 +8661,14 @@ private fun CategoryChannelsGridView(
             )
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(bottom = 20.dp)
-        ) {
+        Spacer(modifier = Modifier.height(8.dp))
+LazyVerticalGrid(
+    columns = GridCells.Fixed(3),
+    modifier = Modifier.fillMaxSize(),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(10.dp),
+    contentPadding = PaddingValues(bottom = 84.dp)
+) {
             items(category.channels, key = { it.id }) { channel ->
                 val isSelected = selectedChannel?.id == channel.id
                 Column(
