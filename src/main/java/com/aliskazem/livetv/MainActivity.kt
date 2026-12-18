@@ -9403,3 +9403,11 @@ suspend fun fetchAllRemoteMediaData(): AllRemoteMediaData = withContext(Dispatch
         movies = movies
     )
 }
+fun enterPipMode(activity: Activity) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val params = PictureInPictureParams.Builder()
+            .setAspectRatio(Rational(16, 9))
+            .build()
+        activity.enterPictureInPictureMode(params)
+    }
+}
