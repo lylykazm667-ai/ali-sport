@@ -5181,7 +5181,6 @@ private fun StandardMediaPlayerOverlay(
                         )
                     }
                 }
-            }
 
             if (showSettingsSheet) {
                 ModalBottomSheet(
