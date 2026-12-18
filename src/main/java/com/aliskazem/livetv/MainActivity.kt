@@ -6515,79 +6515,81 @@ Row(
                                         isArabic = isArabic
                                     )
                                 }
-                                3 -> {
-                                    RemoteMediaTabScreen(
-                                        items = remoteMedia.highlights,
-                                        emptyTitle = if (isArabic) "لا توجد ملخصات حالياً" else "No highlights yet",
-                                        emptySubtitle = if (isArabic) "سيتم إضافة الملخصات قريباً" else "Highlights will be added soon",
-                                        onItemClick = { item ->
-                                            if (item.url.isNotBlank()) {
-                                                selectedChannelId = null
-                                                selectedServerIndex = 0
-                                                isMiniWindow = false
-                                                activeMediaChannel = item.toChannelItem(
-                                                    defaultBadge = if (isArabic) "ملخص" else "VOD"
-                                                )
-                                                applyScreenOrientationForMode(activity, isLandscapeStream = true)
-                                            }
-                                        }
-                                    )
-                                }
-                                4 -> {
-                                    RemoteMediaTabScreen(
-                                        items = remoteMedia.series,
-                                        emptyTitle = if (isArabic) "لا توجد مسلسلات حالياً" else "No series yet",
-                                        emptySubtitle = if (isArabic) "سيتم إضافة المسلسلات قريباً" else "Series will be added soon",
-                                        onItemClick = { item ->
-                                            if (item.url.isNotBlank()) {
-                                                selectedChannelId = null
-                                                selectedServerIndex = 0
-                                                isMiniWindow = false
-                                                activeMediaChannel = item.toChannelItem(
-                                                    defaultBadge = if (isArabic) "مسلسل" else "SERIES"
-                                                )
-                                                applyScreenOrientationForMode(activity, isLandscapeStream = true)
-                                            }
-                                        }
-                                    )
-                                }
-                                5 -> {
-                                    RemoteMediaTabScreen(
-                                        items = remoteMedia.movies,
-                                        emptyTitle = if (isArabic) "لا توجد أفلام حالياً" else "No movies yet",
-                                        emptySubtitle = if (isArabic) "سيتم إضافة الأفلام قريباً" else "Movies will be added soon",
-                                        onItemClick = { item ->
-                                            if (item.url.isNotBlank()) {
-                                                selectedChannelId = null
-                                                selectedServerIndex = 0
-                                                isMiniWindow = false
-                                                activeMediaChannel = item.toChannelItem(
-                                                    defaultBadge = if (isArabic) "فيلم" else "MOVIE"
-                                                )
-                                                applyScreenOrientationForMode(activity, isLandscapeStream = true)
-                                            }
-                                        }
-                                    )
-                                }
-                                    7 -> {
-    RemoteMediaTabScreen(
-        items = remoteMedia.games,
-        emptyTitle = if (isArabic) "لا توجد ألعاب حالياً" else "No games yet",
-        emptySubtitle = if (isArabic) "سيتم إضافة الألعاب قريباً" else "Games will be added soon",
-        onItemClick = { item ->
-            if (item.url.isNotBlank()) {
-                selectedChannelId = null
-                selectedServerIndex = 0
-                isMiniWindow = false
-                activeMediaChannel = item.toChannelItem(
-                    defaultBadge = if (isArabic) "لعبة" else "GAME"
-                )
-                applyScreenOrientationForMode(activity, isLandscapeStream = true)
-            }
+                                        3 -> {
+            RemoteMediaTabScreen(
+                items = remoteMedia.highlights,
+                emptyTitle = if (isArabic) "لا توجد ملخصات حالياً" else "No highlights yet",
+                emptySubtitle = if (isArabic) "سيتم إضافة الملخصات قريباً" else "Highlights will be added soon",
+                onItemClick = { item ->
+                    if (item.url.isNotBlank()) {
+                        selectedChannelId = null
+                        selectedServerIndex = 0
+                        isMiniWindow = false
+                        isMediaMiniWindow = false
+                        activeMediaChannel = item.toChannelItem(
+                            defaultBadge = if (isArabic) "ملخص" else "VOD"
+                        )
+                        applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                    }
+                }
+            )
+        }        4 -> {
+            RemoteMediaTabScreen(
+                items = remoteMedia.series,
+                emptyTitle = if (isArabic) "لا توجد مسلسلات حالياً" else "No series yet",
+                emptySubtitle = if (isArabic) "سيتم إضافة المسلسلات قريباً" else "Series will be added soon",
+                onItemClick = { item ->
+                    if (item.url.isNotBlank()) {
+                        selectedChannelId = null
+                        selectedServerIndex = 0
+                        isMiniWindow = false
+                        isMediaMiniWindow = false
+                        activeMediaChannel = item.toChannelItem(
+                            defaultBadge = if (isArabic) "مسلسل" else "SERIES"
+                        )
+                        applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                    }
+                }
+            )
         }
-    )
-}
-
+                                        5 -> {
+            RemoteMediaTabScreen(
+                items = remoteMedia.movies,
+                emptyTitle = if (isArabic) "لا توجد أفلام حالياً" else "No movies yet",
+                emptySubtitle = if (isArabic) "سيتم إضافة الأفلام قريباً" else "Movies will be added soon",
+                onItemClick = { item ->
+                    if (item.url.isNotBlank()) {
+                        selectedChannelId = null
+                        selectedServerIndex = 0
+                        isMiniWindow = false
+                        isMediaMiniWindow = false
+                        activeMediaChannel = item.toChannelItem(
+                            defaultBadge = if (isArabic) "فيلم" else "MOVIE"
+                        )
+                        applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                    }
+                }
+            )
+        }
+                                            7 -> {
+            RemoteMediaTabScreen(
+                items = remoteMedia.games,
+                emptyTitle = if (isArabic) "لا توجد ألعاب حالياً" else "No games yet",
+                emptySubtitle = if (isArabic) "سيتم إضافة الألعاب قريباً" else "Games will be added soon",
+                onItemClick = { item ->
+                    if (item.url.isNotBlank()) {
+                        selectedChannelId = null
+                        selectedServerIndex = 0
+                        isMiniWindow = false
+                        isMediaMiniWindow = false
+                        activeMediaChannel = item.toChannelItem(
+                            defaultBadge = if (isArabic) "لعبة" else "GAME"
+                        )
+                        applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                    }
+                }
+            )
+        }
                                 else -> {
                                     AccountsTabView(accounts = accounts)
                                 }
