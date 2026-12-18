@@ -7902,44 +7902,33 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
                                     val leagueLbl = translateCompetitionName(match.league, match.leagueCode, remoteConfig.extraLeagues, isArabic)
 
                                     Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(16.dp))
-                                            .background(PanelBg)
-                                            .border(1.dp, BorderGreen, RoundedCornerShape(16.dp))
-                                            .clickable { selectedMatchForDetails = match }
-                                            .padding(12.dp)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.SpaceBetween
-                                        ) {
-                                            Text(
-                                                text = leagueLbl,
-                                                color = TextMuted,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 11.sp,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-
-                                            Text(
-                                                text = statusBadge.label,
-                                                color = if (statusBadge.isLive) Color.White else SkyAccent,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 11.sp,
-                                                modifier = Modifier
-                                                    .clip(RoundedCornerShape(8.dp))
-                                                    .background(
-                                                        if (statusBadge.isLive) LiveRed else SkyAccent.copy(alpha = 0.15f)
-                                                    )
-                                                    .padding(horizontal = 9.dp, vertical = 4.dp)
-                                            )
-                                        }
-
-                                        Spacer(modifier = Modifier.height(10.dp))
-
+    modifier = Modifier
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(12.dp))
+        .background(PanelBg)
+        .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
+        .clickable { selectedMatchForDetails = match }
+        .padding(horizontal = 10.dp, vertical = 7.dp)
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = statusBadge.label,
+            color = if (statusBadge.isLive) Color.White else SkyAccent,
+            fontWeight = FontWeight.Bold,
+            fontSize = 10.sp,
+            modifier = Modifier
+                .clip(RoundedCornerShape(6.dp))
+                .background(
+                    if (statusBadge.isLive) LiveRed else SkyAccent.copy(alpha = 0.16f)
+                )
+                .padding(horizontal = 7.dp, vertical = 2.dp)
+        )
+    }
+    Spacer(modifier = Modifier.height(4.dp))
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             verticalAlignment = Alignment.CenterVertically,
