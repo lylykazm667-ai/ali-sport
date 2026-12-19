@@ -486,6 +486,7 @@ if (item.subtitle.isNotBlank()) {
         maxLines = 2
                     )
                 }
+                }
             }
         }
     }
