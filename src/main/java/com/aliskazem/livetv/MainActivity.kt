@@ -485,8 +485,6 @@ if (item.subtitle.isNotBlank()) {
         fontSize = 11.sp,
         maxLines = 2
                     )
-                }
-                }
             }
         }
     }
