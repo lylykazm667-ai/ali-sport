@@ -4294,15 +4294,29 @@ private class MediaOverlayPipManager(
         lifecycleRegistry.currentState = Lifecycle.State.STARTED
         lifecycleRegistry.currentState = Lifecycle.State.RESUMED
                             try {
-                windowManager.addView(view, params)
-                overlayView = view
-                layoutParams = params
-                exoPlayer.playWhenReady = true
-                if (exoPlayer.playbackState == Player.STATE_IDLE && exoPlayer.currentMediaItem != null) {
-    exoPlayer.prepare()
-}
-                exoPlayer.play()
-            } catch (_: Exception) {
+    windowManager.addView(view, params)
+    overlayView = view
+    layoutParams = params
+
+    view.post {
+        overlayPlayerView?.let { pv ->
+            pv.player = null
+            pv.player = exoPlayer
+        }
+        exoPlayer.clearVideoSurface()
+        overlayPlayerView?.videoSurfaceView?.let { surfaceView ->
+            when (surfaceView) {
+                is android.view.SurfaceView -> exoPlayer.setVideoSurfaceView(surfaceView)
+                is android.view.TextureView -> exoPlayer.setVideoTextureView(surfaceView)
+            }
+        }
+        exoPlayer.playWhenReady = true
+        if (exoPlayer.playbackState == Player.STATE_IDLE && exoPlayer.currentMediaItem != null) {
+            exoPlayer.prepare()
+        }
+        exoPlayer.play()
+    }
+} catch (_: Exception) {
             }
     }
 
