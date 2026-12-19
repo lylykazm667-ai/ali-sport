@@ -4107,6 +4107,7 @@ private class MediaOverlayPipManager(
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private var overlayView: ComposeView? = null
     private var layoutParams: WindowManager.LayoutParams? = null
+    private var overlayPlayerView: PlayerView? = null
 
     private var currentMediaKey by mutableStateOf<String?>(null)
     private var currentMediaTitle by mutableStateOf<String?>(null)
@@ -4140,8 +4141,14 @@ private class MediaOverlayPipManager(
         currentMediaKey = mediaKey
         currentMediaTitle = title
         if (overlayView != null) {
-            return
-        }
+    overlayPlayerView?.post {
+        overlayPlayerView?.player = null
+        overlayPlayerView?.player = exoPlayer
+        exoPlayer.playWhenReady = true
+        exoPlayer.play()
+    }
+    return
+}
         val typeFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         } else {
@@ -4193,15 +4200,24 @@ private class MediaOverlayPipManager(
                     AndroidView(
                         factory = { ctx ->
                             PlayerView(ctx).apply {
-                                player = exoPlayer
-                                useController = false
-                                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
-                            }
+    setShutterBackgroundColor(android.graphics.Color.BLACK)
+    setKeepContentOnPlayerReset(true)
+    player = exoPlayer
+    useController = false
+    resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
+    overlayPlayerView = this
+}
                         },
                         update = { pv ->
-                            pv.player = exoPlayer
-                            pv.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
-                        },
+    overlayPlayerView = pv
+    pv.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
+    pv.post {
+        pv.player = null
+        pv.player = exoPlayer
+        exoPlayer.playWhenReady = true
+        exoPlayer.play()
+    }
+},
                         modifier = Modifier.fillMaxSize()
                     )
 
@@ -4274,15 +4290,23 @@ private class MediaOverlayPipManager(
 
         lifecycleRegistry.currentState = Lifecycle.State.STARTED
         lifecycleRegistry.currentState = Lifecycle.State.RESUMED
-        try {
+                try {
             windowManager.addView(view, params)
             overlayView = view
             layoutParams = params
+            view.postDelayed({
+                overlayPlayerView?.player = null
+                overlayPlayerView?.player = exoPlayer
+                exoPlayer.playWhenReady = true
+                exoPlayer.play()
+            }, 180L)
         } catch (_: Exception) {
         }
     }
 
     fun dismiss() {
+        overlayPlayerView?.player = null
+        overlayPlayerView = null
         val v = overlayView
         if (v != null) {
             try {
