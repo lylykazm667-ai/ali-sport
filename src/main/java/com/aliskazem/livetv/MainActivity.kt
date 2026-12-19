@@ -467,10 +467,11 @@ Text(
     text = item.title,
     color = Color.White,
     fontWeight = FontWeight.Bold,
-    fontSize = 9.5f.sp,
-    lineHeight = 12.sp,
+    fontSize = 10.5.sp,
+    lineHeight = 14.sp,
     maxLines = 2,
     softWrap = true,
+    overflow = TextOverflow.Ellipsis,
     textAlign = TextAlign.Center,
     modifier = Modifier
         .fillMaxWidth()
