@@ -6254,12 +6254,13 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
             durationMs = dur
         )
     }
-    miniMediaKey = mediaKey
-    miniMediaTitle = activeMedia.name
-    isMiniWindow = false
-    isMediaMiniWindow = true
-    activeMediaChannel = null
-    applyScreenOrientationForMode(activity, isLandscapeStream = false)
+        miniMediaChannel = activeMedia
+        miniMediaKey = mediaKey
+        miniMediaTitle = activeMedia.name
+        isMiniWindow = false
+        isMediaMiniWindow = true
+        activeMediaChannel = null
+        applyScreenOrientationForMode(activity, isLandscapeStream = false)
             }
         )
     } else {
