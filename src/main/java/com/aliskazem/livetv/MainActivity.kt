@@ -4316,7 +4316,7 @@ private class MediaOverlayPipManager(
             } catch (_: Exception) {
             }
             overlayView = null
-            layoutP arams = null
+            layoutParams = null
         }
         currentMediaKey = null
         currentMediaTitle = null
