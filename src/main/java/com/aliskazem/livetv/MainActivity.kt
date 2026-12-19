@@ -4201,25 +4201,28 @@ private class MediaOverlayPipManager(
                         }
                 ) {
                             AndroidView(
-            factory = { ctx ->
-                PlayerView(ctx).apply {
-                    setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
-                    setKeepContentOnPlayerReset(true)
-                    useController = false
-                    resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
-                    player = exoPlayer
-                    overlayPlayerView = this
-                }
-            },
-            update = { pv ->
-                overlayPlayerView = pv
-                pv.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
-                if (pv.player !== exoPlayer) {
-                    pv.player = exoPlayer
-                }
-            },
-            modifier = Modifier.fillMaxSize()
-        )
+    factory = { ctx ->
+        PlayerView(ctx).apply {
+            setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
+            setKeepContentOnPlayerReset(true)
+            useController = false
+            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
+            (videoSurfaceView as? android.view.TextureView)?.isOpaque = false
+            player = exoPlayer
+            overlayPlayerView = this
+        }
+    },
+    update = { pv ->
+        overlayPlayerView = pv
+        pv.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
+        (pv.videoSurfaceView as? android.view.TextureView)?.isOpaque = false
+        if (pv.player !== exoPlayer) {
+            pv.player = null
+            pv.player = exoPlayer
+        }
+    },
+    modifier = Modifier.fillMaxSize()
+)
 
                     Row(
                         modifier = Modifier
