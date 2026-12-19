@@ -340,25 +340,24 @@ fun RemoteMediaTabScreen(
                         }
                     }
                         Spacer(modifier = Modifier.height(10.dp))
-                                Text(
-            text = catTitle,
-            color = Color.White,
-            fontWeight = FontWeight.Bold,
-            fontSize = 9.5f.sp,
-            lineHeight = 12.sp,
-            maxLines = 2,
-            softWrap = true,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 2.dp, vertical = 4.dp)
-        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = "${category.items.size}",
-                            color = Color(0xFF9FB2D4),
-                            fontSize = 12.sp
+Text(
+    text = catTitle,
+    color = Color.White,
+    fontWeight = FontWeight.Bold,
+    fontSize = 9.5f.sp,
+    lineHeight = 12.sp,
+    maxLines = 3,
+    softWrap = true,
+    textAlign = TextAlign.Center,
+    modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 2.dp, vertical = 4.dp)
+)
+Spacer(modifier = Modifier.height(2.dp))
+Text(
+    text = "${category.items.size}",
+    color = Color(0xFFFFB2D4),
+    fontSize = 12.sp
                         )
                     }
                 }
