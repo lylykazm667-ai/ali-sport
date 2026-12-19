@@ -70,11 +70,11 @@
       "servers": [
         { "url": "https://12iptv.s3.us-east-1.amazonaws.com/bein1/720p/manifest.m3u8", "active": true },
         { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7256", "active": true },
-        { "url": "https://a13.kora-plus.li/live/b1.m3u8?token=ybE6ZtWDiZhCkBCxJHrrYTGsc9c&exp=1797704817", "active": true },
+        { "url": "https://a12.kora-plus.li/live/b1.m3u8?token=8Gztl38zB79ZJcw3GTNPs0GMgZ8&exp=1797710067", "active": true },
         { "url": "https://cp11.adabmedia.com/hls2/bein1.m3u8", "active": true },
         { "url": "https://aid23.aidatanet.cfd/alwan4k/zmkrddoucepi/index.html", "active": true },
         { "url": "https://fas16.fastsuperai.cyou/pages/tafnphfwvcxc/index.html", "active": true },
-        { "url": "https://a11.kora-plus.li/live/alwan1.m3u8?token=trS0vGJKAYAo5D5-Z8mQtXSH7sk&exp=1797704908", "active": true },
+        { "url": "https://a13.kora-plus.li/live/alwan1.m3u8?token=LlPi27M6SJ8PhLzs-D4O-Wj5eGw&exp=1797710085", "active": true },
         { "url": "https://cdn.ylpkooralive.online/cdn/edge/live3/video-720p50.m3u8", "active": true },
         { "url": "http://iptv.nextnet.krd:25461/nextnet/3738/167", "active": true },
         { "url": "http://iptv.nextnet.krd:25461/nextnet/3738/4364", "active": true },
