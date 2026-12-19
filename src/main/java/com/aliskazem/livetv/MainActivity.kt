@@ -4283,14 +4283,6 @@ private class MediaOverlayPipManager(
     windowManager.addView(view, params)
     overlayView = view
     layoutParams = params
-
-                view.post {
-                overlayPlayerView?.let { pv ->
-                    pv.setKeepContentOnPlayerReset(true)
-                    if (pv.player !== exoPlayer) {
-                        pv.player = exoPlayer
-                    }
-                }
                 exoPlayer.playWhenReady = true
                 if (exoPlayer.playbackState == Player.STATE_IDLE && exoPlayer.currentMediaItem != null) {
                     exoPlayer.prepare()
@@ -4302,8 +4294,6 @@ private class MediaOverlayPipManager(
     }
 
     fun dismiss() {
-        overlayPlayerView?.player = null
-        overlayPlayerView = null
         val v = overlayView
         if (v != null) {
             try {
