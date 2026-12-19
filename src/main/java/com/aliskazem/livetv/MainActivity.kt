@@ -6089,11 +6089,15 @@ val mediaOverlayManager = remember(context, sharedExoPlayer) {
     MediaOverlayPipManager(
         context = context,
         exoPlayer = sharedExoPlayer,
-        onExpandMedia = { mediaKey, title ->
-            isMediaMiniWindow = false
-            miniMediaKey = mediaKey
-            miniMediaTitle = title
-        },
+                    onExpandMedia = { mediaKey, title ->
+                isMediaMiniWindow = false
+                miniMediaKey = mediaKey
+                miniMediaTitle = title
+                activeMediaChannel = miniMediaChannel
+                if (miniMediaChannel != null) {
+                    applyScreenOrientationForMode(activity, isLandscapeStream = true)
+                }
+            },
         onCloseOverlay = {
             isMediaMiniWindow = false
             miniMediaKey = null
