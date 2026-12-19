@@ -4293,18 +4293,17 @@ private class MediaOverlayPipManager(
 
         lifecycleRegistry.currentState = Lifecycle.State.STARTED
         lifecycleRegistry.currentState = Lifecycle.State.RESUMED
-                try {
-            windowManager.addView(view, params)
-            overlayView = view
-            layoutParams = params
-            view.postDelayed({
-                overlayPlayerView?.player = null
-                overlayPlayerView?.player = exoPlayer
+                            try {
+                windowManager.addView(view, params)
+                overlayView = view
+                layoutParams = params
                 exoPlayer.playWhenReady = true
+                if (exoPlayer.playbackState == Player.STATE_IDLE && exoPlayer.currentMediaItem != null) {
+    exoPlayer.prepare()
+}
                 exoPlayer.play()
-            }, 180L)
-        } catch (_: Exception) {
-        }
+            } catch (_: Exception) {
+            }
     }
 
     fun dismiss() {
@@ -4317,7 +4316,7 @@ private class MediaOverlayPipManager(
             } catch (_: Exception) {
             }
             overlayView = null
-            layoutParams = null
+            layoutP arams = null
         }
         currentMediaKey = null
         currentMediaTitle = null
