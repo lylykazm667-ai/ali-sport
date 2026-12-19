@@ -6549,7 +6549,7 @@ onSelectCategory = { selectedHighlightCategoryId = it },
                         activeMediaChannel = item.toChannelItem(
                             defaultBadge = if (isArabic) "ملخص" else "VOD"
                         )
-                        applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                        applyScreenOrientationForMode(activity, isLandscapeStream = true)
                     }
                 }
             )
@@ -6569,7 +6569,7 @@ onSelectCategory = { selectedSeriesCategoryId = it },
                         activeMediaChannel = item.toChannelItem(
                             defaultBadge = if (isArabic) "مسلسل" else "SERIES"
                         )
-                        applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                        applyScreenOrientationForMode(activity, isLandscapeStream = true)
                     }
                 }
             )
@@ -6590,7 +6590,7 @@ onSelectCategory = { selectedMoviesCategoryId = it },
                         activeMediaChannel = item.toChannelItem(
                             defaultBadge = if (isArabic) "فيلم" else "MOVIE"
                         )
-                        applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                        applyScreenOrientationForMode(activity, isLandscapeStream = true)
                     }
                 }
             )
@@ -6611,7 +6611,7 @@ onSelectCategory = { selectedGamesCategoryId = it },
                         activeMediaChannel = item.toChannelItem(
                             defaultBadge = if (isArabic) "لعبة" else "GAME"
                         )
-                        applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                        applyScreenOrientationForMode(activity, isLandscapeStream = true)
                     }
                 }
             )
