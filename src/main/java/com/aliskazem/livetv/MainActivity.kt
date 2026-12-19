@@ -6084,7 +6084,7 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
         sharedExoPlayer.volume = if (isMuted) 0f else 1f
     }
 
-        LaunchedEffect(activeStreamUrl, reloadNonce, remoteConfig) {
+        LaunchedEffect(activeStreamUrl, reloadNonce) {
     if (!activeStreamUrl.isNullOrBlank()) {
         val customSource = buildCustomMediaSourceForNewFormats(
             context = context,
