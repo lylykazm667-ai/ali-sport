@@ -472,20 +472,18 @@ fun RemoteMediaTabScreen(
     lineHeight = 12.sp,
     maxLines = 2,
     softWrap = true,
-    overflow = TextOverflow.Ellipsis,
     textAlign = TextAlign.Center,
     modifier = Modifier
         .fillMaxWidth()
         .padding(horizontal = 4.dp)
 )
-                if (item.subtitle.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = item.subtitle,
-                        color = Color(0xFFFFB2D4),
-                        fontSize = 11.sp,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+if (item.subtitle.isNotBlank()) {
+    Spacer(modifier = Modifier.height(4.dp))
+    Text(
+        text = item.subtitle,
+        color = Color(0xFFFFB2D4),
+        fontSize = 11.sp,
+        maxLines = 2
                  )       
                 }
             }
