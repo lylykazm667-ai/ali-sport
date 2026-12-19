@@ -4111,8 +4111,6 @@ private class MediaOverlayPipManager(
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private var overlayView: ComposeView? = null
     private var layoutParams: WindowManager.LayoutParams? = null
-    private var overlayPlayerView: PlayerView? = null
-
     private var currentMediaKey by mutableStateOf<String?>(null)
     private var currentMediaTitle by mutableStateOf<String?>(null)
 
