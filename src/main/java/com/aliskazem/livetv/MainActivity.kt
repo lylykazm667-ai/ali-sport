@@ -6242,24 +6242,22 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                 applyScreenOrientationForMode(activity, isLandscapeStream = false)
             },
             onEnterPip = {
-                applyScreenOrientationForMode(activity, isLandscapeStream = false)
-                val pos = sharedExoPlayer.currentPosition.coerceAtLeast(0L)
-                val dur = sharedExoPlayer.duration.coerceAtLeast(0L)
-                if (pos > 0L && dur > 0L) {
-                    PlaybackProgressStore.saveProgress(
-                        context = context,
-                        key = mediaKey,
-                        positionMs = pos,
-                        durationMs = dur
-                    )
-                }
-                miniMediaKey = mediaKey
-                miniMediaTitle = activeMedia.name
-                isMiniWindow = false
-                isMediaMiniWindow = true
-                sharedExoPlayer.playWhenReady = true
-                sharedExoPlayer.play()
-                activeMediaChannel = null
+    val pos = sharedExoPlayer.currentPosition.coerceAtLeast(0L)
+    val dur = sharedExoPlayer.duration.coerceAtLeast(0L)
+    if (pos > 0L && dur > 0L) {
+        PlaybackProgressStore.saveProgress(
+            context = context,
+            key = mediaKey,
+            positionMs = pos,
+            durationMs = dur
+        )
+    }
+    miniMediaKey = mediaKey
+    miniMediaTitle = activeMedia.name
+    isMiniWindow = false
+    isMediaMiniWindow = true
+    activeMediaChannel = null
+    applyScreenOrientationForMode(activity, isLandscapeStream = false)
             }
         )
     } else {
