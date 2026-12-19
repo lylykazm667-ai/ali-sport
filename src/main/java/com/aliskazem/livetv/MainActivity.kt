@@ -5860,6 +5860,7 @@ fun AliKazemSportApp(
     var isMediaMiniWindow by remember { mutableStateOf(false) }
     var miniMediaKey by remember { mutableStateOf<String?>(null) }
     var miniMediaTitle by remember { mutableStateOf<String?>(null) }
+    var miniMediaChannel by remember { mutableStateOf<ChannelItem?>(null) }
     var isMuted by remember { mutableStateOf(false) }
     var scaleMode by remember { mutableStateOf(PlayerScaleMode.STRETCH) }
     var reloadNonce by remember { mutableIntStateOf(0) }
