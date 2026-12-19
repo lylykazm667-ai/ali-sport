@@ -4299,24 +4299,19 @@ private class MediaOverlayPipManager(
     overlayView = view
     layoutParams = params
 
-    view.post {
-        overlayPlayerView?.let { pv ->
-            pv.player = null
-            pv.player = exoPlayer
-        }
-        exoPlayer.clearVideoSurface()
-        overlayPlayerView?.videoSurfaceView?.let { surfaceView ->
-            when (surfaceView) {
-                is android.view.SurfaceView -> exoPlayer.setVideoSurfaceView(surfaceView)
-                is android.view.TextureView -> exoPlayer.setVideoTextureView(surfaceView)
+                view.post {
+                overlayPlayerView?.let { pv ->
+                    pv.setKeepContentOnPlayerReset(true)
+                    if (pv.player !== exoPlayer) {
+                        pv.player = exoPlayer
+                    }
+                }
+                exoPlayer.playWhenReady = true
+                if (exoPlayer.playbackState == Player.STATE_IDLE && exoPlayer.currentMediaItem != null) {
+                    exoPlayer.prepare()
+                }
+                exoPlayer.play()
             }
-        }
-        exoPlayer.playWhenReady = true
-        if (exoPlayer.playbackState == Player.STATE_IDLE && exoPlayer.currentMediaItem != null) {
-            exoPlayer.prepare()
-        }
-        exoPlayer.play()
-    }
 } catch (_: Exception) {
             }
     }
