@@ -4142,17 +4142,13 @@ private class MediaOverlayPipManager(
     }
 
     fun showMedia(mediaKey: String, title: String) {
-        currentMediaKey = mediaKey
-        currentMediaTitle = title
-        if (overlayView != null) {
-    overlayPlayerView?.post {
-        overlayPlayerView?.player = null
-        overlayPlayerView?.player = exoPlayer
+    currentMediaKey = mediaKey
+    currentMediaTitle = title
+    if (overlayView != null) {
         exoPlayer.playWhenReady = true
         exoPlayer.play()
+        return
     }
-    return
-}
         val typeFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         } else {
