@@ -344,15 +344,15 @@ fun RemoteMediaTabScreen(
             text = catTitle,
             color = Color.White,
             fontWeight = FontWeight.Bold,
-            fontSize = 11.sp,
-            lineHeight = 14.sp,
+            fontSize = 9.5f.sp,
+            lineHeight = 12.sp,
             maxLines = 2,
             softWrap = true,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 4.dp, vertical = 6.dp)
+                .padding(horizontal = 2.dp, vertical = 4.dp)
         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
@@ -465,13 +465,19 @@ fun RemoteMediaTabScreen(
                     }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = item.title,
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
+    text = item.title,
+    color = Color.White,
+    fontWeight = FontWeight.Bold,
+    fontSize = 9.5f.sp,
+    lineHeight = 12.sp,
+    maxLines = 2,
+    softWrap = true,
+    overflow = TextOverflow.Ellipsis,
+    textAlign = TextAlign.Center,
+    modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 4.dp)
+)
                 if (item.subtitle.isNotBlank()) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
