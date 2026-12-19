@@ -6099,9 +6099,13 @@ val mediaOverlayManager = remember(context, sharedExoPlayer) {
                 }
             },
         onCloseOverlay = {
-            isMediaMiniWindow = false
-            miniMediaKey = null
-            miniMediaTitle = null
+    isMediaMiniWindow = false
+    miniMediaKey = null
+    miniMediaTitle = null
+    miniMediaChannel = null
+    if (activeMediaChannel == null && selectedChannelId == null) {
+        sharedExoPlayer.pause()
+    }
         }
     )
 }
