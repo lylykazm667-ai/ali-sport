@@ -3,14 +3,14 @@
     {
       "id": "turkish_movies",
       "title": "أفلام تركية",
-      "logo": "YOUR_RAW_BASE_URL/Turkey.png",
+      "logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/movies_images/Turkey.png",
       "items": [
         {
           "id": "sword_of_justice_2019",
           "title": "سيف العدالة",
           "subtitle": "2019",
           "badge": "",
-          "image": "YOUR_RAW_BASE_URL/sword_of_Justice.png",
+          "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/movies_images/sword_of_Justice.png",
           "url": "https://strm9.uqload.vc/hls2/02/01022/4y49iit41qou_n/index-v1-a1.m3u8?t=AWOr1gB_K7bCJ0Eye5gXlR3UYjlRDDH2a8UdwoUnsDc&s=1797804605&e=14400&v=9466788&i=169.224&sp=0",
           "landscape": false
         }
