@@ -65,7 +65,7 @@
     {
       "id": "bein-1",
       "name": "beIN Sport 1",
-      "url": "https://12iptv.s3.us-east-1.amazonaws.com/bein1/720p/manifest.m3u8",
+      "url": "https://20iptv.s3.us-east-1.amazonaws.com/bein1/720p/manifest.m3u8",
       "backupUrl": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7256",
       "servers": [
         { "url": "https://12iptv.s3.us-east-1.amazonaws.com/bein1/720p/manifest.m3u8", "active": true },
@@ -73,12 +73,12 @@
         { "url": "https://a11.kora-plus.li/live/b1.m3u8?token=v9NlOiWKTZaIJRlIMYT8et1zvRA&exp=1797796019", "active": true },
         { "url": "https://cp11.adabmedia.com/hls2/bein1.m3u8", "active": true },
         { "url": "https://pix23.pixelraven.shop/alwan4k/zmkrddoucepi/index.html", "active": true },
-        { "url": "https://kantrysteakd.mahrezs6251.store/live/ad4/index.m3u8", "active": true },
+        { "url": "https://12iptv.s3.us-east-1.amazonaws.com/bein1/720p/manifest.m3u8", "active": true },
         { "url": "https://stream-eu.primevideodelivery.one/live/ahmedseyamgaza/index.m3u8?cookieCheck=1", "active": true },
         { "url": "https://cdn.ylpkooralive.online/cdn/edge/live3/video-720p50.m3u8", "active": true },
         { "url": "http://iptv.nextnet.krd:25461/nextnet/3738/167", "active": true },
         { "url": "http://iptv.nextnet.krd:25461/nextnet/3738/4364", "active": true },
-        { "url": "https://ightateakyro.mahrezs6251.store/live/ad3/index.m3u8", "active": true },
+        { "url": "https://a16.kora-plus.li/live/alwan1.m3u8?token=RbsA6Uu_-i7gwNpAvVw1XNtEMyY&exp=1797797003", "active": true },
         { "url": "https://stream-eu.primevideodelivery.one/live/ahmedseyamgaza/index.m3u8", "active": true },
         { "url": "http://iptv.nextnet.krd:25461/nextnet/3738/4690", "active": true }
       ],
