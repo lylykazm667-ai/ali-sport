@@ -507,10 +507,10 @@
         {
   "id": "adb-1",
   "name": "Abu Dhabi Premium 1",
-  "url": "https://a.nel.cloudflare.com/report/v4?s=mBHHjMtK4mOKwYge3UZZl%2BZxOyeg3jTp0jBiEBa9%2Bxk3VT2FL8KynDsrc%2BY%2BkcFihDsWGE%2FikkRu%2FtfkHY4yBeuG6g48rI%2FRX%2BhC5c4cmKFLk2MHhaehMNi13I5x4ytJy93I5hYl%2BSQ%3D",
+  "url": "https://int23.integrationhub.cyou/pages/ykxrxnnlcbxb/index.html",
   "backupUrl": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290560.m3u8",
   "servers": [
-    { "url": "https://a.nel.cloudflare.com/report/v4?s=mBHHjMtK4mOKwYge3UZZl%2BZxOyeg3jTp0jBiEBa9%2Bxk3VT2FL8KynDsrc%2BY%2BkcFihDsWGE%2FikkRu%2FtfkHY4yBeuG6g48rI%2FRX%2BhC5c4cmKFLk2MHhaehMNi13I5x4ytJy93I5hYl%2BSQ%3D", "active": true },
+    { "url": "https://int23.integrationhub.cyou/pages/ykxrxnnlcbxb/index.html", "active": true },
     { "url": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290560.m3u8", "active": true }
   ],
   "logoAssetName": "adb1",
