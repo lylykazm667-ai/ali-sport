@@ -1,10 +1,23 @@
 {
-  "sections": [
+  "categories": [
     {
-      "id": "featured_series",
-      "title": "مسلسلات مميزة",
-      "logo": "",
-      "items": []
+      "id": "turkish_movies",
+      "name": "افلام تركيا",
+      "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/movies_images/Turkey.png"
+    }
+  ],
+  "movies": [
+    {
+      "id": "sword_of_justice_2019",
+      "title": "سيف العدالة",
+      "category": "افلام تركيا",
+      "category_id": "turkish_movies",
+      "year": 2019,
+      "poster": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/movies_images/sword_of_Justice.png",
+      "url": "https://strm9.uqload.vc/hls2/02/01022/4y49iit41qou_n/index-v1-a1.m3u8?t=AWOr1gB_K7bCJ0Eye5gXlR3UYjlRDDH2a8UdwoUnsDc&s=1797804605&e=14400&v=9466788&i=169.224&sp=0",
+      "headers": {
+        "Referer": "https://uqload.vc/"
+      }
     }
   ]
 }
