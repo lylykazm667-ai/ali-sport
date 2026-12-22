@@ -589,7 +589,7 @@ if (downloadableUrl.isNotBlank()) {
             border = BorderStroke(1.dp, SkyAccent)
         ) {
             Text(
-                text = "↓",
+                text = "⬇",
                 color = Color.White,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.ExtraBold,
