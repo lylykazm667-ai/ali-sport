@@ -5269,7 +5269,7 @@ private fun StandardMediaPlayerOverlay(
                     }
                     hasRestoredPosition = true
                 }
-
+            }
             override fun onIsPlayingChanged(playing: Boolean) {
                 isPlaying = playing
                 if (playing) isBuffering = false
