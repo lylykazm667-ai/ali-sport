@@ -9705,7 +9705,24 @@ private fun parseRemoteMediaEntry(obj: JSONObject?): RemoteMediaEntry? {
     val url = obj.optString("url", "").trim()
     val landscape = obj.optBoolean("landscape", true)
 
-    if (title.isBlank() && url.isBlank()) return null
+    val episodesList = mutableListOf<EpisodeEntry>()
+    val epArr = obj.optJSONArray("episodes")
+    if (epArr != null) {
+        for (i in 0 until epArr.length()) {
+            val epObj = epArr.optJSONObject(i) ?: continue
+            val epUrl = epObj.optString("url", "").trim()
+            if (epUrl.isBlank()) continue
+            episodesList.add(
+                EpisodeEntry(
+                    episode = epObj.optInt("episode", i + 1),
+                    title = epObj.optString("title", "الحلقة ${i + 1}").trim(),
+                    url = epUrl
+                )
+            )
+        }
+    }
+
+    if (title.isBlank() && url.isBlank() && episodesList.isEmpty()) return null
 
     return RemoteMediaEntry(
         id = id,
@@ -9714,7 +9731,8 @@ private fun parseRemoteMediaEntry(obj: JSONObject?): RemoteMediaEntry? {
         badge = badge,
         image = image,
         url = url,
-        landscape = landscape
+        landscape = landscape,
+        episodes = episodesList
     )
 }
 private fun parseRemoteMediaCategories(rawText: String): List<RemoteMediaCategory> {
