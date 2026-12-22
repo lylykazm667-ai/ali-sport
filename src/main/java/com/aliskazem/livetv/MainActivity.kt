@@ -333,7 +333,7 @@ fun RemoteMediaTabScreen(
     val nonEmptyCategories = remember(items) {
         items.filter { it.items.isNotEmpty() }
     }
-
+var selectedSeriesForEpisodes by remember { mutableStateOf<RemoteMediaEntry?>(null) }
     if (nonEmptyCategories.isEmpty()) {
         Box(
             modifier = Modifier
