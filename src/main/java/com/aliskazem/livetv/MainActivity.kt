@@ -6087,6 +6087,8 @@ fun AliKazemSportApp(
     var selectedSeriesCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedMoviesCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedGamesCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedTheme by remember { mutableStateOf(AppSettingsStore.themeColor(context)) }
+    var downloads by remember { mutableStateOf(AppSettingsStore.loadDownloads(context)) }
 
     BackHandler(enabled = true) {
         when {
