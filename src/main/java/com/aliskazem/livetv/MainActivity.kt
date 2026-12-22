@@ -6690,15 +6690,17 @@ onSelectCategory = { selectedHighlightCategoryId = it },
                 selectedCategoryId = selectedSeriesCategoryId,
 onSelectCategory = { selectedSeriesCategoryId = it },
                 onItemClick = { item ->
-                    if (item.url.isNotBlank()) {
-                        selectedChannelId = null
-                        selectedServerIndex = 0
-                        isMiniWindow = false
-                        isMediaMiniWindow = false
-                        activeMediaChannel = item.toChannelItem(
-                            defaultBadge = if (isArabic) "مسلسل" else "SERIES"
-                        )
-                        applyScreenOrientationForMode(activity, isLandscapeStream = true)
+    val targetUrl = item.url.ifBlank { item.episodes.firstOrNull()?.url.orEmpty() }
+    if (targetUrl.isNotBlank()) {
+        val playableItem = if (item.url.isBlank()) item.copy(url = targetUrl) else item
+        selectedChannelId = null
+        selectedServerIndex = 0
+        isMiniWindow = false
+        isMediaMiniWindow = false
+        activeMediaChannel = playableItem.toChannelItem(
+            defaultBadge = if (isArabic) "مسلسل" else "SERIES"
+        )
+        applyScreenOrientationForMode(activity, isLandscapeStream = playableItem.landscape)
                     }
                 }
             )
