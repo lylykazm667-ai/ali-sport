@@ -580,8 +580,7 @@ if (item.subtitle.isNotBlank()) {
 }
         }
     }
-} 
-    selectedSeriesForEpisodes?.let { seriesItem ->
+        selectedSeriesForEpisodes?.let { seriesItem ->
         SeriesEpisodesDialog(
             series = seriesItem,
             onSelectEpisode = { ep, seriesTitle ->
@@ -600,6 +599,8 @@ if (item.subtitle.isNotBlank()) {
             onDismiss = { selectedSeriesForEpisodes = null }
         )
     }
+} 
+
 fun RemoteMediaEntry.toChannelItem(defaultBadge: String): ChannelItem {
     val safeId = id.ifBlank { "media_${title.hashCode()}_${url.hashCode()}" }
     val safeName = title.ifBlank { subtitle.ifBlank { "Media" } }
