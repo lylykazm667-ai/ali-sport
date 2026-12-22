@@ -44,7 +44,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -580,24 +579,23 @@ if (item.subtitle.isNotBlank()) {
 val downloadableUrl = item.url.ifBlank { item.episodes.firstOrNull()?.url.orEmpty() }
 if (downloadableUrl.isNotBlank()) {
     Spacer(modifier = Modifier.height(6.dp))
-    Surface(
-        modifier = Modifier
-            .padding(bottom = 8.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .clickable { onDownloadClick(item.copy(url = downloadableUrl)) },
-        color = SkyAccent.copy(alpha = 0.22f),
-        shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.dp, SkyAccent)
-        ) {
-        Icon(
-            imageVector = Icons.Rounded.Download,
-            contentDescription = "تحميل",
-            tint = Color.White,
+            Surface(
             modifier = Modifier
-                .size(16.dp)
-                .padding(3.dp)
-        )
-    }
+                .padding(bottom = 8.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .clickable { onDownloadClick(item.copy(url = downloadableUrl)) },
+            color = SkyAccent.copy(alpha = 0.22f),
+            shape = RoundedCornerShape(8.dp),
+            border = BorderStroke(1.dp, SkyAccent)
+        ) {
+            Text(
+                text = "↓",
+                color = Color.White,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+            )
+        }
 }
             }
         }
