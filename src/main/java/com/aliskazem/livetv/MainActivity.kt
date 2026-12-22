@@ -580,6 +580,25 @@ if (item.subtitle.isNotBlank()) {
 }
         }
     }
+} 
+    selectedSeriesForEpisodes?.let { seriesItem ->
+        SeriesEpisodesDialog(
+            series = seriesItem,
+            onSelectEpisode = { ep, seriesTitle ->
+                val episodeEntry = RemoteMediaEntry(
+                    id = "${seriesItem.id}_ep_${ep.episode}",
+                    title = "$seriesTitle - ${ep.title}",
+                    subtitle = seriesTitle,
+                    badge = "EP ${ep.episode}",
+                    image = seriesItem.image,
+                    url = ep.url,
+                    landscape = seriesItem.landscape
+                )
+                onItemClick(episodeEntry)
+            },
+            onDismiss = { selectedSeriesForEpisodes = null }
+        )
+    }
 }
 
 fun RemoteMediaEntry.toChannelItem(defaultBadge: String): ChannelItem {
