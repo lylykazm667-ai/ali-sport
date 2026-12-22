@@ -9910,28 +9910,36 @@ private fun parseRemoteMediaCategories(rawText: String): List<RemoteMediaCategor
     }
 }
 private fun fetchRawText(urlString: String): String {
-    var connection: HttpURLConnection? = null
-    return try {
-        val url = URL(urlString)
-        connection = (url.openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 10_000
-            readTimeout = 10_000
-            setRequestProperty("Cache-Control", "no-cache")
-        }
-        if (connection.responseCode !in 200..299) return ""
-        connection.inputStream.use { input ->
-            BufferedReader(InputStreamReader(input, Charsets.UTF_8)).use { reader ->
-                reader.readText()
-            }
-        }
-    } catch (_: Exception) {
-        ""
-    } finally {
-        connection?.disconnect()
+    val bustUrl = if (urlString.contains("?")) {
+        "$urlString&_t=${System.currentTimeMillis()}"
+    } else {
+        "$urlString?_t=${System.currentTimeMillis()}"
     }
-}
 
+    var lastError = ""
+    repeat(2) { attempt ->
+        try {
+            val connection = (URL(bustUrl).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 10_000
+                readTimeout = 10_000
+                useCaches = false
+                setRequestProperty("Cache-Control", "no-cache")
+            }
+            val code = connection.responseCode
+            if (code in 200..299) {
+                return connection.inputStream.bufferedReader().use { it.readText() }
+            }
+            lastError = "HTTP $code"
+            connection.disconnect()
+        } catch (e: Exception) {
+            lastError = e.message ?: "error"
+        }
+        if (attempt == 0) Thread.sleep(400)
+    }
+    android.util.Log.w("RemoteMedia", "fetchRawText failed for $urlString: $lastError")
+    return ""
+}
 private const val MEDIA_CACHE_PREFS = "alikazem_media_cache_v1"
 
 private fun saveMediaCache(context: Context, key: String, raw: String) {
