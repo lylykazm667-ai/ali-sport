@@ -6960,6 +6960,7 @@ onSelectCategory = { selectedGamesCategoryId = it },
                 AccountsTabView(accounts = accounts)
             }
         }
+     }
                         BottomPromoBanner(
                             bottomAd = remoteConfig.bottomAd,
                             isArabic = isArabic,
