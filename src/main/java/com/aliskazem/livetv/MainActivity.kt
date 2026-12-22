@@ -9932,17 +9932,44 @@ private fun fetchRawText(urlString: String): String {
     }
 }
 
+private const val MEDIA_CACHE_PREFS = "alikazem_media_cache_v1"
+
+private fun saveMediaCache(context: Context, key: String, raw: String) {
+    if (raw.isBlank()) return
+    context.getSharedPreferences(MEDIA_CACHE_PREFS, Context.MODE_PRIVATE)
+        .edit().putString(key, raw).apply()
+}
+
+private fun loadMediaCache(context: Context, key: String): String {
+    return context.getSharedPreferences(MEDIA_CACHE_PREFS, Context.MODE_PRIVATE)
+        .getString(key, "").orEmpty()
+}
+
 suspend fun fetchAllRemoteMediaData(): AllRemoteMediaData = withContext(Dispatchers.IO) {
-    val highlightsDeferred = async { fetchRawText("$RAW_BASE_URL/highlights.json") }
-    val seriesDeferred = async { fetchRawText("$RAW_BASE_URL/series.json") }
-    val moviesDeferred = async { fetchRawText("$RAW_BASE_URL/movies.json") }
-    val gamesDeferred = async { fetchRawText("$RAW_BASE_URL/games.json") }
+    val ctx = AppContextHolder.appContext
+
+    suspend fun loadWithCache(fileName: String): List<RemoteMediaCategory> {
+        val remote = fetchRawText("$RAW_BASE_URL/$fileName")
+        val parsedRemote = parseRemoteMediaCategories(remote)
+        if (parsedRemote.isNotEmpty()) {
+            ctx?.let { saveMediaCache(it, fileName, remote) }
+            return parsedRemote
+        }
+
+        val cachedRaw = ctx?.let { loadMediaCache(it, fileName) }.orEmpty()
+        return parseRemoteMediaCategories(cachedRaw)
+    }
+
+    val highlightsDeferred = async { loadWithCache("highlights.json") }
+    val seriesDeferred = async { loadWithCache("series.json") }
+    val moviesDeferred = async { loadWithCache("movies.json") }
+    val gamesDeferred = async { loadWithCache("games.json") }
 
     AllRemoteMediaData(
-        highlights = parseRemoteMediaCategories(highlightsDeferred.await()),
-        series = parseRemoteMediaCategories(seriesDeferred.await()),
-        movies = parseRemoteMediaCategories(moviesDeferred.await()),
-        games = parseRemoteMediaCategories(gamesDeferred.await())
+        highlights = highlightsDeferred.await(),
+        series = seriesDeferred.await(),
+        movies = moviesDeferred.await(),
+        games = gamesDeferred.await()
     )
 }
 fun enterPipMode(activity: Activity) {
