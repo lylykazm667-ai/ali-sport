@@ -239,6 +239,88 @@ suspend fun fetchAllRemoteMedia(): RemoteMediaSections =
             games = g.await()
         )
     }
+    @Composable
+private fun SeriesEpisodesDialog(
+    series: RemoteMediaEntry,
+    onSelectEpisode: (episode: EpisodeEntry, seriesTitle: String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth(0.94f)
+                .fillMaxHeight(0.82f)
+                .clip(RoundedCornerShape(20.dp))
+                .background(PanelBg)
+                .border(1.5.dp, BorderGreen, RoundedCornerShape(20.dp))
+                .padding(14.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = series.title,
+                    color = TextWhite,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 16.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Default.Close, contentDescription = null, tint = TextWhite)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(series.episodes, key = { "${it.episode}_${it.url}" }) { ep ->
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable {
+                                onDismiss()
+                                onSelectEpisode(ep, series.title)
+                            },
+                        color = TileBg,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, BorderGreen)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = ep.title,
+                                color = TextWhite,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp
+                            )
+                            Icon(
+                                imageVector = Icons.Default.PlayArrow,
+                                contentDescription = null,
+                                tint = SkyAccent
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 @Composable
 fun RemoteMediaTabScreen(
     items: List<RemoteMediaCategory>,
