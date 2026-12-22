@@ -5256,9 +5256,10 @@ private fun StandardMediaPlayerOverlay(
         PlaybackProgressStore.saveProgress(context, mediaKey, pos, dur)
     }
 
-    DisposableEffect(exoPlayer, mediaKey) {
+        DisposableEffect(exoPlayer, mediaKey) {
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
+                isBuffering = playbackState == androidx.media3.common.Player.STATE_BUFFERING
                 if (playbackState == Player.STATE_READY && !hasRestoredPosition) {
                     val savedPos = PlaybackProgressStore.getSavedPosition(context, mediaKey)
                     val dur = exoPlayer.duration
@@ -5268,6 +5269,10 @@ private fun StandardMediaPlayerOverlay(
                     }
                     hasRestoredPosition = true
                 }
+
+            override fun onIsPlayingChanged(playing: Boolean) {
+                isPlaying = playing
+                if (playing) isBuffering = false
             }
         }
         exoPlayer.addListener(listener)
@@ -5276,7 +5281,6 @@ private fun StandardMediaPlayerOverlay(
             exoPlayer.removeListener(listener)
         }
     }
-    
     DisposableEffect(window) {
         val insetsController = window?.let { w ->
             WindowCompat.getInsetsController(w, w.decorView)
