@@ -576,6 +576,28 @@ if (item.subtitle.isNotBlank()) {
         maxLines = 2
                  )       
                 }
+val downloadableUrl = item.url.ifBlank { item.episodes.firstOrNull()?.url.orEmpty() }
+if (downloadableUrl.isNotBlank()) {
+    Spacer(modifier = Modifier.height(6.dp))
+    Surface(
+        modifier = Modifier
+            .padding(bottom = 8.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .clickable { onDownloadClick(item.copy(url = downloadableUrl)) },
+        color = SkyAccent.copy(alpha = 0.22f),
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(1.dp, SkyAccent)
+        ) {
+        Icon(
+            imageVector = Icons.Rounded.Download,
+            contentDescription = "تحميل",
+            tint = Color.White,
+            modifier = Modifier
+                .size(16.dp)
+                .padding(3.dp)
+        )
+    }
+}
             }
         }
     }
