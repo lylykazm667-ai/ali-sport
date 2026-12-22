@@ -6702,7 +6702,7 @@ Row(
     )
 }
 
-// الصف الثاني: ألعاب | مسلسلات | أفلام | حساباتي
+// الصف الثاني: ألعاب | مسلسلات | أفلام | اعدادات
 Row(
     modifier = Modifier
         .fillMaxWidth()
@@ -6750,7 +6750,7 @@ Row(
         modifier = Modifier.weight(1f)
     )
     TopNavTab(
-        label = if (isArabic) "حساباتي" else "Accounts",
+        label = if (isArabic) "اعدادات" else "Accounts",
         iconGlyph = "◉",
         selected = selectedTab == 6,
         onClick = {
