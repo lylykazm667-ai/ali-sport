@@ -1,0 +1,25 @@
+{
+  "categories": [
+    {
+      "id": "turkish",
+      "title_ar": "مسلسلات تركية",
+      "title_en": "Turkish Series"
+    }
+  ],
+  "items": [
+    {
+      "id": "from_where_the_sun_rises",
+      "category": "turkish",
+      "title_ar": "حيث تشرق الشمس",
+      "title_en": "From Where the Sun Rises",
+      "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/series_images/sun_rises.jpg",
+      "landscape": true,
+      "episodes": [
+        {
+          "title": "الحلقة 1",
+          "url": "https://example.com/ep1.mp4"
+        }
+      ]
+    }
+  ]
+}
