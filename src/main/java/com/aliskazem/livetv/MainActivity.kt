@@ -862,7 +862,113 @@ data class SocialAccountItem(
     val badgeBg: Color,
     val badgeTextColor: Color = Color.White
 )
+enum class AppThemeColor(val id: String, val accent: Color, val panel: Color, val border: Color) {
+    SKY("sky", Color(0xFF0EA5E9), Color(0xFF0A1633), Color(0xFF1E3A6E)),
+    EMERALD("emerald", Color(0xFF10B981), Color(0xFF08221A), Color(0xFF14532D)),
+    GOLD("gold", Color(0xFFE5A910), Color(0xFF221A06), Color(0xFF6B4E08)),
+    CRIMSON("crimson", Color(0xFFEF4444), Color(0xFF240B10), Color(0xFF6E1D2B)),
+    PURPLE("purple", Color(0xFFA855F7), Color(0xFF180C2B), Color(0xFF4C1D95));
 
+    companion object {
+        fun fromId(id: String?): AppThemeColor =
+            entries.firstOrNull { it.id == id } ?: SKY
+    }
+}
+
+data class DownloadedMediaItem(
+    val id: String,
+    val title: String,
+    val type: String, // "ملخص" | "مسلسل" | "فيلم"
+    val url: String,
+    val image: String = "",
+    val downloadId: Long = -1L,
+    val localUri: String? = null,
+    val addedAt: Long = System.currentTimeMillis()
+)
+
+private object AppSettingsStore {
+    private const val PREFS_NAME = "alikazem_settings_v1"
+    private const val KEY_IS_ARABIC = "is_arabic"
+    private const val KEY_THEME_ID = "theme_id"
+    private const val KEY_DOWNLOADS = "downloads_json"
+
+    private fun prefs(context: Context) =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    fun isArabic(context: Context): Boolean = prefs(context).getBoolean(KEY_IS_ARABIC, true)
+    fun saveArabic(context: Context, value: Boolean) =
+        prefs(context).edit().putBoolean(KEY_IS_ARABIC, value).apply()
+
+    fun themeColor(context: Context): AppThemeColor =
+        AppThemeColor.fromId(prefs(context).getString(KEY_THEME_ID, AppThemeColor.SKY.id))
+
+    fun saveThemeColor(context: Context, theme: AppThemeColor) =
+        prefs(context).edit().putString(KEY_THEME_ID, theme.id).apply()
+
+    fun loadDownloads(context: Context): List<DownloadedMediaItem> {
+        val raw = prefs(context).getString(KEY_DOWNLOADS, "[]").orEmpty()
+        return try {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    add(
+                        DownloadedMediaItem(
+                            id = o.optString("id"),
+                            title = o.optString("title"),
+                            type = o.optString("type"),
+                            url = o.optString("url"),
+                            image = o.optString("image"),
+                            downloadId = o.optLong("downloadId", -1L),
+                            localUri = o.optString("localUri", "").ifBlank { null },
+                            addedAt = o.optLong("addedAt", 0L)
+                        )
+                    )
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun saveDownloads(context: Context, list: List<DownloadedMediaItem>) {
+        val arr = JSONArray()
+        list.forEach { item ->
+            arr.put(JSONObject().apply {
+                put("id", item.id)
+                put("title", item.title)
+                put("type", item.type)
+                put("url", item.url)
+                put("image", item.image)
+                put("downloadId", item.downloadId)
+                put("localUri", item.localUri ?: "")
+                put("addedAt", item.addedAt)
+            })
+        }
+        prefs(context).edit().putString(KEY_DOWNLOADS, arr.toString()).apply()
+    }
+
+    fun startDownload(context: Context, item: DownloadedMediaItem, current: List<DownloadedMediaItem>): List<DownloadedMediaItem> {
+        var dlId = -1L
+        try {
+            val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
+            val req = android.app.DownloadManager.Request(Uri.parse(item.url))
+                .setTitle(item.title.ifBlank { "Media" })
+                .setDescription(item.type)
+                .setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalPublicDir(
+                    android.os.Environment.DIRECTORY_DOWNLOADS,
+                    "AliKazemSport/${item.id.replace(Regex("[^a-zA-Z0-9_-]"), "_")}.mp4"
+                )
+            dlId = dm.enqueue(req)
+        } catch (_: Exception) {
+        }
+        val entry = item.copy(downloadId = dlId, addedAt = System.currentTimeMillis())
+        val updated = listOf(entry) + current.filterNot { it.id == item.id }
+        saveDownloads(context, updated)
+        return updated
+    }
+}
 private data class DayOption(
     val key: String,
     val dayTitleAr: String,
