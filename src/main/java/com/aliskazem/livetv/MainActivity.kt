@@ -573,6 +573,12 @@ data class LiveMatchItem(
     val homeScore: Int? = null,
     val awayScore: Int? = null
 )
+data class EpisodeEntry(
+    val episode: Int = 0,
+    val title: String = "",
+    val url: String = ""
+)
+
 data class RemoteMediaEntry(
     val id: String = "",
     val title: String = "",
@@ -580,7 +586,8 @@ data class RemoteMediaEntry(
     val badge: String = "",
     val image: String = "",
     val url: String = "",
-    val landscape: Boolean = true
+    val landscape: Boolean = true,
+    val episodes: List<EpisodeEntry> = emptyList()
 )
 
 data class RemoteMediaCategory(
