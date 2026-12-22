@@ -992,6 +992,31 @@ private object AppSettingsStore {
         return updated
     }
 }
+private fun triggerMediaDownload(
+    context: Context,
+    item: RemoteMediaEntry,
+    typeLabel: String,
+    currentDownloads: List<DownloadedMediaItem>,
+    onUpdated: (List<DownloadedMediaItem>) -> Unit
+) {
+    val targetUrl = item.url.ifBlank { item.episodes.firstOrNull()?.url.orEmpty() }
+    if (targetUrl.isBlank()) return
+
+    val mediaItem = DownloadedMediaItem(
+        id = item.id.ifBlank { "${typeLabel}_${item.title.hashCode()}" },
+        title = item.title.ifBlank { item.subtitle.ifBlank { typeLabel } },
+        type = typeLabel,
+        url = targetUrl,
+        image = item.image
+    )
+    val updated = AppSettingsStore.startDownload(context, mediaItem, currentDownloads)
+    onUpdated(updated)
+    android.widget.Toast.makeText(
+        context,
+        "بدأ تنزيل: ${mediaItem.title}",
+        android.widget.Toast.LENGTH_SHORT
+    ).show()
+}
 private data class DayOption(
     val key: String,
     val dayTitleAr: String,
