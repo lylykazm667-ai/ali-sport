@@ -5232,7 +5232,9 @@ private fun StandardMediaPlayerOverlay(
     var isPlaying by remember { mutableStateOf(exoPlayer.isPlaying) }
     var currentPosMs by remember { mutableLongStateOf(exoPlayer.currentPosition.coerceAtLeast(0L)) }
     var durationMs by remember { mutableLongStateOf(exoPlayer.duration.coerceAtLeast(0L)) }
-
+    var isBuffering by remember(exoPlayer) {
+    mutableStateOf(exoPlayer.playbackState == androidx.media3.common.Player.STATE_BUFFERING)
+}
     var showSettingsSheet by remember { mutableStateOf(false) }
     var activeSubMenu by remember { mutableStateOf(MediaSettingsSubMenu.MAIN) }
 
