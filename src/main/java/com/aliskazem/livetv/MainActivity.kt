@@ -6888,7 +6888,13 @@ onSelectCategory = { selectedHighlightCategoryId = it },
                     }
                 },
                 onDownloadClick = { mediaItem ->
-    triggerMediaDownload(context, mediaItem)
+    triggerMediaDownload(
+        context = context,
+        item = mediaItem,
+        typeLabel = if (isArabic) "ملخص" else "VOD",
+        currentDownloads = downloads,
+        onUpdated = { downloads = it }
+    )
 },
             )
         }        4 -> {
@@ -6913,7 +6919,13 @@ onSelectCategory = { selectedSeriesCategoryId = it },
                     }
                 },
                 onDownloadClick = { mediaItem ->
-    triggerMediaDownload(context, mediaItem)
+    triggerMediaDownload(
+        context = context,
+        item = mediaItem,
+        typeLabel = if (isArabic) "مسلسل" else "SERIES",
+        currentDownloads = downloads,
+        onUpdated = { downloads = it }
+    )
 },
             )
         }
@@ -6937,7 +6949,13 @@ onSelectCategory = { selectedMoviesCategoryId = it },
                     }
                 },
                 onDownloadClick = { mediaItem ->
-    triggerMediaDownload(context, mediaItem)
+    triggerMediaDownload(
+        context = context,
+        item = mediaItem,
+        typeLabel = if (isArabic) "فيلم" else "MOVIE",
+        currentDownloads = downloads,
+        onUpdated = { downloads = it }
+    )
 },
             )
         }
