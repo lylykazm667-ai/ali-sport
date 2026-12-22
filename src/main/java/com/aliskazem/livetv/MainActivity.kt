@@ -5443,34 +5443,41 @@ private fun StandardMediaPlayerOverlay(
                     }
 
                     IconButton(
-                        onClick = {
-                            if (exoPlayer.isPlaying) {
-                                exoPlayer.pause()
-                                isPlaying = false
-                            } else {
-                                exoPlayer.play()
-                                isPlaying = true
-                            }
-                        },
-                        modifier = Modifier.size(64.dp)
-                    ) {
-                        if (isPlaying) {
-                            Text(
-                                text = "❚❚",
-                                color = Color.White,
-                                fontSize = 28.sp,
-                                fontWeight = FontWeight.ExtraBold
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Default.PlayArrow,
-                                contentDescription = "تشغيل",
-                                tint = Color.White,
-                                modifier = Modifier.size(46.dp)
-                            )
-                        }
-                    }
-
+    onClick = {
+        if (!isBuffering) {
+            if (exoPlayer.isPlaying) {
+                exoPlayer.pause()
+                isPlaying = false
+            } else {
+                exoPlayer.play()
+                isPlaying = true
+            }
+        }
+    },
+    modifier = Modifier.size(64.dp)
+) {
+    if (isBuffering) {
+        CircularProgressIndicator(
+            color = SkyAccent,
+            strokeWidth = 4.dp,
+            modifier = Modifier.size(46.dp)
+        )
+    } else if (isPlaying) {
+        Text(
+            text = "❚❚",
+            color = Color.White,
+            fontSize = 28.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
+    } else {
+        Icon(
+            imageVector = Icons.Default.PlayArrow,
+            contentDescription = "تشغيل",
+            tint = Color.White,
+            modifier = Modifier.size(46.dp)
+        )
+    }
+}
                     IconButton(
                         onClick = {
                             val maxPos = if (durationMs > 0L) durationMs else currentPosMs + selectedSeek.seconds * 1000L
