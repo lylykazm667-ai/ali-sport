@@ -513,7 +513,13 @@ Text(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .clickable { onItemClick(item) },
+                .clickable {
+    if (item.episodes.isNotEmpty()) {
+        selectedSeriesForEpisodes = item
+    } else {
+        onItemClick(item)
+    }
+},
             color = PanelBg,
             shape = RoundedCornerShape(12.dp),
             border = BorderStroke(1.dp, BorderGreen)
