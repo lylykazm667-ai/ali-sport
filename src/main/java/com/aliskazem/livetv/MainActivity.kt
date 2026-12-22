@@ -329,7 +329,8 @@ fun RemoteMediaTabScreen(
     emptySubtitle: String,
     selectedCategoryId: String?,
     onSelectCategory: (String?) -> Unit,
-    onItemClick: (RemoteMediaEntry) -> Unit
+    onItemClick: (RemoteMediaEntry) -> Unit,
+    onDownloadClick: (RemoteMediaEntry) -> Unit = {}
 ) {
     val nonEmptyCategories = remember(items) {
         items.filter { it.items.isNotEmpty() }
