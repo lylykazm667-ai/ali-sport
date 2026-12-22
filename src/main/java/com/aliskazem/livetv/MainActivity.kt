@@ -6861,7 +6861,10 @@ onSelectCategory = { selectedHighlightCategoryId = it },
                         )
                         applyScreenOrientationForMode(activity, isLandscapeStream = true)
                     }
-                }
+                },
+                onDownloadClick = { mediaItem ->
+    triggerMediaDownload(context, mediaItem)
+},
             )
         }        4 -> {
             RemoteMediaTabScreen(
@@ -6883,7 +6886,10 @@ onSelectCategory = { selectedSeriesCategoryId = it },
         )
         applyScreenOrientationForMode(activity, isLandscapeStream = playableItem.landscape)
                     }
-                }
+                },
+                onDownloadClick = { mediaItem ->
+    triggerMediaDownload(context, mediaItem)
+},
             )
         }
                                         5 -> {
@@ -6904,7 +6910,10 @@ onSelectCategory = { selectedMoviesCategoryId = it },
                         )
                         applyScreenOrientationForMode(activity, isLandscapeStream = true)
                     }
-                }
+                },
+                onDownloadClick = { mediaItem ->
+    triggerMediaDownload(context, mediaItem)
+},
             )
         }
                                             7 -> {
