@@ -6903,12 +6903,60 @@ onSelectCategory = { selectedGamesCategoryId = it },
                 }
             )
         }
-                                else -> {
-                                    AccountsTabView(accounts = accounts)
-                                }
+                                            6 -> {
+                SettingsTabContent(
+                    isArabic = isArabic,
+                    selectedTheme = selectedTheme,
+                    downloads = downloads,
+                    socialAccounts = accounts,
+                    onToggleLanguage = { newIsArabic ->
+                        isArabic = newIsArabic
+                        AppSettingsStore.saveArabic(context, newIsArabic)
+                    },
+                    onSelectTheme = { theme ->
+                        selectedTheme = theme
+                        AppSettingsStore.saveThemeColor(context, theme)
+                    },
+                    onPlayDownload = { item ->
+                        val targetUrl = item.localUri ?: item.url
+                        if (targetUrl.isNotBlank()) {
+                            selectedChannelId = null
+                            selectedServerIndex = 0
+                            isMiniWindow = false
+                            isMediaMiniWindow = false
+                            activeMediaChannel = ChannelItem(
+                                id = item.id,
+                                name = item.title,
+                                url = targetUrl,
+                                backupUrl = item.url.takeIf { it.isNotBlank() && it != targetUrl },
+                                logoAssetName = "",
+                                logoUrl = item.image.ifBlank { null },
+                                badgeText = item.type,
+                                badgeBg = selectedTheme.accent
+                            )
+                            applyScreenOrientationForMode(activity, isLandscapeStream = true)
+                        }
+                    },
+                    onDeleteDownload = { item ->
+                        downloads = downloads.filterNot { it.id == item.id }
+                        AppSettingsStore.saveDownloads(context, downloads)
+                    },
+                    onOpenSocialLink = { acc ->
+                        if (acc.url.isNotBlank()) {
+                            runCatching {
+                                context.startActivity(
+                                    android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(acc.url))
+                                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
                             }
                         }
-
+                    }
+                )
+            }
+            else -> {
+                AccountsTabView(accounts = accounts)
+            }
+        }
                         BottomPromoBanner(
                             bottomAd = remoteConfig.bottomAd,
                             isArabic = isArabic,
