@@ -581,8 +581,6 @@ if (item.subtitle.isNotBlank()) {
         }
     }
 } 
-        }
-
     selectedSeriesForEpisodes?.let { seriesItem ->
         SeriesEpisodesDialog(
             series = seriesItem,
@@ -596,6 +594,7 @@ if (item.subtitle.isNotBlank()) {
                     url = ep.url,
                     landscape = seriesItem.landscape
                 )
+                selectedSeriesForEpisodes = null
                 onItemClick(episodeEntry)
             },
             onDismiss = { selectedSeriesForEpisodes = null }
