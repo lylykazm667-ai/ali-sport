@@ -1029,6 +1029,7 @@ private object AppSettingsStore {
 
     return initialList
 }
+}
 private fun triggerMediaDownload(
     context: Context,
     item: RemoteMediaEntry,
