@@ -581,6 +581,8 @@ if (item.subtitle.isNotBlank()) {
         }
     }
 } 
+        }
+
     selectedSeriesForEpisodes?.let { seriesItem ->
         SeriesEpisodesDialog(
             series = seriesItem,
