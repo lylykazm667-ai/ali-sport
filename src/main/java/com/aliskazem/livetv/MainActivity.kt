@@ -971,26 +971,63 @@ private object AppSettingsStore {
         prefs(context).edit().putString(KEY_DOWNLOADS, arr.toString()).apply()
     }
 
-    fun startDownload(context: Context, item: DownloadedMediaItem, current: List<DownloadedMediaItem>): List<DownloadedMediaItem> {
-        var dlId = -1L
-        try {
-            val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
-            val req = android.app.DownloadManager.Request(Uri.parse(item.url))
-                .setTitle(item.title.ifBlank { "Media" })
-                .setDescription(item.type)
-                .setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                .setDestinationInExternalPublicDir(
-                    android.os.Environment.DIRECTORY_DOWNLOADS,
-                    "AliKazemSport/${item.id.replace(Regex("[^a-zA-Z0-9_-]"), "_")}.mp4"
-                )
-            dlId = dm.enqueue(req)
-        } catch (_: Exception) {
-        }
-        val entry = item.copy(downloadId = dlId, addedAt = System.currentTimeMillis())
-        val updated = listOf(entry) + current.filterNot { it.id == item.id }
-        saveDownloads(context, updated)
-        return updated
+    fun startDownload(
+    context: Context,
+    item: DownloadedMediaItem,
+    current: List<DownloadedMediaItem>,
+    onProgressUpdated: ((List<DownloadedMediaItem>) -> Unit)? = null
+): List<DownloadedMediaItem> {
+    val safeId = item.id.replace(Regex("[^A-Za-z0-9_-]"), "_")
+    val dir = java.io.File(context.filesDir, "offline_media").apply { mkdirs() }
+    val targetFile = java.io.File(dir, "$safeId.mp4")
+    val tempFile = java.io.File(dir, "$safeId.mp4.part")
+
+    val initialEntry = item.copy(
+        downloadId = -1L,
+        localUri = item.localUri?.takeIf { java.io.File(it).exists() },
+        addedAt = System.currentTimeMillis()
+    )
+    val initialList = listOf(initialEntry) + current.filterNot { it.id == item.id }
+    saveDownloads(context, initialList)
+
+    if (item.url.isNotBlank()) {
+        Thread {
+            try {
+                val conn = (java.net.URL(item.url).openConnection() as java.net.HttpURLConnection).apply {
+                    connectTimeout = 15_000
+                    readTimeout = 30_000
+                    instanceFollowRedirects = true
+                }
+                conn.inputStream.use { input ->
+                    java.io.FileOutputStream(tempFile).use { output ->
+                        val buffer = ByteArray(16 * 1024)
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read == -1) break
+                            output.write(buffer, 0, read)
+                        }
+                        output.flush()
+                    }
+                }
+                conn.disconnect()
+
+                if (targetFile.exists()) targetFile.delete()
+                if (tempFile.renameTo(targetFile)) {
+                    val latest = loadDownloads(context)
+                    val completedEntry = initialEntry.copy(localUri = targetFile.absolutePath)
+                    val finalList = listOf(completedEntry) + latest.filterNot { it.id == item.id }
+                    saveDownloads(context, finalList)
+                    android.os.Handler(android.os.Looper.getMainLooper()).post {
+                        onProgressUpdated?.invoke(finalList)
+                    }
+                }
+            } catch (_: Exception) {
+                tempFile.delete()
+            }
+        }.start()
     }
+
+    return initialList
 }
 private fun triggerMediaDownload(
     context: Context,
@@ -1009,11 +1046,16 @@ private fun triggerMediaDownload(
         url = targetUrl,
         image = item.image
     )
-    val updated = AppSettingsStore.startDownload(context, mediaItem, currentDownloads)
+    val updated = AppSettingsStore.startDownload(
+        context = context,
+        item = mediaItem,
+        current = currentDownloads,
+        onProgressUpdated = onUpdated
+    )
     onUpdated(updated)
     android.widget.Toast.makeText(
         context,
-        "بدأ تنزيل: ${mediaItem.title}",
+        "بدأ التنزيل داخل التطبيق: ${mediaItem.title}",
         android.widget.Toast.LENGTH_SHORT
     ).show()
 }
