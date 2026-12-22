@@ -602,8 +602,6 @@ if (downloadableUrl.isNotBlank()) {
         }
     }
 }
-        }
-    }
         selectedSeriesForEpisodes?.let { seriesItem ->
         SeriesEpisodesDialog(
             series = seriesItem,
