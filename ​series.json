@@ -1,10 +1,35 @@
 {
   "sections": [
     {
-      "id": "featured_movies",
-      "title": "أفلام مميزة",
-      "logo": "",
-      "items": []
+      "id": "turkish_series",
+      "title": "مسلسلات تركية",
+      "logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/series_images/Turkey.png",
+      "items": [
+        {
+          "id": "from_where_the_sun_rises",
+          "title": "حيث تشرق الشمس",
+          "subtitle": "13 حلقة",
+          "badge": "HD",
+          "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/series_images/from_where_the_sun_rises.png",
+          "url": "https://s3.vdesk.live:8080/files/1/9erlbmgdyqjxvd/video.mp4",
+          "landscape": false,
+          "episodes": [
+            { "episode": 1, "title": "الحلقة 1", "url": "https://s3.vdesk.live:8080/files/1/9erlbmgdyqjxvd/video.mp4" },
+            { "episode": 2, "title": "الحلقة 2", "url": "https://s3.vdesk.live:8080/files/8/ws2dsnskxamv4r/video.mp4" },
+            { "episode": 3, "title": "الحلقة 3", "url": "https://s3.vdesk.live:8080/files/5/zn52jztk6nz9hl/video.mp4" },
+            { "episode": 4, "title": "الحلقة 4", "url": "https://s3.vdesk.live:8080/files/9/xmmo07xdotw6ro/video.mp4" },
+            { "episode": 5, "title": "الحلقة 5", "url": "https://s3.vdesk.live:8080/files/6/5nlhiblnmt1tzs/video.mp4" },
+            { "episode": 6, "title": "الحلقة 6", "url": "https://s3.vdesk.live:8080/files/7/f27kpnolrn68ax/video.mp4" },
+            { "episode": 7, "title": "الحلقة 7", "url": "https://s3.vdesk.live:8080/files/8/jmmj6uih9pvgtl/video.mp4" },
+            { "episode": 8, "title": "الحلقة 8", "url": "https://s3.vdesk.live:8080/files/2/9fozn83syj1o6o/video.mp4" },
+            { "episode": 9, "title": "الحلقة 9", "url": "https://s3.vdesk.live:8080/files/2/3mtkwwqwzmn8j9/video.mp4" },
+            { "episode": 10, "title": "الحلقة 10", "url": "https://s3.vdesk.live:8080/files/4/e9rqdv9nuthio4/video.mp4" },
+            { "episode": 11, "title": "الحلقة 11", "url": "https://s3.vdesk.live:8080/files/3/x4cwoyvnj77szp/video.mp4" },
+            { "episode": 12, "title": "الحلقة 12", "url": "https://s3.vdesk.live:8080/files/0/8zvbzl2k8p03og/video.mp4" },
+            { "episode": 13, "title": "الحلقة 13", "url": "https://s3.vdesk.live:8080/files/5m8v4nzrv4277y/video.mp4" }
+          ]
+        }
+      ]
     }
   ]
 }
