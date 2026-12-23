@@ -6946,7 +6946,7 @@ Row(
         .fillMaxWidth()
         .clip(RoundedCornerShape(20.dp))
         .background(PanelBg)
-        .border(1.dp, BorderGreen, RoundedCornerShape(20.dp))
+        .border(1.dp, themeStyle.borderTint, RoundedCornerShape(20.dp))
         .padding(6.dp),
     horizontalArrangement = Arrangement.spacedBy(6.dp),
     verticalAlignment = Alignment.CenterVertically
@@ -6995,7 +6995,7 @@ Row(
         .fillMaxWidth()
         .clip(RoundedCornerShape(20.dp))
         .background(PanelBg)
-        .border(1.dp, BorderGreen, RoundedCornerShape(20.dp))
+        .border(1.dp, themeStyle.borderTint, RoundedCornerShape(20.dp))
         .padding(6.dp),
     horizontalArrangement = Arrangement.spacedBy(4.dp),
     verticalAlignment = Alignment.CenterVertically
