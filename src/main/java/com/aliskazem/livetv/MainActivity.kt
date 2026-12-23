@@ -247,6 +247,7 @@ suspend fun fetchAllRemoteMedia(): RemoteMediaSections =
 private fun SeriesEpisodesDialog(
     series: RemoteMediaEntry,
     onSelectEpisode: (episode: EpisodeEntry, seriesTitle: String) -> Unit,
+    onDownloadEpisode: (episode: EpisodeEntry, series: RemoteMediaEntry) -> Unit,
     onDismiss: () -> Unit
 ) {
     Dialog(
@@ -255,8 +256,8 @@ private fun SeriesEpisodesDialog(
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth(0.94f)
-                .fillMaxHeight(0.82f)
+                .fillMaxWidth(0.95f)
+                .fillMaxHeight(0.84f)
                 .clip(RoundedCornerShape(20.dp))
                 .background(PanelBg)
                 .border(1.5.dp, BorderGreen, RoundedCornerShape(20.dp))
@@ -283,11 +284,14 @@ private fun SeriesEpisodesDialog(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            LazyColumn(
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(3),
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(series.episodes, key = { "${it.episode}_${it.url}" }) { ep ->
+                    val epImg = ep.image.ifBlank { series.image }
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -300,24 +304,62 @@ private fun SeriesEpisodesDialog(
                         shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(1.dp, BorderGreen)
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(100.dp)
+                            ) {
+                                if (epImg.isNotBlank()) {
+                                    RemoteCrestBadge(
+                                        crestUrl = epImg,
+                                        fallbackLabel = ep.title,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .padding(6.dp)
+                                        .size(28.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.Black.copy(alpha = 0.65f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Default.PlayArrow, contentDescription = null, tint = SkyAccent)
+                                }
+                            }
                             Text(
                                 text = ep.title,
                                 color = TextWhite,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
                             )
-                            Icon(
-                                imageVector = Icons.Default.PlayArrow,
-                                contentDescription = null,
-                                tint = SkyAccent
-                            )
+                            if (ep.url.isNotBlank()) {
+                                Surface(
+                                    modifier = Modifier
+                                        .padding(bottom = 8.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .clickable { onDownloadEpisode(ep, series) },
+                                    color = SkyAccent.copy(alpha = 0.22f),
+                                    shape = RoundedCornerShape(8.dp),
+                                    border = BorderStroke(1.dp, SkyAccent)
+                                ) {
+                                    Text(
+                                        text = "⬇",
+                                        color = Color.White,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
