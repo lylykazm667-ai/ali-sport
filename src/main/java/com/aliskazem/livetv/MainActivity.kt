@@ -1067,6 +1067,61 @@ private object AppSettingsStore {
 
     return initialList
 }
+    private const val DOWNLOAD_CHANNEL_ID = "alikazem_downloads_channel"
+
+private fun ensureDownloadNotificationChannel(context: Context, isArabic: Boolean) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val existing = manager.getNotificationChannel(DOWNLOAD_CHANNEL_ID)
+        if (existing == null) {
+            val channel = NotificationChannel(
+                DOWNLOAD_CHANNEL_ID,
+                if (isArabic) "تنزيلات الوسائط" else "Media Downloads",
+                NotificationManager.IMPORTANCE_LOW
+            )
+            manager.createNotificationChannel(channel)
+        }
+    }
+}
+
+private fun showDownloadProgressNotification(
+    context: Context,
+    notifId: Int,
+    title: String,
+    progress: Int,
+    isArabic: Boolean
+) {
+    ensureDownloadNotificationChannel(context, isArabic)
+    val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    val notification = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
+        .setSmallIcon(android.R.drawable.stat_sys_download)
+        .setContentTitle(title)
+        .setContentText(if (isArabic) "جاري التحميل... $progress%" else "Downloading... $progress%")
+        .setProgress(100, progress.coerceIn(0, 100), false)
+        .setOngoing(true)
+        .setOnlyAlertOnce(true)
+        .build()
+    manager.notify(notifId, notification)
+}
+
+private fun showDownloadCompletedNotification(
+    context: Context,
+    notifId: Int,
+    title: String,
+    isArabic: Boolean
+) {
+    ensureDownloadNotificationChannel(context, isArabic)
+    val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    val notification = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
+        .setSmallIcon(android.R.drawable.stat_sys_download_done)
+        .setContentTitle(title)
+        .setContentText(if (isArabic) "اكتمل التحميل" else "Download complete")
+        .setProgress(0, 0, false)
+        .setOngoing(false)
+        .setAutoCancel(true)
+        .build()
+    manager.notify(notifId, notification)
+}
 }
 private fun triggerMediaDownload(
     context: Context,
