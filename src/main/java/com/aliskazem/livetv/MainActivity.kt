@@ -10452,7 +10452,7 @@ private fun FullScreenStreamPlayer(
 @Composable
 private fun AccountsTabView(accounts: List<SocialAccountItem>) {
     val context = LocalContext.current
-
+    val appTheme = LocalAppTheme.current
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         modifier = Modifier.fillMaxSize(),
@@ -10465,8 +10465,8 @@ private fun AccountsTabView(accounts: List<SocialAccountItem>) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp))
-                    .background(TileBg)
-                    .border(1.5.dp, BorderGreen, RoundedCornerShape(20.dp))
+                   .background(appTheme.tile)
+                  .border(1.5.dp, appTheme.border, RoundedCornerShape(20.dp))
                     .clickable {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(acc.url))
                         context.startActivity(intent)
@@ -10479,7 +10479,7 @@ private fun AccountsTabView(accounts: List<SocialAccountItem>) {
                         .fillMaxWidth()
                         .height(104.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(TileInnerBg),
+                        .background(appTheme.panel),
                     contentAlignment = Alignment.Center
                 ) {
                     BrandLogoBadge(
