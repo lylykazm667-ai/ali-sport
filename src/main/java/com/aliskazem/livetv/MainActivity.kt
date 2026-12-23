@@ -7092,6 +7092,7 @@ LaunchedEffect(selectedTab, mediaReloadKey) {
             modifier = Modifier.padding(bottom = 12.dp)
         )
     }
+    val q = remember(searchQuery) { normalizeSearchText(searchQuery) }
                             when (selectedTab) {
                                 2 -> {
                                     if (activeCategory == null) {
