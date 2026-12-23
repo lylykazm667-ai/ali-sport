@@ -5896,7 +5896,6 @@ private fun StandardMediaPlayerOverlay(
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium
                         )
-                    val activity = LocalContext.current as? Activity
 IconButton(
     onClick = {
     showSettingsSheet = false
