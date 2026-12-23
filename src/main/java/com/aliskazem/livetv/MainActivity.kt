@@ -7131,25 +7131,43 @@ onSelectCategory = { selectedGamesCategoryId = it },
                         AppSettingsStore.saveThemeColor(context, theme)
                     },
                     onPlayDownload = { item ->
-                        val targetUrl = item.localUri ?: item.url
-                        if (targetUrl.isNotBlank()) {
-                            selectedChannelId = null
-                            selectedServerIndex = 0
-                            isMiniWindow = false
-                            isMediaMiniWindow = false
-                            activeMediaChannel = ChannelItem(
-                                id = item.id,
-                                name = item.title,
-                                url = targetUrl,
-                                backupUrl = item.url.takeIf { it.isNotBlank() && it != targetUrl },
-                                logoAssetName = "",
-                                logoUrl = item.image.ifBlank { null },
-                                badgeText = item.type,
-                                badgeBg = selectedTheme.accent
-                            )
-                            applyScreenOrientationForMode(activity, isLandscapeStream = true)
-                        }
-                    },
+    val localFile = item.localUri
+        ?.takeIf { it.isNotBlank() }
+        ?.let { raw ->
+            val cleaned = raw.removePrefix("file://")
+            java.io.File(cleaned)
+        }
+    val hasLocalFile = localFile != null && localFile.exists() && localFile.length() > 0L
+    val targetUrl = when {
+        hasLocalFile -> android.net.Uri.fromFile(localFile).toString()
+        item.url.isNotBlank() -> item.url
+        else -> ""
+    }
+
+    if (targetUrl.isNotBlank()) {
+        selectedChannelId = null
+        selectedServerIndex = 0
+        isMiniWindow = false
+        isMediaMiniWindow = false
+        activeMediaChannel = ChannelItem(
+            id = item.id,
+            name = item.title,
+            url = targetUrl,
+            backupUrl = if (hasLocalFile) null else item.url.takeIf { it.isNotBlank() && it != targetUrl },
+            logoAssetName = "",
+            logoUrl = item.image.ifBlank { null },
+            badgeText = item.type,
+            badgeBg = selectedTheme.accent
+        )
+        applyScreenOrientationForMode(activity, isLandscapeStream = true)
+    } else {
+        android.widget.Toast.makeText(
+            context,
+            if (isArabic) "الملف غير موجود على الجهاز" else "Local file not found",
+            android.widget.Toast.LENGTH_SHORT
+        ).show()
+    }
+},
                     onDeleteDownload = { item ->
                         downloads = downloads.filterNot { it.id == item.id }
                         AppSettingsStore.saveDownloads(context, downloads)
