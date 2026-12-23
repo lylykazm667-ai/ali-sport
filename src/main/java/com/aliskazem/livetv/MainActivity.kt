@@ -8061,14 +8061,14 @@ private fun PlayerStatsDialog(
                                         modifier = Modifier
                                             .weight(1f)
                                             .clip(RoundedCornerShape(12.dp))
-                                            .background(TileInnerBg)
-                                            .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
+                                            .background(appTheme.tile)
+                                            .border(1.dp, appTheme.border, RoundedCornerShape(12.dp))
                                             .padding(vertical = 10.dp, horizontal = 6.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
                                         Text(
                                             text = value,
-                                            color = SkyAccent,
+                                            color = appTheme.accent,
                                             fontWeight = FontWeight.ExtraBold,
                                             fontSize = 14.sp
                                         )
@@ -8114,7 +8114,7 @@ private fun MatchDetailsDialog(
     var details by remember(match.id) { mutableStateOf<MatchFullDetails?>(null) }
     var isLoading by remember(match.id) { mutableStateOf(true) }
     var activeSection by remember(match.id) { mutableIntStateOf(0) }
-
+    val appTheme = LocalAppTheme.current
     LaunchedEffect(match.id) {
         isLoading = true
         details = fetchMatchFullDetails(
@@ -8146,8 +8146,8 @@ private fun MatchDetailsDialog(
                     .fillMaxWidth()
                     .fillMaxHeight(0.88f)
                     .clip(RoundedCornerShape(20.dp))
-                    .background(PanelBg)
-                    .border(1.5.dp, BorderGreen, RoundedCornerShape(20.dp))
+                    .background(appTheme.panel)
+                    .border(1.5.dp, appTheme.border, RoundedCornerShape(20.dp))
                     .padding(14.dp)
             ) {
                 Row(
@@ -8157,7 +8157,7 @@ private fun MatchDetailsDialog(
                 ) {
                     Text(
                         text = leagueDisplay,
-                        color = SkyAccent,
+                        color = appTheme.accent,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 13.sp,
                         maxLines = 1,
@@ -8168,7 +8168,7 @@ private fun MatchDetailsDialog(
                         modifier = Modifier
                             .size(30.dp)
                             .clip(CircleShape)
-                            .background(TileInnerBg)
+                            .background(appTheme.tile)
                             .clickable(onClick = onDismiss),
                         contentAlignment = Alignment.Center
                     ) {
@@ -8187,8 +8187,8 @@ private fun MatchDetailsDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
-                        .background(TileBg)
-                        .border(1.dp, BorderGreen, RoundedCornerShape(14.dp))
+                        .background(appTheme.tile)
+                        .border(1.dp, appTheme.border, RoundedCornerShape(14.dp))
                         .padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -8220,7 +8220,7 @@ private fun MatchDetailsDialog(
                         }
                         Text(
                             text = scoreStr,
-                            color = SkyAccent,
+                            color = appTheme.accent,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 16.sp
                         )
@@ -8232,7 +8232,7 @@ private fun MatchDetailsDialog(
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(if (statusBadge.isLive) LiveRed else TileInnerBg)
+                                .background(if (statusBadge.isLive) LiveRed else appTheme.tile)
                                 .padding(horizontal = 8.dp, vertical = 2.dp)
                         )
                     }
@@ -8260,7 +8260,7 @@ private fun MatchDetailsDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(TileInnerBg)
+                        .background(appTheme.tile)
                         .padding(4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -8268,7 +8268,7 @@ private fun MatchDetailsDialog(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(9.dp))
-                            .background(if (activeSection == 0) SkyAccent else Color.Transparent)
+                            .background(if (activeSection == 0) appTheme.accent else Color.Transparent)
                             .clickable { activeSection = 0 }
                             .padding(vertical = 7.dp),
                         contentAlignment = Alignment.Center
@@ -8284,7 +8284,7 @@ private fun MatchDetailsDialog(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(9.dp))
-                            .background(if (activeSection == 1) SkyAccent else Color.Transparent)
+                            .background(if (activeSection == 1) appTheme.accent else Color.Transparent)
                             .clickable { activeSection = 1 }
                             .padding(vertical = 7.dp),
                         contentAlignment = Alignment.Center
@@ -8302,7 +8302,7 @@ private fun MatchDetailsDialog(
 
                 if (isLoading) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = SkyAccent)
+                        CircularProgressIndicator(color = appTheme.accent)
                     }
                 } else {
                     val d = details ?: MatchFullDetails()
@@ -8335,8 +8335,8 @@ private fun MatchDetailsDialog(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(12.dp))
-                                            .background(TileBg)
-                                            .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
+                                            .background(appTheme.tile)
+                                            .border(1.dp, appTheme.border, RoundedCornerShape(12.dp))
                                             .clickable {
                                                 onSelectPlayer(
                                                     SelectedPlayerQuery(
@@ -8381,7 +8381,7 @@ private fun MatchDetailsDialog(
                                                 if (ev.type == "GOAL" && !assistLbl.isNullOrBlank()) {
                                                     Text(
                                                         text = if (isArabic) "اسيست: $assistLbl" else "Assist: $assistLbl",
-                                                        color = SkyAccent,
+                                                        color = appTheme.accent,
                                                         fontSize = 11.sp,
                                                         fontWeight = FontWeight.SemiBold
                                                     )
@@ -8396,12 +8396,12 @@ private fun MatchDetailsDialog(
 
                                         Text(
                                             text = ev.minute,
-                                            color = SkyAccent,
+                                            color = appTheme.accent,
                                             fontWeight = FontWeight.ExtraBold,
                                             fontSize = 12.sp,
                                             modifier = Modifier
                                                 .clip(RoundedCornerShape(8.dp))
-                                                .background(TileInnerBg)
+                                                .background(appTheme.tile)
                                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                                         )
                                     }
@@ -8431,8 +8431,8 @@ private fun MatchDetailsDialog(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(14.dp))
-                                            .background(TileBg)
-                                            .border(1.dp, BorderGreen, RoundedCornerShape(14.dp))
+                                            .background(appTheme.tile)
+                                            .border(1.dp, appTheme.border, RoundedCornerShape(14.dp))
                                             .padding(10.dp),
                                         verticalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
@@ -8443,7 +8443,7 @@ private fun MatchDetailsDialog(
                                         ) {
                                             Text(
                                                 text = tTitle,
-                                                color = SkyAccent,
+                                                color = appTheme.accent,
                                                 fontWeight = FontWeight.ExtraBold,
                                                 fontSize = 13.sp
                                             )
@@ -8455,7 +8455,7 @@ private fun MatchDetailsDialog(
                                                     fontWeight = FontWeight.Bold,
                                                     modifier = Modifier
                                                         .clip(RoundedCornerShape(6.dp))
-                                                        .background(TileInnerBg)
+                                                        .background(appTheme.tile)
                                                         .padding(horizontal = 8.dp, vertical = 2.dp)
                                                 )
                                             }
@@ -8474,7 +8474,7 @@ private fun MatchDetailsDialog(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .clip(RoundedCornerShape(8.dp))
-                                                    .background(TileInnerBg)
+                                                    .background(appTheme.tile)
                                                     .clickable {
                                                         onSelectPlayer(
                                                             SelectedPlayerQuery(
@@ -8500,12 +8500,12 @@ private fun MatchDetailsDialog(
                                                 if (!pl.rating.isNullOrBlank()) {
                                                     Text(
                                                         text = pl.rating,
-                                                        color = SkyAccent,
+                                                        color = appTheme.accent,
                                                         fontWeight = FontWeight.ExtraBold,
                                                         fontSize = 11.sp,
                                                         modifier = Modifier
                                                             .clip(RoundedCornerShape(6.dp))
-                                                            .background(SkyAccent.copy(alpha = 0.16f))
+                                                            .background(appTheme.accent.copy(alpha = 0.16f))
                                                             .padding(horizontal = 6.dp, vertical = 2.dp)
                                                     )
                                                 }
