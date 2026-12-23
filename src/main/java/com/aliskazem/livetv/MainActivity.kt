@@ -6962,6 +6962,7 @@ Row(
             }
         },
         modifier = Modifier.weight(0.95f)
+        accentColor = themeStyle.accent,
     )
     TopNavTab(
         label = if (isArabic) "جدول المباريات" else "Matches",
@@ -6974,6 +6975,7 @@ Row(
             }
         },
         modifier = Modifier.weight(1.25f)
+        accentColor = themeStyle.accent,
     )
     TopNavTab(
         label = if (isArabic) "ملخصات" else "Highlights",
@@ -6986,6 +6988,7 @@ Row(
             }
         },
         modifier = Modifier.weight(0.95f)
+        accentColor = themeStyle.accent,
     )
 }
 
@@ -7011,6 +7014,7 @@ Row(
             }
         },
         modifier = Modifier.weight(1f)
+        accentColor = themeStyle.accent,
     )
     TopNavTab(
         label = if (isArabic) "مسلسلات" else "Series",
@@ -7023,6 +7027,7 @@ Row(
             }
         },
         modifier = Modifier.weight(1f)
+        accentColor = themeStyle.accent,
     )
     TopNavTab(
         label = if (isArabic) "أفلام" else "Movies",
@@ -7035,6 +7040,7 @@ Row(
             }
         },
         modifier = Modifier.weight(1f)
+        accentColor = themeStyle.accent,
     )
     TopNavTab(
         label = if (isArabic) "اعدادات" else "Accounts",
@@ -7047,6 +7053,7 @@ Row(
             }
         },
         modifier = Modifier.weight(1f)
+        accentColor = themeStyle.accent,
     )
 }
 }
