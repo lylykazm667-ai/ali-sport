@@ -7076,7 +7076,22 @@ LaunchedEffect(selectedTab, mediaReloadKey) {
         }
     }
 }
+    var searchQuery by remember { mutableStateOf("") }
 
+    LaunchedEffect(selectedTab) {
+        searchQuery = ""
+    }
+
+    if (selectedTab in listOf(3, 4, 5)) {
+        MediaSearchBox(
+            query = searchQuery,
+            onQueryChange = { searchQuery = it },
+            accentColor = themeStyle.accent,
+            borderTint = themeStyle.borderTint,
+            isArabic = isArabic,
+            modifier = Modifier.padding(bottom = 12.dp)
+        )
+    }
                             when (selectedTab) {
                                 2 -> {
                                     if (activeCategory == null) {
@@ -7341,6 +7356,46 @@ onSelectCategory = { selectedGamesCategoryId = it },
             )
         }
     }
+}
+@Composable
+fun MediaSearchBox(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    accentColor: Color,
+    borderTint: Color,
+    isArabic: Boolean,
+    modifier: Modifier = Modifier
+) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        singleLine = true,
+        placeholder = {
+            Text(
+                text = if (isArabic) "ابحث عن فيلم، مسلسل، أو ملخص..." else "Search movies, series, or highlights...",
+                color = Color.White.copy(alpha = 0.6f),
+                maxLines = 1
+            )
+        },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Text("✕", color = Color.White.copy(alpha = 0.85f))
+                }
+            }
+        },
+        shape = RoundedCornerShape(18.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = accentColor,
+            unfocusedBorderColor = borderTint,
+            focusedContainerColor = PanelBg,
+            unfocusedContainerColor = PanelBg,
+            focusedTextColor = Color.White,
+            unfocusedTextColor = Color.White,
+            cursorColor = accentColor
+        ),
+        modifier = modifier.fillMaxWidth()
+    )
 }
 @Composable
 private fun DownloadsScreenContent(
