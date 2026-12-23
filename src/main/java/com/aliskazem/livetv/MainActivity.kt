@@ -7424,7 +7424,7 @@ fun MediaSearchBox(
         singleLine = true,
         placeholder = {
             Text(
-                text = if (isArabic) "ابحث عن فيلم، مسلسل، أو ملخص..." else "Search movies, series, or highlights...",
+                text = if (isArabic) "ابحث ..." else "Search movies, series, or highlights...",
                 color = Color.White.copy(alpha = 0.6f),
                 maxLines = 1
             )
