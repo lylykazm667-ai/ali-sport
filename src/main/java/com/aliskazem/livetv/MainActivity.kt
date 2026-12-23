@@ -7137,6 +7137,7 @@ LaunchedEffect(selectedTab, mediaReloadKey) {
                     normalizeSearchText(entry.subtitle).contains(q)
             }
     }
+}
 RemoteMediaTabScreen(
     items = filteredHighlights,
                 emptyTitle = if (isArabic) "لا توجد ملخصات حالياً" else "No highlights yet",
@@ -7176,6 +7177,7 @@ onSelectCategory = { selectedHighlightCategoryId = it },
                     entry.episodes.any { ep -> normalizeSearchText(ep.title).contains(q) }
             }
     }
+}
         RemoteMediaTabScreen(
             items = filteredSeries,
                 emptyTitle = if (isArabic) "لا توجد مسلسلات حالياً" else "No series yet",
@@ -7226,6 +7228,7 @@ onSelectCategory = { selectedSeriesCategoryId = it },
                     normalizeSearchText(entry.subtitle).contains(q)
             }
     }
+}
         RemoteMediaTabScreen(
             items = filteredMovies,
                 emptyTitle = if (isArabic) "لا توجد أفلام حالياً" else "No movies yet",
