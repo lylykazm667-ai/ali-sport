@@ -6839,6 +6839,7 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
     }
             } else {
                             Column(modifier = Modifier.fillMaxSize()) {
+                                val appTheme = LocalAppTheme.current
                 if (showUpdateBanner) {
                     Surface(
                         color = Color(0xFF16A34A),
@@ -6873,8 +6874,8 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(22.dp))
-                            .background(PanelBg)
-                            .border(1.dp, BorderGreen, RoundedCornerShape(22.dp))
+                            .background(appTheme.panel)
+                            .border(1.dp, appTheme.border, RoundedCornerShape(22.dp))
                             .padding(horizontal = 16.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -6888,8 +6889,8 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
         modifier = Modifier
             .size(34.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(TileInnerBg)
-            .border(1.dp, SkyAccent, RoundedCornerShape(10.dp))
+            .background(appTheme.tileInner)
+            .border(1.dp, appTheme.accent, RoundedCornerShape(10.dp))
             .clickable { showCastDialog = true },
         contentAlignment = Alignment.Center
     ) {
@@ -6916,7 +6917,7 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                 colors = listOf(Color(0xFF1D4ED8), Color(0xFF060D21))
             )
         )
-        .border(2.dp, SkyAccent, CircleShape),
+        .border(2.dp, appTheme.accent, CircleShape),
     contentAlignment = Alignment.Center
 ) {
     val logoDrawableId = rememberDrawableId(appLogoAsset)
