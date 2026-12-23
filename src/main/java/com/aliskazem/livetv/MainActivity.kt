@@ -9961,6 +9961,7 @@ private fun CategoriesGridView(
     categories: List<CategoryItem>,
     onSelectCategory: (CategoryItem) -> Unit
 ) {
+        val appTheme = LocalAppTheme.current
     LazyVerticalGrid(
     columns = GridCells.Fixed(3),
     modifier = Modifier.fillMaxSize(),
@@ -9973,8 +9974,8 @@ private fun CategoriesGridView(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(TileBg)
-                .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
+                .background(appTheme.tile)
+               .border(1.dp, appTheme.border, RoundedCornerShape(12.dp))
                 .clickable { onSelectCategory(category) }
                 .padding(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -10024,13 +10025,14 @@ private fun CategoryChannelsGridView(
     onBackToCategories: () -> Unit,
     onSelectChannel: (ChannelItem) -> Unit
 ) {
+        val appTheme = LocalAppTheme.current
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .background(PanelBg)
-                .border(1.dp, BorderGreen, RoundedCornerShape(16.dp))
+               .background(appTheme.panel)
+                .border(1.dp, appTheme.border, RoundedCornerShape(16.dp))
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
@@ -10040,19 +10042,19 @@ private fun CategoryChannelsGridView(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
-                    .background(SkyAccent.copy(alpha = 0.16f))
+                    .background(appTheme.accent.copy(alpha = 0.16f))
                     .clickable(onClick = onBackToCategories)
                     .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = if (isArabic) "رجوع" else "Back",
-                   tint = SkyAccent,
+                   tint = appTheme.accent,
                     modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = if (isArabic) "الباقات" else "Packages",
-                    color = SkyAccent,
+                    color = appTheme.accent,
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp
                 )
@@ -10072,7 +10074,7 @@ private fun CategoryChannelsGridView(
                 fontSize = 12.sp,
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .background(TileInnerBg)
+                    .background(appTheme.tile)
                     .padding(horizontal = 8.dp, vertical = 4.dp)
             )
         }
@@ -10091,10 +10093,10 @@ LazyVerticalGrid(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(20.dp))
-                        .background(TileBg)
+                        .background(appTheme.tile)
                         .border(
                             width = if (isSelected) 2.dp else 1.5.dp,
-                            color = if (isSelected) SkyAccent else BorderGreen,
+                            color = if (isSelected) appTheme.accent else appTheme.border,
                             shape = RoundedCornerShape(20.dp)
                         )
                         .clickable { onSelectChannel(channel) }
@@ -10106,7 +10108,7 @@ LazyVerticalGrid(
                             .fillMaxWidth()
                             .height(96.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(TileInnerBg),
+                            .background(appTheme.panel),
                         contentAlignment = Alignment.Center
                     ) {
                         BrandLogoBadge(
