@@ -251,8 +251,8 @@ private fun SeriesEpisodesDialog(
     onDownloadEpisode: (episode: EpisodeEntry, series: RemoteMediaEntry) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val appTheme = LocalAppTheme.current
     Dialog(
-        val appTheme = LocalAppTheme.current
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
