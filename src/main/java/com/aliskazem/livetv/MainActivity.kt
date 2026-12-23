@@ -6965,8 +6965,8 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp))
-                    .background(PanelBg)
-                    .border(1.dp, themeStyle.borderTint, RoundedCornerShape(20.dp))
+                    .background(appTheme.panel)
+                    .border(1.dp, appTheme.border, RoundedCornerShape(20.dp))
                     .padding(6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -6982,7 +6982,7 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                         }
                     },
                     modifier = Modifier.weight(0.95f),
-                    accentColor = themeStyle.accent
+                    accentColor = appTheme.accent
                 )
                 TopNavTab(
                     label = if (isArabic) "جدول المباريات" else "Matches",
@@ -6995,7 +6995,7 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                         }
                     },
                     modifier = Modifier.weight(1.25f),
-                    accentColor = themeStyle.accent
+                    accentColor = appTheme.accent
                 )
                 TopNavTab(
                     label = if (isArabic) "ملخصات" else "Highlights",
@@ -7008,7 +7008,7 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                         }
                     },
                     modifier = Modifier.weight(0.95f),
-                    accentColor = themeStyle.accent
+                    accentColor = appTheme.accent
                 )
             }
 
@@ -7017,8 +7017,8 @@ Row(
     modifier = Modifier
         .fillMaxWidth()
         .clip(RoundedCornerShape(20.dp))
-        .background(PanelBg)
-        .border(1.dp, themeStyle.borderTint, RoundedCornerShape(20.dp))
+        .background(appTheme.panel)
+        .border(1.dp, appTheme.border, RoundedCornerShape(20.dp))
         .padding(6.dp),
     horizontalArrangement = Arrangement.spacedBy(4.dp),
     verticalAlignment = Alignment.CenterVertically
@@ -7034,7 +7034,7 @@ Row(
             }
         },
         modifier = Modifier.weight(1f),
-        accentColor = themeStyle.accent
+        accentColor = appTheme.accent
     )
     TopNavTab(
         label = if (isArabic) "مسلسلات" else "Series",
@@ -7047,7 +7047,7 @@ Row(
             }
         },
         modifier = Modifier.weight(1f),
-        accentColor = themeStyle.accent
+        accentColor = appTheme.accent
     )
     TopNavTab(
         label = if (isArabic) "أفلام" else "Movies",
@@ -7060,7 +7060,7 @@ Row(
             }
         },
         modifier = Modifier.weight(1f),
-        accentColor = themeStyle.accent
+        accentColor = appTheme.accent
     )
     TopNavTab(
         label = if (isArabic) "اعدادات" else "Accounts",
@@ -7073,7 +7073,7 @@ Row(
             }
         },
         modifier = Modifier.weight(1f),
-        accentColor = themeStyle.accent
+        accentColor = appTheme.accent
     )
 }
 }
