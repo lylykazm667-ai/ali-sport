@@ -7124,6 +7124,15 @@ onSelectCategory = { selectedSeriesCategoryId = it },
         onUpdated = { downloads = it }
     )
 },
+                onDownloadEpisode = { episodeItem ->
+    triggerMediaDownload(
+        context = context,
+        item = episodeItem,
+        typeLabel = if (isArabic) "مسلسل" else "SERIES",
+        currentDownloads = downloads,
+        onUpdated = { downloads = it }
+    )
+}
             )
         }
                                         5 -> {
