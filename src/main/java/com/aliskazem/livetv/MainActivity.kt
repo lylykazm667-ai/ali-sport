@@ -6727,14 +6727,15 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
 
     CompositionLocalProvider(LocalLayoutDirection provides layoutDir) {
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(ScreenBg)
-                .padding(
-                    horizontal = if (showFullScreenPlayer) 0.dp else 14.dp,
-                    vertical = if (showFullScreenPlayer) 0.dp else 12.dp
-                )
-        ) {
+    modifier = Modifier
+        .fillMaxSize()
+        .background(ScreenBg)
+        .background(themeStyle.surfaceTint)
+        .padding(
+            horizontal = if (showFullScreenPlayer) 0.dp else 14.dp,
+            vertical = if (showFullScreenPlayer) 0.dp else 12.dp
+        )
+) {
                         if (showFullScreenPlayer && selectedChannel != null) {
     val activeMedia = activeMediaChannel
     if (activeMedia != null && !isMediaMiniWindow) {
