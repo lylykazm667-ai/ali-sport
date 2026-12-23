@@ -6195,7 +6195,7 @@ private fun BottomPromoBanner(
     modifier: Modifier = Modifier
 ) {
     if (!bottomAd.enabled) return
-
+    val appTheme = LocalAppTheme.current
     val context = LocalContext.current
     val displayTitle = bottomAd.title.ifBlank {
         bottomAd.placeholderTitle.ifBlank {
@@ -6266,9 +6266,9 @@ private fun BottomPromoBanner(
     val bannerVerticalBrush = Brush.verticalGradient(
         colors = listOf(
             Color(0xFF1D4ED8),
-            PanelBg,
+            appTheme.panel,
             Color(0xFF050B1C),
-            SkyAccent.copy(alpha = 0.22f)
+            appTheme.accent.copy(alpha = 0.22f)
         )
     )
 
@@ -6279,7 +6279,7 @@ private fun BottomPromoBanner(
             .offset(y = verticalOffsetDp.dp)
             .clip(RoundedCornerShape(22.dp))
             .background(bannerVerticalBrush)
-            .border(1.2.dp, SkyAccent.copy(alpha = 0.85f), RoundedCornerShape(22.dp))
+            .border(1.2.dp, appTheme.accent.copy(alpha = 0.85f), RoundedCornerShape(22.dp))
             .then(
                 if (linkUrl.isNotEmpty()) {
                     Modifier.clickable {
@@ -6327,8 +6327,8 @@ private fun BottomPromoBanner(
                 modifier = Modifier
                     .size(38.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(TileInnerBg)
-                    .border(1.dp, SkyAccent, RoundedCornerShape(10.dp)),
+                    .background(appTheme.tileInner)
+                    .border(1.dp, appTheme.accent, RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 val bmp = loadedBitmap
@@ -6349,7 +6349,7 @@ private fun BottomPromoBanner(
                 } else {
                     Text(
                         text = "AK",
-                        color = SkyAccent,
+                        color = appTheme.accent,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 1
