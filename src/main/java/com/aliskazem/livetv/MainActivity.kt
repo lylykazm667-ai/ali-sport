@@ -9977,15 +9977,20 @@ private fun CategoriesGridView(
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
-
                 Text(
-                    text = category.name,
-                    color = TextWhite,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+    text = category.name,
+    color = TextWhite,
+    fontWeight = FontWeight.Bold,
+    fontSize = 11.5.sp,
+    lineHeight = 14.sp,
+    maxLines = 2,
+    softWrap = true,
+    overflow = TextOverflow.Ellipsis,
+    textAlign = TextAlign.Center,
+    modifier = Modifier
+        .fillMaxWidth()
+        .heightIn(min = 28.dp)
+               )
             }
         }
     }
