@@ -10525,12 +10525,13 @@ private fun parseRemoteMediaEntry(obj: JSONObject?): RemoteMediaEntry? {
             val epUrl = epObj.optString("url", "").trim()
             if (epUrl.isBlank()) continue
             episodesList.add(
-                EpisodeEntry(
-                    episode = epObj.optInt("episode", i + 1),
-                    title = epObj.optString("title", "الحلقة ${i + 1}").trim(),
-                    url = epUrl
-                )
-            )
+        EpisodeEntry(
+        episode = epObj.optInt("episode", i + 1),
+        title = epObj.optString("title", "الحلقة ${i + 1}").trim(),
+        url = epUrl,
+        image = epObj.optString("image", "").trim()
+    )
+)
         }
     }
 
