@@ -676,7 +676,7 @@ if (downloadableUrl.isNotBlank()) {
                     url = ep.url,
                     landscape = series.landscape
                 )
-                onDownloadClick(episodeDownloadItem)
+                onDownloadEpisode(episodeDownloadItem)
             },
             onDismiss = { selectedSeriesForEpisodes = null }
         )
