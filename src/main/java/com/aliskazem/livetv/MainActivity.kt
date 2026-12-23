@@ -649,25 +649,37 @@ if (downloadableUrl.isNotBlank()) {
 }
 }
         selectedSeriesForEpisodes?.let { seriesItem ->
-        SeriesEpisodesDialog(
-            series = seriesItem,
-            onSelectEpisode = { ep, seriesTitle ->
-                val episodeEntry = RemoteMediaEntry(
-                    id = "${seriesItem.id}_ep_${ep.episode}",
-                    title = "$seriesTitle - ${ep.title}",
-                    subtitle = seriesTitle,
+    SeriesEpisodesDialog(
+        series = seriesItem,
+        onSelectEpisode = { ep, seriesTitle ->
+            val episodeEntry = RemoteMediaEntry(
+                id = "${seriesItem.id}_ep_${ep.episode}",
+                title = "$seriesTitle - ${ep.title}",
+                subtitle = seriesTitle,
+                badge = "EP ${ep.episode}",
+                image = seriesItem.image,
+                url = ep.url,
+                landscape = seriesItem.landscape
+            )
+            selectedSeriesForEpisodes = null
+            onItemClick(episodeEntry)
+        },
+        onDownloadEpisode = { ep, series ->
+            onDownloadClick(
+                RemoteMediaEntry(
+                    id = "${series.id}_ep_${ep.episode}",
+                    title = "${series.title} - ${ep.title}",
+                    subtitle = series.title,
                     badge = "EP ${ep.episode}",
-                    image = seriesItem.image,
+                    image = ep.image.ifBlank { series.image },
                     url = ep.url,
-                    landscape = seriesItem.landscape
+                    landscape = series.landscape
                 )
-                selectedSeriesForEpisodes = null
-                onItemClick(episodeEntry)
-            },
-            onDismiss = { selectedSeriesForEpisodes = null }
-        )
-    }
-} 
+            )
+        },
+        onDismiss = { selectedSeriesForEpisodes = null }
+    )
+}
 
 fun RemoteMediaEntry.toChannelItem(defaultBadge: String): ChannelItem {
     val safeId = id.ifBlank { "media_${title.hashCode()}_${url.hashCode()}" }
