@@ -7228,7 +7228,143 @@ onSelectCategory = { selectedGamesCategoryId = it },
             )
         }
     }
-}     
+}
+@Composable
+private fun DownloadsScreenContent(
+    isArabic: Boolean,
+    selectedTheme: AppThemeColor,
+    downloads: List<DownloadedMediaItem>,
+    onBack: () -> Unit,
+    onPlayDownload: (DownloadedMediaItem) -> Unit,
+    onDeleteDownload: (DownloadedMediaItem) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(selectedTheme.panel)
+                .border(1.dp, selectedTheme.border, RoundedCornerShape(14.dp))
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.clickable(onClick = onBack)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = if (isArabic) "رجوع" else "Back",
+                    tint = Color.White
+                )
+                Text(
+                    text = if (isArabic) "رجوع" else "Back",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp
+                )
+            }
+
+            Text(
+                text = if (isArabic) "التنزيلات (${downloads.size})" else "Downloads (${downloads.size})",
+                color = Color.White,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 15.sp
+            )
+        }
+
+        if (downloads.isEmpty()) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (isArabic) "لا توجد تنزيلات حالياً" else "No downloads yet",
+                    color = TextMuted,
+                    fontSize = 14.sp
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(bottom = 24.dp)
+            ) {
+                items(downloads, key = { it.id }) { item ->
+                    val localFile = item.localUri
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { java.io.File(it.removePrefix("file://")) }
+                    val isReady = localFile != null && localFile.exists() && localFile.length() > 0L
+
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = selectedTheme.panel,
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, selectedTheme.border)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = item.title,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(modifier = Modifier.height(3.dp))
+                                Text(
+                                    text = if (isReady) {
+                                        if (isArabic) "${item.type} • جاهز للتشغيل" else "${item.type} • Ready"
+                                    } else {
+                                        if (isArabic) "${item.type} • قيد التحميل أو غير مكتمل" else "${item.type} • Downloading / Incomplete"
+                                    },
+                                    color = if (isReady) selectedTheme.accent else TextMuted,
+                                    fontSize = 12.sp
+                                )
+                            }
+
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(
+                                    onClick = { onPlayDownload(item) },
+                                    colors = ButtonDefaults.buttonColors(containerColor = selectedTheme.accent),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
+                                    Text(
+                                        text = if (isArabic) "تشغيل" else "Play",
+                                        color = Color.White,
+                                        fontSize = 12.sp
+                                    )
+                                }
+
+                                IconButton(onClick = { onDeleteDownload(item) }) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = if (isArabic) "حذف" else "Delete",
+                                        tint = LiveRed
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 @Composable
     private fun SettingsTabContent(
         isArabic: Boolean,
