@@ -6752,7 +6752,10 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
 
     val layoutDir = if (isArabic) LayoutDirection.Rtl else LayoutDirection.Ltr
 
-    CompositionLocalProvider(LocalLayoutDirection provides layoutDir) {
+    CompositionLocalProvider(
+    LocalLayoutDirection provides layoutDir,
+    LocalAppTheme provides dynamicTheme
+) {
         Box(
     modifier = Modifier
         .fillMaxSize()
