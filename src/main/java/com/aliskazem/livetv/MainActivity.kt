@@ -9794,12 +9794,13 @@ private fun TopNavTab(
     iconGlyph: String,
     selected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+        modifier: Modifier = Modifier,
+    accentColor: Color = SkyAccent
 ) {
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
-            .background(if (selected) SkyAccent else Color.Transparent)
+            .background(if (selected) accentColor else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(vertical = 10.dp, horizontal = 6.dp),
         contentAlignment = Alignment.Center
