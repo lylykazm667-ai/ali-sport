@@ -7128,14 +7128,15 @@ LaunchedEffect(selectedTab, mediaReloadKey) {
                                     )
                                 }
                                         3 -> {
-            val q = normalizeSearchText(searchQuery)
-val filteredHighlights = remember(remoteMedia.highlights, q) {
+            val filteredHighlights = remember(remoteMedia.highlights, q) {
     if (q.isBlank()) remoteMedia.highlights
-    else remoteMedia.highlights.filter { item ->
-        normalizeSearchText(item.title).contains(q) ||
-            normalizeSearchText(item.category).contains(q)
+    else remoteMedia.highlights.filter { cat ->
+        normalizeSearchText(cat.title).contains(q) ||
+            cat.items.any { entry ->
+                normalizeSearchText(entry.title).contains(q) ||
+                    normalizeSearchText(entry.subtitle).contains(q)
+            }
     }
-}
 RemoteMediaTabScreen(
     items = filteredHighlights,
                 emptyTitle = if (isArabic) "لا توجد ملخصات حالياً" else "No highlights yet",
@@ -7165,15 +7166,16 @@ onSelectCategory = { selectedHighlightCategoryId = it },
 },
             )
         }        4 -> {
-                    val q = normalizeSearchText(searchQuery)
-        val filteredSeries = remember(remoteMedia.series, q) {
-            if (q.isBlank()) remoteMedia.series
-            else remoteMedia.series.filter { item ->
-                normalizeSearchText(item.title).contains(q) ||
-                    normalizeSearchText(item.category).contains(q) ||
-                    item.episodes.any { ep -> normalizeSearchText(ep.title).contains(q) }
+                    val filteredSeries = remember(remoteMedia.series, q) {
+    if (q.isBlank()) remoteMedia.series
+    else remoteMedia.series.filter { cat ->
+        normalizeSearchText(cat.title).contains(q) ||
+            cat.items.any { entry ->
+                normalizeSearchText(entry.title).contains(q) ||
+                    normalizeSearchText(entry.subtitle).contains(q) ||
+                    entry.episodes.any { ep -> normalizeSearchText(ep.title).contains(q) }
             }
-        }
+    }
         RemoteMediaTabScreen(
             items = filteredSeries,
                 emptyTitle = if (isArabic) "لا توجد مسلسلات حالياً" else "No series yet",
@@ -7215,14 +7217,15 @@ onSelectCategory = { selectedSeriesCategoryId = it },
             )
         }
                                         5 -> {
-                    val q = normalizeSearchText(searchQuery)
-        val filteredMovies = remember(remoteMedia.movies, q) {
-            if (q.isBlank()) remoteMedia.movies
-            else remoteMedia.movies.filter { item ->
-                normalizeSearchText(item.title).contains(q) ||
-                    normalizeSearchText(item.category).contains(q)
+                    val filteredMovies = remember(remoteMedia.movies, q) {
+    if (q.isBlank()) remoteMedia.movies
+    else remoteMedia.movies.filter { cat ->
+        normalizeSearchText(cat.title).contains(q) ||
+            cat.items.any { entry ->
+                normalizeSearchText(entry.title).contains(q) ||
+                    normalizeSearchText(entry.subtitle).contains(q)
             }
-        }
+    }
         RemoteMediaTabScreen(
             items = filteredMovies,
                 emptyTitle = if (isArabic) "لا توجد أفلام حالياً" else "No movies yet",
