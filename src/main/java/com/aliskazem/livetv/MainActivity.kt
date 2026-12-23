@@ -139,6 +139,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.BorderStroke
 import android.app.PictureInPictureParams
 import android.util.Rational
+import androidx.compose.ui.graphics.compositeOver
 
 private const val FOOTBALL_DATA_API_KEY = "b11ae4a8257e485a83389f1ef51b8df8"
 private val REGIONAL_API_FOOTBALL_KEYS = listOf(
@@ -994,6 +995,31 @@ fun themeStyleFor(theme: AppThemeColor): AppThemeStyle = when (theme) {
         accentSoft = Color(0xFFC084FC),
         surfaceTint = Color(0x14A855F7),
         borderTint = Color(0x38A855F7)
+    )
+}
+data class AppDynamicTheme(
+    val color: AppThemeColor = AppThemeColor.SKY,
+    val accent: Color = SkyAccent,
+    val accentSoft: Color = SkyAccentSoft,
+    val panel: Color = PanelBg,
+    val tile: Color = TileBg,
+    val tileInner: Color = TileInnerBg,
+    val border: Color = BorderGreen,
+    val surfaceTint: Color = Color.Transparent
+)
+val LocalAppTheme = staticCompositionLocalOf { AppDynamicTheme() }
+
+fun buildDynamicTheme(theme: AppThemeColor): AppDynamicTheme {
+    val style = themeStyleFor(theme)
+    return AppDynamicTheme(
+        color = theme,
+        accent = style.accent,
+        accentSoft = style.accentSoft,
+        panel = theme.panel,
+        tile = Color(0xFF060E22).copy(alpha = 0.92f).compositeOver(style.surfaceTint),
+        tileInner = Color(0xFF040917),
+        border = theme.border,
+        surfaceTint = style.surfaceTint
     )
 }
 data class DownloadedMediaItem(
@@ -6369,6 +6395,7 @@ fun AliKazemSportApp(
     var downloads by remember { mutableStateOf(AppSettingsStore.loadDownloads(context)) }
     var showDownloadsScreen by rememberSaveable { mutableStateOf(false) }
     val themeStyle = remember(selectedTheme) { themeStyleFor(selectedTheme) }
+    val dynamicTheme = remember(selectedTheme) { buildDynamicTheme(selectedTheme) }
 
     BackHandler(enabled = true) {
         when {
