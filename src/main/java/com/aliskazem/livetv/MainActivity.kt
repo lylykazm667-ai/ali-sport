@@ -8579,11 +8579,11 @@ private fun TeamSeasonScheduleDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = teamTitle,
-                            color = appTheme.textPrimary,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 15.sp
-                        )
+    text = teamTitle,
+    color = TextWhite,
+    fontWeight = FontWeight.ExtraBold,
+    fontSize = 15.sp
+)
                         Text(
                             text = if (isArabic) "جدول مباريات الموسم" else "Season Schedule",
                             color = appTheme.accent,
@@ -8600,11 +8600,11 @@ private fun TeamSeasonScheduleDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = if (isArabic) "إغلاق" else "Close",
-                            tint = appTheme.textPrimary,
-                            modifier = Modifier.size(16.dp)
-                        )
+    imageVector = Icons.Default.Close,
+    contentDescription = if (isArabic) "إغلاق" else "Close",
+    tint = TextWhite,
+    modifier = Modifier.size(16.dp)
+                      )
                     }
                 }
 
@@ -8617,11 +8617,11 @@ private fun TeamSeasonScheduleDialog(
                 } else if (fixtures.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            text = if (isArabic) "لا توجد مباريات مسجلة لهذا الفريق في الموسم الحالي" else "No season fixtures found for this team",
-                            color = appTheme.textSecondary,
-                            fontSize = 13.sp,
-                            textAlign = TextAlign.Center
-                        )
+    text = if (isArabic) "لا توجد مباريات مسجلة لهذا الفريق في الموسم الحالي" else "No season fixtures found for this team",
+    color = TextMuted,
+    fontSize = 13.sp,
+    textAlign = TextAlign.Center
+                      )
                     }
                 } else {
                     LazyColumn(
@@ -8656,37 +8656,37 @@ private fun TeamSeasonScheduleDialog(
                                             modifier = Modifier.size(22.dp)
                                         )
                                         Text(
-                                            text = if (isArabic) "ضد $oppTitle" else "vs $oppTitle",
-                                            color = appTheme.textPrimary,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 13.sp,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
+    text = if (isArabic) "ضد $oppTitle" else "vs $oppTitle",
+    color = TextWhite,
+    fontWeight = FontWeight.Bold,
+    fontSize = 13.sp,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis
+                                      )
                                     }
                                     Spacer(modifier = Modifier.height(3.dp))
                                     Text(
-                                        text = "$dayLabel • ${fx.competitionName}",
-                                        color = appTheme.textSecondary,
-                                        fontSize = 10.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
+    text = "$dayLabel • ${fx.competitionName}",
+    color = TextMuted,
+    fontSize = 10.sp,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis
+                                  )
                                 }
 
                                 Spacer(modifier = Modifier.width(8.dp))
 
                                 Text(
-                                    text = badgeCenter,
-                                    color = if (fx.scoreText != null) appTheme.accent else appTheme.textPrimary,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 12.sp,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(appTheme.tileInner)
-                                        .border(1.dp, appTheme.border, RoundedCornerShape(8.dp))
-                                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                                )
+    text = badgeCenter,
+    color = if (fx.scoreText != null) appTheme.accent else TextWhite,
+    fontWeight = FontWeight.ExtraBold,
+    fontSize = 12.sp,
+    modifier = Modifier
+        .clip(RoundedCornerShape(8.dp))
+        .background(appTheme.tileInner)
+        .border(1.dp, appTheme.border, RoundedCornerShape(8.dp))
+        .padding(horizontal = 8.dp, vertical = 4.dp)
+                               )
                             }
                         }
                     }
