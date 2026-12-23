@@ -621,26 +621,27 @@ if (item.subtitle.isNotBlank()) {
         maxLines = 2
                  )       
                 }
-val downloadableUrl = item.url.ifBlank { item.episodes.firstOrNull()?.url.orEmpty() }
+val isSeriesWithEpisodes = item.episodes.isNotEmpty()
+val downloadableUrl = if (isSeriesWithEpisodes) "" else item.url.trim()
 if (downloadableUrl.isNotBlank()) {
     Spacer(modifier = Modifier.height(6.dp))
-            Surface(
-            modifier = Modifier
-                .padding(bottom = 8.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .clickable { onDownloadClick(item.copy(url = downloadableUrl)) },
-            color = SkyAccent.copy(alpha = 0.22f),
-            shape = RoundedCornerShape(8.dp),
-            border = BorderStroke(1.dp, SkyAccent)
-        ) {
-            Text(
-                text = "⬇",
-                color = Color.White,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-            )
-        }
+    Surface(
+        modifier = Modifier
+            .padding(bottom = 8.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .clickable { onDownloadClick(item.copy(url = downloadableUrl)) },
+        color = SkyAccent.copy(alpha = 0.22f),
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(1.dp, SkyAccent)
+    ) {
+        Text(
+            text = "⬇",
+            color = Color.White,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+        )
+    }
 }
             }
         }
