@@ -8703,6 +8703,7 @@ private fun MatchesAndStandingsView(
     isArabic: Boolean
 ) {
     val context = LocalContext.current
+    val appTheme = LocalAppTheme.current
     val scope = rememberCoroutineScope()
     var dayTick by remember { mutableIntStateOf(0) }
     val dayOptions = remember(dayTick) { buildBaghdadDays() }
@@ -9078,8 +9079,8 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
-                .background(PanelBg)
-                .border(1.dp, BorderGreen, RoundedCornerShape(14.dp))
+                .background(appTheme.panel)
+                .border(1.dp, appTheme.border, RoundedCornerShape(14.dp))
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -9093,7 +9094,7 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (subMode == mode) SkyAccent else Color.Transparent)
+                        .background(if (subMode == mode) appTheme.accent else Color.Transparent)
                         .clickable { subMode = mode }
                         .padding(vertical = 8.dp),
                     contentAlignment = Alignment.Center
@@ -9117,8 +9118,8 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(PanelBg)
-                        .border(1.dp, BorderGreen, RoundedCornerShape(16.dp))
+                        .background(appTheme.panel)
+                        .border(1.dp, appTheme.border, RoundedCornerShape(16.dp))
                         .horizontalScroll(rememberScrollState())
                         .padding(6.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -9128,7 +9129,7 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
                         Column(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(if (active) SkyAccent else Color.Transparent)
+                                .background(if (active) appTheme.accent else Color.Transparent)
                                 .clickable { selectedDayKey = day.key }
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
@@ -9171,12 +9172,12 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
                     ) {
                         Text(
                             text = if (isArabic) "${dayMatches.size} مباراة" else "${dayMatches.size} matches",
-                            color = SkyAccent,
+                            color = appTheme.accent,
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.sp,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(20.dp))
-                                .background(SkyAccent.copy(alpha = 0.16f))
+                                .background(appTheme.accent.copy(alpha = 0.16f))
                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                         )
 
@@ -9184,15 +9185,15 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
                             modifier = Modifier
                                 .size(30.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(PanelBg)
-                                .border(1.dp, BorderGreen, RoundedCornerShape(8.dp))
+                                .background(appTheme.panel)
+                                .border(1.dp, appTheme.border, RoundedCornerShape(8.dp))
                                 .clickable { loadMatches(manual = true) },
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Refresh,
                                 contentDescription = if (isArabic) "تحديث" else "Refresh",
-                                tint = SkyAccent,
+                                tint = appTheme.accent,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -9208,15 +9209,15 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
                             .weight(1f),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = SkyAccent)
+                        CircularProgressIndicator(color = appTheme.accent)
                     }
                 } else if (orderedEntries.isEmpty()) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
-                            .background(PanelBg)
-                            .border(1.dp, BorderGreen, RoundedCornerShape(16.dp))
+                            .background(appTheme.panel)
+                            .border(1.dp, appTheme.border, RoundedCornerShape(16.dp))
                             .padding(24.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -9250,8 +9251,8 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
                                             .fillMaxWidth()
                                             .padding(top = 4.dp)
                                             .clip(RoundedCornerShape(12.dp))
-                                            .background(TileBg)
-                                            .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
+                                            .background(appTheme.tile)
+                                            .border(1.dp, appTheme.border, RoundedCornerShape(12.dp))
                                             .padding(horizontal = 12.dp, vertical = 12.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.SpaceBetween
@@ -9268,7 +9269,7 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
                                             )
                                             Text(
                                                 text = hdrName,
-                                                color = SkyAccent,
+                                                color = appTheme.accent,
                                                 fontWeight = FontWeight.ExtraBold,
                                                 fontSize = 13.sp
                                             )
@@ -9281,7 +9282,7 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
                                             fontSize = 11.sp,
                                             modifier = Modifier
                                                 .clip(RoundedCornerShape(8.dp))
-                                                .background(PanelBg)
+                                                .background(appTheme.panel)
                                                 .padding(horizontal = 8.dp, vertical = 3.dp)
                                         )
                                     }
@@ -9315,8 +9316,8 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
     modifier = Modifier
         .fillMaxWidth()
         .clip(RoundedCornerShape(12.dp))
-        .background(PanelBg)
-        .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
+        .background(appTheme.panel)
+        .border(1.dp, appTheme.border, RoundedCornerShape(12.dp))
         .clickable { selectedMatchForDetails = match }
         .padding(horizontal = 10.dp, vertical = 7.dp)
 ) {
@@ -9327,13 +9328,13 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
     ) {
         Text(
             text = statusBadge.label,
-            color = if (statusBadge.isLive) Color.White else SkyAccent,
+            color = if (statusBadge.isLive) Color.White else appTheme.accent,
             fontWeight = FontWeight.Bold,
             fontSize = 10.sp,
             modifier = Modifier
                 .clip(RoundedCornerShape(6.dp))
                 .background(
-                    if (statusBadge.isLive) LiveRed else SkyAccent.copy(alpha = 0.16f)
+                    if (statusBadge.isLive) LiveRed else appTheme.accent.copy(alpha = 0.16f)
                 )
                 .padding(horizontal = 7.dp, vertical = 2.dp)
         )
@@ -9366,14 +9367,14 @@ val dayMatches = remember(matches, selectedDayKey, manualDayMatches) {
 
 Text(
     text = centerDisplay,
-    color = if (isStartedOrFinished) SkyAccent else TextWhite,
+    color = if (isStartedOrFinished) appTheme.accent else TextWhite,
     fontWeight = FontWeight.ExtraBold,
     fontSize = 12.sp,
     modifier = Modifier
         .padding(horizontal = 6.dp)
         .clip(RoundedCornerShape(8.dp))
-        .background(TileInnerBg)
-        .border(1.dp, BorderGreen, RoundedCornerShape(8.dp))
+        .background(appTheme.tile)
+        .border(1.dp, appTheme.border, RoundedCornerShape(8.dp))
         .padding(horizontal = 8.dp, vertical = 3.dp)
 )
 
@@ -9422,8 +9423,8 @@ Row(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(if (selected) SkyAccent else PanelBg)
-                                .border(1.dp, if (selected) SkyAccent else BorderGreen, RoundedCornerShape(12.dp))
+                                .background(if (selected) appTheme.accent else appTheme.panel)
+                                .border(1.dp, if (selected) appTheme.accent else appTheme.border, RoundedCornerShape(12.dp))
                                 .clickable { selectedStandingLeague = league }
                                 .padding(horizontal = 12.dp, vertical = 8.dp)
                         ) {
@@ -9493,15 +9494,15 @@ val displayedStandingsRows: List<StandingRowItem> = remember(standingsRows, manu
                             .weight(1f),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = SkyAccent)
+                        CircularProgressIndicator(color = appTheme.accent)
                     }
                 } else if (displayedStandingsRows.isEmpty()) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
-                            .background(PanelBg)
-                            .border(1.dp, BorderGreen, RoundedCornerShape(16.dp))
+                            .background(appTheme.panel)
+                            .border(1.dp, appTheme.border, RoundedCornerShape(16.dp))
                             .padding(24.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -9517,8 +9518,8 @@ val displayedStandingsRows: List<StandingRowItem> = remember(standingsRows, manu
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(TileBg)
-                            .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
+                            .background(appTheme.tile)
+                            .border(1.dp, appTheme.border, RoundedCornerShape(12.dp))
                             .padding(horizontal = 8.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -9531,7 +9532,7 @@ val displayedStandingsRows: List<StandingRowItem> = remember(standingsRows, manu
                         Text(if (isArabic) "له" else "GF", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(24.dp), textAlign = TextAlign.Center)
                         Text(if (isArabic) "عليه" else "GA", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
                         Text(if (isArabic) "فارق" else "GD", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
-                        Text(if (isArabic) "نقاط" else "PTS",color = SkyAccent,fontSize = 10.sp,fontWeight = FontWeight.ExtraBold,modifier = Modifier.width(30.dp),textAlign = TextAlign.Center)
+                        Text(if (isArabic) "نقاط" else "PTS",color = appTheme.accent,fontSize = 10.sp,fontWeight = FontWeight.ExtraBold,modifier = Modifier.width(30.dp),textAlign = TextAlign.Center)
 
                     }
 
@@ -9545,7 +9546,7 @@ val displayedStandingsRows: List<StandingRowItem> = remember(standingsRows, manu
                         items(displayedStandingsRows, key = { "${it.position}_${it.teamName}" }) { row ->
                             val gdLabel = if (row.goalDiff > 0) "+${row.goalDiff}" else "${row.goalDiff}"
                             val gdColor = when {
-                                row.goalDiff > 0 -> SkyAccent
+                                row.goalDiff > 0 -> appTheme.accent
                                 row.goalDiff < 0 -> LiveRed
                                 else -> TextMuted
                             }
@@ -9554,15 +9555,15 @@ val displayedStandingsRows: List<StandingRowItem> = remember(standingsRows, manu
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(PanelBg)
-                                    .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
+                                    .background(appTheme.panel)
+                                    .border(1.dp, appTheme.border, RoundedCornerShape(12.dp))
                                     .clickable { selectedTeamForSchedule = row }
                                     .padding(horizontal = 8.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
                                     text = "${row.position}",
-                                    color = if (row.position <= 4) SkyAccent else TextMuted,
+                                    color = if (row.position <= 4) appTheme.accent else TextMuted,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.width(18.dp)
@@ -9595,7 +9596,7 @@ val displayedStandingsRows: List<StandingRowItem> = remember(standingsRows, manu
                                 Text(gdLabel, color = gdColor, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
                                 Text(
                                     text = "${row.points}",
-                                    color = SkyAccent,
+                                    color = appTheme.accent,
                                                 fontSize = 12.sp,
             fontWeight = FontWeight.ExtraBold,
             modifier = Modifier.width(30.dp),
@@ -9608,7 +9609,7 @@ if (manualSportsData.showManualStandings && manualTeamsForLeague.isNotEmpty()) {
     Spacer(modifier = Modifier.height(12.dp))
     Text(
         text = if (isArabic) "ترتيب محدث يدوياً" else "Manual Standings",
-        color = SkyAccent,
+        color = appTheme.accent,
         fontWeight = FontWeight.Bold,
         fontSize = 12.sp,
         modifier = Modifier.padding(bottom = 6.dp)
@@ -9619,8 +9620,8 @@ if (manualSportsData.showManualStandings && manualTeamsForLeague.isNotEmpty()) {
                 .fillMaxWidth()
                 .padding(vertical = 3.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(PanelBg)
-                .border(1.dp, BorderGreen, RoundedCornerShape(10.dp))
+                .background(appTheme.panel)
+                .border(1.dp, appTheme.border, RoundedCornerShape(10.dp))
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
@@ -9639,7 +9640,7 @@ if (manualSportsData.showManualStandings && manualTeamsForLeague.isNotEmpty()) {
             Text(text = team.gd, color = TextMuted, fontSize = 11.sp, modifier = Modifier.weight(0.6f))
             Text(
                 text = "${team.points}",
-                color = SkyAccent,
+                color = appTheme.accent,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 12.sp,
                 modifier = Modifier.weight(0.6f)
@@ -9666,8 +9667,8 @@ else -> {
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(if (selected) SkyAccent else PanelBg)
-                                .border(1.dp, if (selected) SkyAccent else BorderGreen, RoundedCornerShape(12.dp))
+                                .background(if (selected) appTheme.accent else appTheme.panel)
+                                .border(1.dp, if (selected) appTheme.accent else appTheme.border, RoundedCornerShape(12.dp))
                                 .clickable { selectedScorerLeague = league }
                                 .padding(horizontal = 12.dp, vertical = 8.dp)
                         ) {
@@ -9693,8 +9694,8 @@ else -> {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(PanelBg)
-                        .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
+                        .background(appTheme.panel)
+                        .border(1.dp, appTheme.border, RoundedCornerShape(12.dp))
                         .padding(4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -9702,7 +9703,7 @@ else -> {
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(9.dp))
-                            .background(if (!showAssistsMode) SkyAccent else Color.Transparent)
+                            .background(if (!showAssistsMode) appTheme.accent else Color.Transparent)
                             .clickable { showAssistsMode = false }
                             .padding(vertical = 7.dp),
                         contentAlignment = Alignment.Center
@@ -9718,7 +9719,7 @@ else -> {
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(9.dp))
-                            .background(if (showAssistsMode) SkyAccent else Color.Transparent)
+                            .background(if (showAssistsMode) appTheme.accent else Color.Transparent)
                             .clickable { showAssistsMode = true }
                             .padding(vertical = 7.dp),
                         contentAlignment = Alignment.Center
@@ -9744,15 +9745,15 @@ else -> {
                             .weight(1f),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = SkyAccent)
+                        CircularProgressIndicator(color = appTheme.accent)
                     }
                 } else if (activeList.isEmpty()) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
-                            .background(PanelBg)
-                            .border(1.dp, BorderGreen, RoundedCornerShape(16.dp))
+                            .background(appTheme.panel)
+                            .border(1.dp, appTheme.border, RoundedCornerShape(16.dp))
                             .padding(24.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -9787,8 +9788,8 @@ else -> {
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(14.dp))
-                                    .background(PanelBg)
-                                    .border(1.dp, BorderGreen, RoundedCornerShape(14.dp))
+                                    .background(appTheme.panel)
+                                    .border(1.dp, appTheme.border, RoundedCornerShape(14.dp))
                                     .clickable {
                                         selectedPlayerQuery = SelectedPlayerQuery(
                                             playerId = scorer.playerId,
@@ -9808,7 +9809,7 @@ else -> {
                                 ) {
                                     Text(
                                         text = "${scorer.rank}",
-                                        color = if (scorer.rank <= 3) SkyAccent else TextMuted,
+                                        color = if (scorer.rank <= 3) appTheme.accent else TextMuted,
                                         fontWeight = FontWeight.ExtraBold,
                                         fontSize = 13.sp,
                                         modifier = Modifier.width(22.dp)
@@ -9843,13 +9844,13 @@ else -> {
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(10.dp))
-                                        .background(TileInnerBg)
-                                        .border(1.dp, BorderGreen, RoundedCornerShape(10.dp))
+                                        .background(appTheme.tile)
+                                        .border(1.dp, appTheme.border, RoundedCornerShape(10.dp))
                                         .padding(horizontal = 10.dp, vertical = 5.dp)
                                 ) {
                                     Text(
                                         text = "$metricValue",
-                                        color = SkyAccent,
+                                        color = appTheme.accent,
                                         fontWeight = FontWeight.ExtraBold,
                                         fontSize = 14.sp
                                     )
