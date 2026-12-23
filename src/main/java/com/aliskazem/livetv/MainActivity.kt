@@ -252,6 +252,7 @@ private fun SeriesEpisodesDialog(
     onDismiss: () -> Unit
 ) {
     Dialog(
+        val appTheme = LocalAppTheme.current
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
@@ -260,8 +261,8 @@ private fun SeriesEpisodesDialog(
                 .fillMaxWidth(0.95f)
                 .fillMaxHeight(0.84f)
                 .clip(RoundedCornerShape(20.dp))
-                .background(PanelBg)
-                .border(1.5.dp, BorderGreen, RoundedCornerShape(20.dp))
+                .background(appTheme.panel)
+                .border(1.5.dp, appTheme.border, RoundedCornerShape(20.dp))
                 .padding(14.dp)
         ) {
             Row(
@@ -301,9 +302,9 @@ private fun SeriesEpisodesDialog(
                                 onDismiss()
                                 onSelectEpisode(ep, series.title)
                             },
-                        color = TileBg,
+                        color = appTheme.tile,
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, BorderGreen)
+                        border = BorderStroke(1.dp, appTheme.border)
                     ) {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
@@ -330,7 +331,7 @@ private fun SeriesEpisodesDialog(
                                         .background(Color.Black.copy(alpha = 0.65f)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(Icons.Default.PlayArrow, contentDescription = null, tint = SkyAccent)
+                                    Icon(Icons.Default.PlayArrow, contentDescription = null, tint = appTheme.accent)
                                 }
                             }
                             Text(
@@ -348,9 +349,9 @@ private fun SeriesEpisodesDialog(
                                         .padding(bottom = 8.dp)
                                         .clip(RoundedCornerShape(8.dp))
                                         .clickable { onDownloadEpisode(ep, series) },
-                                    color = SkyAccent.copy(alpha = 0.22f),
+                                    color = appTheme.accent.copy(alpha = 0.22f),
                                     shape = RoundedCornerShape(8.dp),
-                                    border = BorderStroke(1.dp, SkyAccent)
+                                    border = BorderStroke(1.dp, appTheme.accent)
                                 ) {
                                     Text(
                                         text = "⬇",
@@ -384,6 +385,7 @@ fun RemoteMediaTabScreen(
     }
 var selectedSeriesForEpisodes by remember { mutableStateOf<RemoteMediaEntry?>(null) }
     if (nonEmptyCategories.isEmpty()) {
+        val appTheme = LocalAppTheme.current
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -391,9 +393,9 @@ var selectedSeriesForEpisodes by remember { mutableStateOf<RemoteMediaEntry?>(nu
             contentAlignment = Alignment.Center
         ) {
             Surface(
-                color = PanelBg,
+                color = appTheme.panel,
                 shape = RoundedCornerShape(18.dp),
-                border = BorderStroke(1.dp, BorderGreen)
+                border = BorderStroke(1.dp, appTheme.border)
             ) {
                 Column(
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
@@ -423,6 +425,7 @@ var selectedSeriesForEpisodes by remember { mutableStateOf<RemoteMediaEntry?>(nu
     onSelectCategory(null)
 }
     if (currentCategory == null) {
+        val appTheme = LocalAppTheme.current
         LazyVerticalGrid(
     columns = GridCells.Fixed(3),
     modifier = Modifier.fillMaxSize(),
@@ -440,9 +443,9 @@ var selectedSeriesForEpisodes by remember { mutableStateOf<RemoteMediaEntry?>(nu
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
                 .clickable { onSelectCategory(category.id) },
-            color = PanelBg,
+            color = appTheme.panel,
             shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, BorderGreen)
+            border = BorderStroke(1.dp, appTheme.border)
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -495,6 +498,7 @@ Text(
             }
         }
     } else {
+        val appTheme = LocalAppTheme.current
         val categoryItems = currentCategory.items
         val currentCategoryName = currentCategory.title.trim().ifBlank { emptyTitle }
         Column(modifier = Modifier.fillMaxSize()) {
@@ -502,9 +506,9 @@ Text(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 12.dp),
-                color = PanelBg,
+                color = appTheme.panel,
                 shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.dp, BorderGreen)
+                border = BorderStroke(1.dp, appTheme.border)
             ) {
                 Row(
                     modifier = Modifier
@@ -514,7 +518,7 @@ Text(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Surface(
-                        color = Color(0xFF13264A),
+                        color = appTheme.tileInner,
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Text(
@@ -537,7 +541,7 @@ Text(
     modifier = Modifier
         .clip(RoundedCornerShape(10.dp))
         .clickable { onSelectCategory(null) },
-    color = Color(0xFF13264A),
+    color = appTheme.tileInner,
     shape = RoundedCornerShape(10.dp)
 ) {
     Text(
@@ -569,9 +573,9 @@ Text(
         onItemClick(item)
     }
 },
-            color = PanelBg,
+            color = appTheme.panel,
             shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, BorderGreen)
+            border = BorderStroke(1.dp, appTheme.border)
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -632,9 +636,9 @@ if (downloadableUrl.isNotBlank()) {
             .padding(bottom = 8.dp)
             .clip(RoundedCornerShape(8.dp))
             .clickable { onDownloadClick(item.copy(url = downloadableUrl)) },
-        color = SkyAccent.copy(alpha = 0.22f),
+        color = appTheme.accent.copy(alpha = 0.22f),
         shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.dp, SkyAccent)
+        border = BorderStroke(1.dp, appTheme.accent)
     ) {
         Text(
             text = "⬇",
