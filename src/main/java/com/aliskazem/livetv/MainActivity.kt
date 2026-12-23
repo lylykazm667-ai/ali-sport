@@ -648,7 +648,7 @@ if (downloadableUrl.isNotBlank()) {
 }
 }
 }
-        selectedSeriesForEpisodes?.let { seriesItem ->
+            selectedSeriesForEpisodes?.let { seriesItem ->
         SeriesEpisodesDialog(
             series = seriesItem,
             onSelectEpisode = { ep, seriesTitle ->
@@ -664,11 +664,22 @@ if (downloadableUrl.isNotBlank()) {
                 selectedSeriesForEpisodes = null
                 onItemClick(episodeEntry)
             },
+            onDownloadEpisode = { ep, series ->
+                val episodeDownloadItem = RemoteMediaEntry(
+                    id = "${series.id}_ep_${ep.episode}",
+                    title = "${series.title} - ${ep.title}",
+                    subtitle = series.title,
+                    badge = "EP ${ep.episode}",
+                    image = series.image,
+                    url = ep.url,
+                    landscape = series.landscape
+                )
+                onDownloadClick(episodeDownloadItem)
+            },
             onDismiss = { selectedSeriesForEpisodes = null }
         )
     }
-} 
-
+            
 fun RemoteMediaEntry.toChannelItem(defaultBadge: String): ChannelItem {
     val safeId = id.ifBlank { "media_${title.hashCode()}_${url.hashCode()}" }
     val safeName = title.ifBlank { subtitle.ifBlank { "Media" } }
