@@ -6267,12 +6267,12 @@ private fun BottomPromoBanner(
         label = "BannerOffsetY"
     )
 
-    val bannerVerticalBrush = Brush.verticalGradient(
+        val bannerVerticalBrush = Brush.verticalGradient(
         colors = listOf(
-            Color(0xFF1D4ED8),
+            appTheme.accent.copy(alpha = 0.55f),
             appTheme.panel,
             Color(0xFF050B1C),
-            appTheme.accent.copy(alpha = 0.22f)
+            appTheme.accent.copy(alpha = 0.24f)
         )
     )
 
