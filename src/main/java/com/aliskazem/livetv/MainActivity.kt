@@ -7887,7 +7887,7 @@ private fun PlayerStatsDialog(
 ) {
     var profile by remember(query) { mutableStateOf<PlayerProfileStats?>(null) }
     var isLoading by remember(query) { mutableStateOf(true) }
-
+val appTheme = LocalAppTheme.current
     LaunchedEffect(query) {
         isLoading = true
         profile = fetchPlayerProfileAndStats(
