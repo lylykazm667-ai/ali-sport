@@ -6941,56 +6941,56 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 // الصف الأول: قنوات البث | جدول المباريات | ملخصات
-Row(
-    modifier = Modifier
-        .fillMaxWidth()
-        .clip(RoundedCornerShape(20.dp))
-        .background(PanelBg)
-        .border(1.dp, themeStyle.borderTint, RoundedCornerShape(20.dp))
-        .padding(6.dp),
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
-    verticalAlignment = Alignment.CenterVertically
-) {
-    TopNavTab(
-        label = if (isArabic) "قنوات البث" else "Live TV",
-        iconGlyph = "▣",
-        selected = selectedTab == 2,
-        onClick = {
-            if (selectedTab != 2) {
-                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
-                selectedTab = 2
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(PanelBg)
+                    .border(1.dp, themeStyle.borderTint, RoundedCornerShape(20.dp))
+                    .padding(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TopNavTab(
+                    label = if (isArabic) "قنوات البث" else "Live TV",
+                    iconGlyph = "▣",
+                    selected = selectedTab == 2,
+                    onClick = {
+                        if (selectedTab != 2) {
+                            if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                            selectedTab = 2
+                        }
+                    },
+                    modifier = Modifier.weight(0.95f),
+                    accentColor = themeStyle.accent
+                )
+                TopNavTab(
+                    label = if (isArabic) "جدول المباريات" else "Matches",
+                    iconGlyph = "▦",
+                    selected = selectedTab == 1,
+                    onClick = {
+                        if (selectedTab != 1) {
+                            if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                            selectedTab = 1
+                        }
+                    },
+                    modifier = Modifier.weight(1.25f),
+                    accentColor = themeStyle.accent
+                )
+                TopNavTab(
+                    label = if (isArabic) "ملخصات" else "Highlights",
+                    iconGlyph = "▶",
+                    selected = selectedTab == 3,
+                    onClick = {
+                        if (selectedTab != 3) {
+                            if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                            selectedTab = 3
+                        }
+                    },
+                    modifier = Modifier.weight(0.95f),
+                    accentColor = themeStyle.accent
+                )
             }
-        },
-        modifier = Modifier.weight(0.95f)
-        accentColor = themeStyle.accent,
-    )
-    TopNavTab(
-        label = if (isArabic) "جدول المباريات" else "Matches",
-        iconGlyph = "▦",
-        selected = selectedTab == 1,
-        onClick = {
-            if (selectedTab != 1) {
-                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
-                selectedTab = 1
-            }
-        },
-        modifier = Modifier.weight(1.25f)
-        accentColor = themeStyle.accent,
-    )
-    TopNavTab(
-        label = if (isArabic) "ملخصات" else "Highlights",
-        iconGlyph = "▶",
-        selected = selectedTab == 3,
-        onClick = {
-            if (selectedTab != 3) {
-                if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
-                selectedTab = 3
-            }
-        },
-        modifier = Modifier.weight(0.95f)
-        accentColor = themeStyle.accent,
-    )
-}
 
 // الصف الثاني: ألعاب | مسلسلات | أفلام | اعدادات
 Row(
