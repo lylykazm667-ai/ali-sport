@@ -7013,8 +7013,8 @@ Row(
                 selectedTab = 7
             }
         },
-        modifier = Modifier.weight(1f)
-        accentColor = themeStyle.accent,
+        modifier = Modifier.weight(1f),
+        accentColor = themeStyle.accent
     )
     TopNavTab(
         label = if (isArabic) "مسلسلات" else "Series",
@@ -7026,8 +7026,8 @@ Row(
                 selectedTab = 4
             }
         },
-        modifier = Modifier.weight(1f)
-        accentColor = themeStyle.accent,
+        modifier = Modifier.weight(1f),
+        accentColor = themeStyle.accent
     )
     TopNavTab(
         label = if (isArabic) "أفلام" else "Movies",
@@ -7039,8 +7039,8 @@ Row(
                 selectedTab = 5
             }
         },
-        modifier = Modifier.weight(1f)
-        accentColor = themeStyle.accent,
+        modifier = Modifier.weight(1f),
+        accentColor = themeStyle.accent
     )
     TopNavTab(
         label = if (isArabic) "اعدادات" else "Accounts",
@@ -7052,8 +7052,8 @@ Row(
                 selectedTab = 6
             }
         },
-        modifier = Modifier.weight(1f)
-        accentColor = themeStyle.accent,
+        modifier = Modifier.weight(1f),
+        accentColor = themeStyle.accent
     )
 }
 }
