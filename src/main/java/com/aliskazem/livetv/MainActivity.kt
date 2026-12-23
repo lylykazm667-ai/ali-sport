@@ -10101,13 +10101,19 @@ LazyVerticalGrid(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = channel.name,
-                        color = TextWhite,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+    text = channel.name,
+    color = TextWhite,
+    fontWeight = FontWeight.Bold,
+    fontSize = 11.sp,
+    lineHeight = 13.5.sp,
+    maxLines = 2,
+    softWrap = true,
+    overflow = TextOverflow.Ellipsis,
+    textAlign = TextAlign.Center,
+    modifier = Modifier
+        .fillMaxWidth()
+        .heightIn(min = 28.dp)
+                   )
                 }
             }
         }
