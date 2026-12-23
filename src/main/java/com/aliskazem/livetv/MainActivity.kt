@@ -7120,12 +7120,66 @@ onSelectCategory = { selectedGamesCategoryId = it },
                 }
             )
         }
-                                            6 -> {
+                                                    6 -> {
+            val playDownload: (DownloadedMediaItem) -> Unit = { item ->
+                val localFile = item.localUri
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { raw ->
+                        val cleaned = raw.removePrefix("file://")
+                        java.io.File(cleaned)
+                    }
+                val hasLocalFile = localFile != null && localFile.exists() && localFile.length() > 0L
+                val targetUrl = when {
+                    hasLocalFile -> android.net.Uri.fromFile(localFile).toString()
+                    item.url.isNotBlank() -> item.url
+                    else -> ""
+                }
+                if (targetUrl.isNotBlank()) {
+                    selectedChannelId = null
+                    selectedServerIndex = 0
+                    isMiniWindow = false
+                    isMediaMiniWindow = false
+                    activeMediaChannel = ChannelItem(
+                        id = item.id,
+                        name = item.title,
+                        url = targetUrl,
+                        backupUrl = if (hasLocalFile) null else item.url.takeIf { it.isNotBlank() && it != targetUrl },
+                        logoAssetName = "",
+                        logoUrl = item.image.ifBlank { null },
+                        badgeText = item.type,
+                        badgeBg = selectedTheme.accent
+                    )
+                    applyScreenOrientationForMode(activity, isLandscapeStream = true)
+                } else {
+                    android.widget.Toast.makeText(
+                        context,
+                        if (isArabic) "الملف غير موجود على الجهاز" else "Local file not found",
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+
+            val deleteDownload: (DownloadedMediaItem) -> Unit = { item ->
+                downloads = downloads.filterNot { it.id == item.id }
+                AppSettingsStore.saveDownloads(context, downloads)
+            }
+
+            if (showDownloadsScreen) {
+                DownloadsScreenContent(
+                    isArabic = isArabic,
+                    selectedTheme = selectedTheme,
+                    downloads = downloads,
+                    onBack = { showDownloadsScreen = false },
+                    onPlayDownload = playDownload,
+                    onDeleteDownload = deleteDownload
+                )
+            } else {
                 SettingsTabContent(
                     isArabic = isArabic,
                     selectedTheme = selectedTheme,
                     downloads = downloads,
                     socialAccounts = accounts,
+                    onOpenDownloads = { showDownloadsScreen = true },
                     onToggleLanguage = { newIsArabic ->
                         isArabic = newIsArabic
                         AppSettingsStore.saveArabic(context, newIsArabic)
@@ -7134,48 +7188,8 @@ onSelectCategory = { selectedGamesCategoryId = it },
                         selectedTheme = theme
                         AppSettingsStore.saveThemeColor(context, theme)
                     },
-                    onPlayDownload = { item ->
-    val localFile = item.localUri
-        ?.takeIf { it.isNotBlank() }
-        ?.let { raw ->
-            val cleaned = raw.removePrefix("file://")
-            java.io.File(cleaned)
-        }
-    val hasLocalFile = localFile != null && localFile.exists() && localFile.length() > 0L
-    val targetUrl = when {
-        hasLocalFile -> android.net.Uri.fromFile(localFile).toString()
-        item.url.isNotBlank() -> item.url
-        else -> ""
-    }
-
-    if (targetUrl.isNotBlank()) {
-        selectedChannelId = null
-        selectedServerIndex = 0
-        isMiniWindow = false
-        isMediaMiniWindow = false
-        activeMediaChannel = ChannelItem(
-            id = item.id,
-            name = item.title,
-            url = targetUrl,
-            backupUrl = if (hasLocalFile) null else item.url.takeIf { it.isNotBlank() && it != targetUrl },
-            logoAssetName = "",
-            logoUrl = item.image.ifBlank { null },
-            badgeText = item.type,
-            badgeBg = selectedTheme.accent
-        )
-        applyScreenOrientationForMode(activity, isLandscapeStream = true)
-    } else {
-        android.widget.Toast.makeText(
-            context,
-            if (isArabic) "الملف غير موجود على الجهاز" else "Local file not found",
-            android.widget.Toast.LENGTH_SHORT
-        ).show()
-    }
-},
-                    onDeleteDownload = { item ->
-                        downloads = downloads.filterNot { it.id == item.id }
-                        AppSettingsStore.saveDownloads(context, downloads)
-                    },
+                    onPlayDownload = playDownload,
+                    onDeleteDownload = deleteDownload,
                     onOpenSocialLink = { acc ->
                         if (acc.url.isNotBlank()) {
                             runCatching {
@@ -7188,6 +7202,7 @@ onSelectCategory = { selectedGamesCategoryId = it },
                     }
                 )
             }
+        }
             else -> {
                 AccountsTabView(accounts = accounts)
             }
@@ -7215,17 +7230,18 @@ onSelectCategory = { selectedGamesCategoryId = it },
     }
 }     
 @Composable
-private fun SettingsTabContent(
-    isArabic: Boolean,
-    selectedTheme: AppThemeColor,
-    downloads: List<DownloadedMediaItem>,
-    socialAccounts: List<SocialAccountItem>,
-    onToggleLanguage: (Boolean) -> Unit,
-    onSelectTheme: (AppThemeColor) -> Unit,
-    onPlayDownload: (DownloadedMediaItem) -> Unit,
-    onDeleteDownload: (DownloadedMediaItem) -> Unit,
-    onOpenSocialLink: (SocialAccountItem) -> Unit
-) {
+    private fun SettingsTabContent(
+        isArabic: Boolean,
+        selectedTheme: AppThemeColor,
+        downloads: List<DownloadedMediaItem>,
+        socialAccounts: List<SocialAccountItem>,
+        onOpenDownloads: () -> Unit,
+        onToggleLanguage: (Boolean) -> Unit,
+        onSelectTheme: (AppThemeColor) -> Unit,
+        onPlayDownload: (DownloadedMediaItem) -> Unit,
+        onDeleteDownload: (DownloadedMediaItem) -> Unit,
+        onOpenSocialLink: (SocialAccountItem) -> Unit
+    ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -7298,49 +7314,28 @@ private fun SettingsTabContent(
                 }
                 HorizontalDivider(color = selectedTheme.border.copy(alpha = 0.6f))
 
-                // 3) التنزيلات
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = if (isArabic) "التنزيلات (${downloads.size})" else "Downloads (${downloads.size})",
-                        color = Color.White,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    if (downloads.isEmpty()) {
-                        Text(
-                            text = if (isArabic) "لا توجد ملفات منزّلة بعد." else "No downloaded items yet.",
-                            color = Color(0xFF94A3B8),
-                            fontSize = 13.sp
-                        )
-                    } else {
-                        downloads.forEach { item ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(item.title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(item.type, color = selectedTheme.accent, fontSize = 12.sp)
-                                }
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    TextButton(onClick = { onPlayDownload(item) }) {
-                                        Text(if (isArabic) "تشغيل" else "Play")
-                                    }
-                                    TextButton(onClick = { onDeleteDownload(item) }) {
-                                        Text(if (isArabic) "حذف" else "Delete", color = Color(0xFFF87171))
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                HorizontalDivider(color = selectedTheme.border.copy(alpha = 0.6f))
-
+                            // 3) التنزيلات
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenDownloads)
+                    .padding(14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (isArabic) "التنزيلات (${downloads.size})" else "Downloads (${downloads.size})",
+                    color = Color.White,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = if (isArabic) "فتح الصفحة ←" else "Open →",
+                    color = selectedTheme.accent,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp
+                )
+            }
+            HorizontalDivider(color = selectedTheme.border.copy(alpha = 0.6f))
                 // 4) حساباتي
                 Column(
                     modifier = Modifier
