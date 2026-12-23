@@ -679,6 +679,7 @@ if (downloadableUrl.isNotBlank()) {
             onDismiss = { selectedSeriesForEpisodes = null }
         )
     }
+}
             
 fun RemoteMediaEntry.toChannelItem(defaultBadge: String): ChannelItem {
     val safeId = id.ifBlank { "media_${title.hashCode()}_${url.hashCode()}" }
