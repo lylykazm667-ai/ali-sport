@@ -6272,10 +6272,14 @@ fun AliKazemSportApp(
     var selectedGamesCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedTheme by remember { mutableStateOf(AppSettingsStore.themeColor(context)) }
     var downloads by remember { mutableStateOf(AppSettingsStore.loadDownloads(context)) }
+    var showDownloadsScreen by rememberSaveable { mutableStateOf(false) }
 
     BackHandler(enabled = true) {
         when {
             // 1. إذا كنت داخل مشغل قناة، ارجع لقائمة قنوات الباقة
+               showDownloadsScreen -> {
+            showDownloadsScreen = false
+        }
             activeMediaChannel != null -> {
     activeMediaChannel = null
     isMiniWindow = false
