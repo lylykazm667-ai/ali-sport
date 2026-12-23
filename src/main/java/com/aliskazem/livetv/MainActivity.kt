@@ -1053,15 +1053,15 @@ private object AppSettingsStore {
                         }
                     }
                 } catch (_: Exception) {
-                    tempFile.delete()
-                    android.os.Handler(android.os.Looper.getMainLooper()).post {
-                        android.widget.Toast.makeText(
-                            context,
-                            if (isArabic) "فشل التحميل: ${item.title}" else "Download failed: ${item.title}"
-                            android.widget.Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
+    tempFile.delete()
+    android.os.Handler(android.os.Looper.getMainLooper()).post {
+        android.widget.Toast.makeText(
+            context,
+            if (isArabic) "فشل التحميل: ${item.title}" else "Download failed: ${item.title}",
+            android.widget.Toast.LENGTH_SHORT
+        ).show()
+    }
+}
             }.start()
     }
 
