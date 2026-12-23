@@ -7128,8 +7128,16 @@ LaunchedEffect(selectedTab, mediaReloadKey) {
                                     )
                                 }
                                         3 -> {
-            RemoteMediaTabScreen(
-                items = remoteMedia.highlights,
+            val q = normalizeSearchText(searchQuery)
+val filteredHighlights = remember(remoteMedia.highlights, q) {
+    if (q.isBlank()) remoteMedia.highlights
+    else remoteMedia.highlights.filter { item ->
+        normalizeSearchText(item.title).contains(q) ||
+            normalizeSearchText(item.category).contains(q)
+    }
+}
+RemoteMediaTabScreen(
+    items = filteredHighlights,
                 emptyTitle = if (isArabic) "لا توجد ملخصات حالياً" else "No highlights yet",
                 emptySubtitle = if (isArabic) "سيتم إضافة الملخصات قريباً" else "Highlights will be added soon",
                 selectedCategoryId = selectedHighlightCategoryId,
@@ -7157,8 +7165,17 @@ onSelectCategory = { selectedHighlightCategoryId = it },
 },
             )
         }        4 -> {
-            RemoteMediaTabScreen(
-                items = remoteMedia.series, 
+                    val q = normalizeSearchText(searchQuery)
+        val filteredSeries = remember(remoteMedia.series, q) {
+            if (q.isBlank()) remoteMedia.series
+            else remoteMedia.series.filter { item ->
+                normalizeSearchText(item.title).contains(q) ||
+                    normalizeSearchText(item.category).contains(q) ||
+                    item.episodes.any { ep -> normalizeSearchText(ep.title).contains(q) }
+            }
+        }
+        RemoteMediaTabScreen(
+            items = filteredSeries,
                 emptyTitle = if (isArabic) "لا توجد مسلسلات حالياً" else "No series yet",
                 emptySubtitle = if (isArabic) "سيتم إضافة المسلسلات قريباً" else "Series will be added soon",
                 selectedCategoryId = selectedSeriesCategoryId,
@@ -7198,8 +7215,16 @@ onSelectCategory = { selectedSeriesCategoryId = it },
             )
         }
                                         5 -> {
-            RemoteMediaTabScreen(
-                items = remoteMedia.movies,
+                    val q = normalizeSearchText(searchQuery)
+        val filteredMovies = remember(remoteMedia.movies, q) {
+            if (q.isBlank()) remoteMedia.movies
+            else remoteMedia.movies.filter { item ->
+                normalizeSearchText(item.title).contains(q) ||
+                    normalizeSearchText(item.category).contains(q)
+            }
+        }
+        RemoteMediaTabScreen(
+            items = filteredMovies,
                 emptyTitle = if (isArabic) "لا توجد أفلام حالياً" else "No movies yet",
                 emptySubtitle = if (isArabic) "سيتم إضافة الأفلام قريباً" else "Movies will be added soon",
                 selectedCategoryId = selectedMoviesCategoryId,
@@ -7396,6 +7421,20 @@ fun MediaSearchBox(
         ),
         modifier = modifier.fillMaxWidth()
     )
+}
+private fun normalizeSearchText(text: String): String {
+    return text.lowercase()
+        .replace("\u064B", "").replace("\u064C", "").replace("\u064D", "")
+        .replace("\u064E", "").replace("\u064F", "").replace("\u0650", "")
+        .replace("\u0651", "").replace("\u0652", "").replace("\u0670", "")
+        .replace('\u0623', '\u0627')
+        .replace('\u0625', '\u0627')
+        .replace('\u0622', '\u0627')
+        .replace('\u0649', '\u064A')
+        .replace('\u0629', '\u0647')
+        .replace('\u0624', '\u0648')
+        .replace('\u0626', '\u064A')
+        .trim()
 }
 @Composable
 private fun DownloadsScreenContent(
