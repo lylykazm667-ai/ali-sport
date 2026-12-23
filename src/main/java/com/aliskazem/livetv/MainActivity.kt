@@ -6368,6 +6368,7 @@ fun AliKazemSportApp(
     var selectedTheme by remember { mutableStateOf(AppSettingsStore.themeColor(context)) }
     var downloads by remember { mutableStateOf(AppSettingsStore.loadDownloads(context)) }
     var showDownloadsScreen by rememberSaveable { mutableStateOf(false) }
+    val themeStyle = remember(selectedTheme) { themeStyleFor(selectedTheme) }
 
     BackHandler(enabled = true) {
         when {
