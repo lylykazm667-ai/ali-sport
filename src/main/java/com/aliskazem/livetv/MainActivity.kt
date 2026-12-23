@@ -7125,147 +7125,137 @@ private fun SettingsTabContent(
             fontSize = 18.sp
         )
 
-        // 1) اللغة
-        Surface(
+                Surface(
+            modifier = Modifier.fillMaxWidth(),
             color = selectedTheme.panel,
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(16.dp),
             border = BorderStroke(1.dp, selectedTheme.border)
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = if (isArabic) "لغة التطبيق (العربية / English)" else "App Language (Arabic / English)",
-                    color = Color.White,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Switch(
-                    checked = !isArabic,
-                    onCheckedChange = { checkedEn -> onToggleLanguage(!checkedEn) }
-                )
-            }
-        }
-
-        // 2) ألوان التطبيق
-        Surface(
-            color = selectedTheme.panel,
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, selectedTheme.border)
-        ) {
-            Column(
-                modifier = Modifier.padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = if (isArabic) "لون الواجهة" else "Theme Color",
-                    color = Color.White,
-                    fontWeight = FontWeight.SemiBold
-                )
+            Column(modifier = Modifier.fillMaxWidth()) {
+                // 1) اللغة
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AppThemeColor.entries.forEach { theme ->
-                        val active = theme == selectedTheme
-                        Surface(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clickable { onSelectTheme(theme) },
-                            shape = CircleShape,
-                            color = theme.accent,
-                            border = BorderStroke(
-                                width = if (active) 3.dp else 1.dp,
-                                color = if (active) Color.White else Color.Transparent
-                            )
-                        ) {}
+                    Text(
+                        text = if (isArabic) "لغة التطبيق (العربية / English)" else "App Language (Arabic / English)",
+                        color = Color.White,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Switch(
+                        checked = !isArabic,
+                        onCheckedChange = { checkedEn -> onToggleLanguage(!checkedEn) }
+                    )
+                }
+                HorizontalDivider(color = selectedTheme.border.copy(alpha = 0.6f))
+
+                // 2) لون الواجهة
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = if (isArabic) "لون الواجهة" else "Theme Color",
+                        color = Color.White,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        AppThemeColor.entries.forEach { theme ->
+                            val active = theme == selectedTheme
+                            Surface(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clickable { onSelectTheme(theme) },
+                                shape = CircleShape,
+                                color = theme.accent,
+                                border = BorderStroke(
+                                    width = if (active) 3.dp else 1.dp,
+                                    color = if (active) Color.White else Color.Transparent
+                                )
+                            ) {}
+                        }
                     }
                 }
-            }
-        }
+                HorizontalDivider(color = selectedTheme.border.copy(alpha = 0.6f))
 
-        // 3) التنزيلات
-        Surface(
-            color = selectedTheme.panel,
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, selectedTheme.border)
-        ) {
-            Column(
-                modifier = Modifier.padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = if (isArabic) "التنزيلات (${downloads.size})" else "Downloads (${downloads.size})",
-                    color = Color.White,
-                    fontWeight = FontWeight.SemiBold
-                )
-                if (downloads.isEmpty()) {
+                // 3) التنزيلات
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(
-                        text = if (isArabic) "لا توجد ملفات منزّلة بعد." else "No downloaded items yet.",
-                        color = Color(0xFF94A3B8),
-                        fontSize = 13.sp
+                        text = if (isArabic) "التنزيلات (${downloads.size})" else "Downloads (${downloads.size})",
+                        color = Color.White,
+                        fontWeight = FontWeight.SemiBold
                     )
-                } else {
-                    downloads.forEach { item ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(item.title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(item.type, color = selectedTheme.accent, fontSize = 12.sp)
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                TextButton(onClick = { onPlayDownload(item) }) {
-                                    Text(if (isArabic) "تشغيل" else "Play")
+                    if (downloads.isEmpty()) {
+                        Text(
+                            text = if (isArabic) "لا توجد ملفات منزّلة بعد." else "No downloaded items yet.",
+                            color = Color(0xFF94A3B8),
+                            fontSize = 13.sp
+                        )
+                    } else {
+                        downloads.forEach { item ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(item.title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(item.type, color = selectedTheme.accent, fontSize = 12.sp)
                                 }
-                                TextButton(onClick = { onDeleteDownload(item) }) {
-                                    Text(if (isArabic) "حذف" else "Delete", color = Color(0xFFF87171))
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    TextButton(onClick = { onPlayDownload(item) }) {
+                                        Text(if (isArabic) "تشغيل" else "Play")
+                                    }
+                                    TextButton(onClick = { onDeleteDownload(item) }) {
+                                        Text(if (isArabic) "حذف" else "Delete", color = Color(0xFFF87171))
+                                    }
                                 }
                             }
                         }
                     }
                 }
-            }
-        }
+                HorizontalDivider(color = selectedTheme.border.copy(alpha = 0.6f))
 
-        // 4) حساباتي داخل الإعدادات
-        Surface(
-            color = selectedTheme.panel,
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, selectedTheme.border)
-        ) {
-            Column(
-                modifier = Modifier.padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = if (isArabic) "حساباتي" else "My Accounts",
-                    color = Color.White,
-                    fontWeight = FontWeight.SemiBold
-                )
-                socialAccounts.forEach { acc ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onOpenSocialLink(acc) }
-                            .padding(vertical = 6.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(acc.title, color = Color.White)
-                        Text(if (isArabic) "فتح" else "Open", color = selectedTheme.accent, fontSize = 13.sp)
+                // 4) حساباتي
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = if (isArabic) "حساباتي" else "My Accounts",
+                        color = Color.White,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    socialAccounts.forEach { acc ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onOpenSocialLink(acc) }
+                                .padding(vertical = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(acc.title, color = Color.White)
+                            Text(if (isArabic) "فتح" else "Open", color = selectedTheme.accent, fontSize = 13.sp)
+                        }
                     }
                 }
             }
         }
-    }
+    }  
 }
-
 @Composable
 private fun LeagueFallbackMark(
     leagueCode: String?,
