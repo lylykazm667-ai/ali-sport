@@ -709,7 +709,8 @@ data class LiveMatchItem(
 data class EpisodeEntry(
     val episode: Int = 0,
     val title: String = "",
-    val url: String = ""
+    val url: String = "",
+    val image: String = ""
 )
 
 data class RemoteMediaEntry(
