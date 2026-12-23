@@ -8536,7 +8536,7 @@ private fun TeamSeasonScheduleDialog(
         mutableStateOf<List<TeamSeasonFixtureItem>>(emptyList())
     }
     var isLoading by remember(rawTeamName, teamNameDisplay, leagueCode) { mutableStateOf(true) }
-
+    val appTheme = LocalAppTheme.current
     LaunchedEffect(rawTeamName, teamNameDisplay, leagueCode) {
         isLoading = true
         fixtures = fetchTeamSeasonFixtures(
@@ -8567,9 +8567,9 @@ private fun TeamSeasonScheduleDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxHeight(0.88f)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(PanelBg)
-                    .border(1.5.dp, BorderGreen, RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(20.dp))   
+                    .background(appTheme.panel)
+                   .border(1.5.dp, appTheme.border, RoundedCornerShape(20.dp))
                     .padding(14.dp)
             ) {
                 Row(
@@ -8580,13 +8580,13 @@ private fun TeamSeasonScheduleDialog(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = teamTitle,
-                            color = TextWhite,
+                            color = appTheme.textPrimary,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 15.sp
                         )
                         Text(
                             text = if (isArabic) "جدول مباريات الموسم" else "Season Schedule",
-                            color = SkyAccent,
+                            color = appTheme.accent,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -8595,14 +8595,14 @@ private fun TeamSeasonScheduleDialog(
                         modifier = Modifier
                             .size(30.dp)
                             .clip(CircleShape)
-                            .background(TileInnerBg)
+                            .background(appTheme.tileInner)
                             .clickable(onClick = onDismiss),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = if (isArabic) "إغلاق" else "Close",
-                            tint = TextWhite,
+                            tint = appTheme.textPrimary,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -8612,13 +8612,13 @@ private fun TeamSeasonScheduleDialog(
 
                 if (isLoading) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = SkyAccent)
+                        CircularProgressIndicator(color = appTheme.accent)
                     }
                 } else if (fixtures.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
                             text = if (isArabic) "لا توجد مباريات مسجلة لهذا الفريق في الموسم الحالي" else "No season fixtures found for this team",
-                            color = TextMuted,
+                            color = appTheme.textSecondary,
                             fontSize = 13.sp,
                             textAlign = TextAlign.Center
                         )
@@ -8639,8 +8639,8 @@ private fun TeamSeasonScheduleDialog(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(TileBg)
-                                    .border(1.dp, BorderGreen, RoundedCornerShape(12.dp))
+                                    .background(appTheme.tile)
+                                    .border(1.dp, appTheme.border, RoundedCornerShape(12.dp))
                                     .padding(10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
@@ -8657,7 +8657,7 @@ private fun TeamSeasonScheduleDialog(
                                         )
                                         Text(
                                             text = if (isArabic) "ضد $oppTitle" else "vs $oppTitle",
-                                            color = TextWhite,
+                                            color = appTheme.textPrimary,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 13.sp,
                                             maxLines = 1,
@@ -8667,7 +8667,7 @@ private fun TeamSeasonScheduleDialog(
                                     Spacer(modifier = Modifier.height(3.dp))
                                     Text(
                                         text = "$dayLabel • ${fx.competitionName}",
-                                        color = TextMuted,
+                                        color = appTheme.textSecondary,
                                         fontSize = 10.sp,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
@@ -8678,13 +8678,13 @@ private fun TeamSeasonScheduleDialog(
 
                                 Text(
                                     text = badgeCenter,
-                                    color = if (fx.scoreText != null) SkyAccent else TextWhite,
+                                    color = if (fx.scoreText != null) appTheme.accent else appTheme.textPrimary,
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 12.sp,
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(TileInnerBg)
-                                        .border(1.dp, BorderGreen, RoundedCornerShape(8.dp))
+                                        .background(appTheme.tileInner)
+                                        .border(1.dp, appTheme.border, RoundedCornerShape(8.dp))
                                         .padding(horizontal = 8.dp, vertical = 4.dp)
                                 )
                             }
