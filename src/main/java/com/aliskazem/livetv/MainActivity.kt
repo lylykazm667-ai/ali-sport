@@ -957,7 +957,45 @@ enum class AppThemeColor(val id: String, val accent: Color, val panel: Color, va
             entries.firstOrNull { it.id == id } ?: SKY
     }
 }
+data class AppThemeStyle(
+    val accent: Color,
+    val accentSoft: Color,
+    val surfaceTint: Color,
+    val borderTint: Color
+)
 
+fun themeStyleFor(theme: AppThemeColor): AppThemeStyle = when (theme) {
+    AppThemeColor.SKY -> AppThemeStyle(
+        accent = AppThemeColor.SKY.accent,
+        accentSoft = Color(0xFF38BDF8),
+        surfaceTint = Color.Transparent,
+        borderTint = Color.Transparent
+    )
+    AppThemeColor.EMERALD -> AppThemeStyle(
+        accent = Color(0xFF10B981),
+        accentSoft = Color(0xFF34D399),
+        surfaceTint = Color(0x1410B981),
+        borderTint = Color(0x3810B981)
+    )
+    AppThemeColor.GOLD -> AppThemeStyle(
+        accent = Color(0xFFE5A910),
+        accentSoft = Color(0xFFFBBF24),
+        surfaceTint = Color(0x14E5A910),
+        borderTint = Color(0x38E5A910)
+    )
+    AppThemeColor.CRIMSON -> AppThemeStyle(
+        accent = Color(0xFFEF4444),
+        accentSoft = Color(0xFFF87171),
+        surfaceTint = Color(0x14EF4444),
+        borderTint = Color(0x38EF4444)
+    )
+    AppThemeColor.PURPLE -> AppThemeStyle(
+        accent = Color(0xFFA855F7),
+        accentSoft = Color(0xFFC084FC),
+        surfaceTint = Color(0x14A855F7),
+        borderTint = Color(0x38A855F7)
+    )
+}
 data class DownloadedMediaItem(
     val id: String,
     val title: String,
