@@ -1,6 +1,9 @@
 package com.aliskazem.livetv
 
 import android.app.Activity
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import androidx.core.app.NotificationCompat
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -991,40 +994,75 @@ private object AppSettingsStore {
     saveDownloads(context, initialList)
 
     if (item.url.isNotBlank()) {
-        Thread {
-            try {
-                val conn = (java.net.URL(item.url).openConnection() as java.net.HttpURLConnection).apply {
-                    connectTimeout = 15_000
-                    readTimeout = 30_000
-                    instanceFollowRedirects = true
-                }
-                conn.inputStream.use { input ->
-                    java.io.FileOutputStream(tempFile).use { output ->
-                        val buffer = ByteArray(16 * 1024)
-                        while (true) {
-                            val read = input.read(buffer)
-                            if (read == -1) break
-                            output.write(buffer, 0, read)
-                        }
-                        output.flush()
-                    }
-                }
-                conn.disconnect()
+                    val notifId = item.id.hashCode()
+            val isArabic = isArabic(context)
+            showDownloadProgressNotification(context, notifId, item.title, 1, isArabic)
 
-                if (targetFile.exists()) targetFile.delete()
-                if (tempFile.renameTo(targetFile)) {
-                    val latest = loadDownloads(context)
-                    val completedEntry = initialEntry.copy(localUri = targetFile.absolutePath)
-                    val finalList = listOf(completedEntry) + latest.filterNot { it.id == item.id }
-                    saveDownloads(context, finalList)
+            Thread {
+                try {
+                    val conn = (java.net.URL(item.url).openConnection() as java.net.HttpURLConnection).apply {
+                        connectTimeout = 15_000
+                        readTimeout = 30_000
+                        instanceFollowRedirects = true
+                    }
+                    val totalBytes = conn.contentLengthLong.takeIf { it > 0L } ?: -1L
+                    var downloadedBytes = 0L
+                    var lastReportedPercent = 1
+
+                    conn.inputStream.use { input ->
+                        java.io.FileOutputStream(tempFile).use { output ->
+                            val buffer = ByteArray(16 * 1024)
+                            while (true) {
+                                val read = input.read(buffer)
+                                if (read == -1) break
+                                output.write(buffer, 0, read)
+                                downloadedBytes += read
+
+                                val percent = if (totalBytes > 0L) {
+                                    ((downloadedBytes * 100L) / totalBytes).toInt().coerceIn(1, 99)
+                                } else {
+                                    (lastReportedPercent + 3).coerceIn(1, 95)
+                                }
+
+                                if (percent != lastReportedPercent) {
+                                    lastReportedPercent = percent
+                                    showDownloadProgressNotification(context, notifId, item.title, percent, isArabic)
+                                }
+                            }
+                            output.flush()
+                        }
+                    }
+                    conn.disconnect()
+
+                    if (targetFile.exists()) targetFile.delete()
+                    if (tempFile.renameTo(targetFile)) {
+                        val latest = loadDownloads(context)
+                        val completedEntry = initialEntry.copy(localUri = targetFile.absolutePath)
+                        val finalList = listOf(completedEntry) + latest.filterNot { it.id == item.id }
+                        saveDownloads(context, finalList)
+
+                        showDownloadCompletedNotification(context, notifId, item.title, isArabic)
+
+                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            android.widget.Toast.makeText(
+                                context,
+                                if (isArabic) "اكتمل التحميل: ${item.title}" else "Download complete: ${item.title}",
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                            onProgressUpdated?.invoke(finalList)
+                        }
+                    }
+                } catch (_: Exception) {
+                    tempFile.delete()
                     android.os.Handler(android.os.Looper.getMainLooper()).post {
-                        onProgressUpdated?.invoke(finalList)
+                        android.widget.Toast.makeText(
+                            context,
+                            if (isArabic) "فشل التحميل: ${item.title}" else "Download failed: ${item.title}"
+                            android.widget.Toast.LENGTH_SHORT
+                        ).show()
                     }
                 }
-            } catch (_: Exception) {
-                tempFile.delete()
-            }
-        }.start()
+            }.start()
     }
 
     return initialList
