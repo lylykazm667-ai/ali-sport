@@ -7819,8 +7819,8 @@ private fun LeagueFallbackMark(
                         )
                     }
                     else -> {
-                        drawCircle(color = LocalAppTheme.current.accent, radius = r * 0.72f)
-                    }
+    drawCircle(color = LocalAppTheme.current.accent, radius = r * 0.72f)
+                  }
                 }
             }
         } else {
