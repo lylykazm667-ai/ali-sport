@@ -454,7 +454,7 @@ var selectedSeriesForEpisodes by remember { mutableStateOf<RemoteMediaEntry?>(nu
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(165.dp)
+                        .height(110.dp)
                         .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)),
                         contentAlignment = Alignment.Center
                     ) {
@@ -584,7 +584,7 @@ Text(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(180.dp)
+                        .height(110.dp)
                         .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)),
                     contentAlignment = Alignment.Center
                 ) {
