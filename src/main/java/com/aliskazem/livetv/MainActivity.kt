@@ -5504,24 +5504,33 @@ val todayStr = currentBaghdadTodayKey()
             )
         )
 
-        setContent {
-    MaterialTheme(
-        colorScheme = darkColorScheme(
-            primary = SkyAccent,
-            background = ScreenBg,
-            surface = PanelBg
-        )
-    ) {
-        AliKazemSportApp(
-            appLogoAsset = appLogoAsset,
-            categories = categories,
-            fallbackMatches = fallbackMatches,
-            accounts = SOCIAL_ACCOUNTS
-        )
+        val initialTheme = AppSettingsStore.themeColor(applicationContext)
+val initialDynamicTheme = buildDynamicTheme(initialTheme)
+
+setContent {
+    CompositionLocalProvider(LocalAppTheme provides initialDynamicTheme) {
+        val activeDynamicTheme = LocalAppTheme.current
+        MaterialTheme(
+            colorScheme = darkColorScheme(
+                primary = activeDynamicTheme.accent,
+                secondary = activeDynamicTheme.accentSoft,
+                background = activeDynamicTheme.tileInner,
+                surface = activeDynamicTheme.panel,
+                outline = activeDynamicTheme.border
+            )
+        ) {
+            AliKazemSportApp(
+                appLogoAsset = appLogoAsset,
+                categories = categories,
+                fallbackMatches = fallbackMatches,
+                accounts = SOCIAL_ACCOUNTS
+            )
+        }
     }
+   }
 }
     }
-}
+  }
 @androidx.annotation.OptIn(UnstableApi::class)
 private fun buildCustomMediaSourceForNewFormats(
     context: Context,
