@@ -10163,6 +10163,7 @@ private fun FullScreenStreamPlayer(
     var isBuffering by remember { mutableStateOf(true) }
     var hasError by remember { mutableStateOf(false) }
     val view = LocalView.current
+    val appTheme = LocalAppTheme.current
     DisposableEffect(view) {
         val window = (view.context as? Activity)?.window
         window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -10246,7 +10247,7 @@ private fun FullScreenStreamPlayer(
 
         if (isBuffering && !hasError) {
             CircularProgressIndicator(
-                color = SkyAccent,
+                color = appTheme.accent,
                 modifier = Modifier.align(Alignment.Center)
             )
         }
@@ -10272,7 +10273,7 @@ private fun FullScreenStreamPlayer(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(10.dp))
-                            .background(SkyAccent)
+                            .background(appTheme.accent)
                             .clickable(onClick = onReload)
                             .padding(horizontal = 14.dp, vertical = 7.dp)
                     ) {
@@ -10288,7 +10289,7 @@ private fun FullScreenStreamPlayer(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(PanelBg)
-                                .border(1.dp, SkyAccent, RoundedCornerShape(10.dp))
+                                .border(1.dp, appTheme.accent, RoundedCornerShape(10.dp))
                                 .clickable {
                                     val pos = displayServerIndices.indexOf(selectedServerIndex)
                                     val nextIdx = if (pos >= 0) {
@@ -10302,7 +10303,7 @@ private fun FullScreenStreamPlayer(
                         ) {
                             Text(
                                 text = if (isArabic) "تبديل السيرفر" else "Switch Server",
-                                color = SkyAccent,
+                                color = appTheme.accent,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp
                             )
@@ -10351,7 +10352,7 @@ private fun FullScreenStreamPlayer(
                         modifier = Modifier
                             .size(34.dp)
                             .clip(RoundedCornerShape(9.dp))
-                            .background(Color(0xFF1A241E).copy(alpha = 0.85f))
+                            .background(appTheme.tileInner.copy(alpha = 0.85f))
                             .clickable(onClick = onReload),
                         contentAlignment = Alignment.Center
                     ) {
@@ -10367,7 +10368,7 @@ private fun FullScreenStreamPlayer(
                         modifier = Modifier
                             .size(34.dp)
                             .clip(RoundedCornerShape(9.dp))
-                            .background(SkyAccent)
+                            .background(appTheme.accent)
                             .clickable(onClick = onCycleScaleMode),
                         contentAlignment = Alignment.Center
                     ) {
@@ -10384,7 +10385,7 @@ private fun FullScreenStreamPlayer(
                         modifier = Modifier
                             .size(34.dp)
                             .clip(RoundedCornerShape(9.dp))
-                            .background(SkyAccent)
+                            .background(appTheme.accent)
                             .clickable(onClick = onEnterMiniWindow),
                         contentAlignment = Alignment.Center
                     ) {
@@ -10400,7 +10401,7 @@ private fun FullScreenStreamPlayer(
                         modifier = Modifier
                             .size(34.dp)
                             .clip(RoundedCornerShape(9.dp))
-                            .background(if (isMuted) LiveRed else Color(0xFF1A241E).copy(alpha = 0.85f))
+                            .background(if (isMuted) LiveRed else appTheme.tileInner.copy(alpha = 0.85f))
                             .clickable(onClick = onToggleMute),
                         contentAlignment = Alignment.Center
                     ) {
@@ -10431,7 +10432,7 @@ private fun FullScreenStreamPlayer(
                                 modifier = Modifier
                                     .size(34.dp)
                                     .clip(RoundedCornerShape(9.dp))
-                                    .background(if (activeSrv) SkyAccent else Color(0xFF1A241E).copy(alpha = 0.85f))
+                                    .background(if (activeSrv) appTheme.accent else appTheme.tileInner.copy(alpha = 0.85f))
                                     .clickable { onSelectServer(actualIdx) },
                                 contentAlignment = Alignment.Center
                             ) {
