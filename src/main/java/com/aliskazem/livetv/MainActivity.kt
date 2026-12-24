@@ -5527,7 +5527,7 @@ setContent {
             )
         }
     }
-   }
+}
 }
     }
 @androidx.annotation.OptIn(UnstableApi::class)
