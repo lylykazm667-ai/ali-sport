@@ -10566,19 +10566,19 @@ private fun BrandLogoBadge(
         )
     } else {
         Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(12.dp))
-                .background(badgeBg)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = badgeText,
-                color = badgeTextColor,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 15.sp,
-                textAlign = TextAlign.Center,
-                lineHeight = 17.sp
+    modifier = Modifier
+        .clip(RoundedCornerShape(12.dp))
+        .background(Color.Transparent)
+        .padding(horizontal = 14.dp, vertical = 10.dp),
+    contentAlignment = Alignment.Center
+) {
+    Text(
+        text = badgeText,
+        color = badgeTextColor,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 15.sp,
+        textAlign = TextAlign.Center,
+        lineHeight = 17.sp
             )
         }
     }
