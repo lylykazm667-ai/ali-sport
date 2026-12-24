@@ -5530,7 +5530,6 @@ setContent {
    }
 }
     }
-  }
 @androidx.annotation.OptIn(UnstableApi::class)
 private fun buildCustomMediaSourceForNewFormats(
     context: Context,
