@@ -10101,52 +10101,49 @@ LazyVerticalGrid(
 ) {
             items(category.channels, key = { it.id }) { channel ->
                 val isSelected = selectedChannel?.id == channel.id
-                Column(
+                            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(appTheme.tile)
+                    .border(
+                        width = if (isSelected) 2.dp else 1.5.dp,
+                        color = if (isSelected) appTheme.accent else appTheme.border,
+                        shape = RoundedCornerShape(20.dp)
+                    )
+                    .clickable { onSelectChannel(channel) }
+                    .padding(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(appTheme.tile)
-                        .border(
-                            width = if (isSelected) 2.dp else 1.5.dp,
-                            color = if (isSelected) appTheme.accent else appTheme.border,
-                            shape = RoundedCornerShape(20.dp)
-                        )
-                        .clickable { onSelectChannel(channel) }
-                        .padding(10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .height(96.dp)
+                        .background(Color.Transparent),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(96.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(appTheme.panel),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        BrandLogoBadge(
-                            assetName = channel.logoAssetName,
-                            logoUrl = channel.logoUrl ?: category.logoUrl,
-                            badgeText = channel.badgeText,
-                            badgeBg = channel.badgeBg,
-                            badgeTextColor = channel.badgeTextColor
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-    text = channel.name,
-    color = TextWhite,
-    fontWeight = FontWeight.Bold,
-    fontSize = 11.sp,
-    lineHeight = 13.5.sp,
-    maxLines = 2,
-    softWrap = true,
-    overflow = TextOverflow.Ellipsis,
-    textAlign = TextAlign.Center,
-    modifier = Modifier
-        .fillMaxWidth()
-        .heightIn(min = 28.dp)
+                    BrandLogoBadge(
+                        assetName = channel.logoAssetName,
+                        logoUrl = channel.logoUrl ?: category.logoUrl,
+                        badgeText = channel.badgeText,
+                        badgeBg = Color.Transparent,
+                        badgeTextColor = channel.badgeTextColor
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = channel.name,
+                    color = TextWhite,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 11.sp,
+                    lineHeight = 13.5.sp,
+                    maxLines = 2,
+                    softWrap = true,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 28.dp)
                    )
                 }
             }
