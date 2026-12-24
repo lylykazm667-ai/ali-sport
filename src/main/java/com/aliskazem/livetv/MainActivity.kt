@@ -6771,7 +6771,7 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
         Box(
     modifier = Modifier
         .fillMaxSize()
-        .background(ScreenBg)
+        .background(dynamicTheme.tileInner)
         .background(themeStyle.surfaceTint)
         .padding(
             horizontal = if (showFullScreenPlayer) 0.dp else 14.dp,
