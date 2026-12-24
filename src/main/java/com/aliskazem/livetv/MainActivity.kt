@@ -6383,7 +6383,7 @@ fun AliKazemSportApp(
     val context = LocalContext.current
     val activity = context as? Activity
     var selectedTab by remember { mutableIntStateOf(2) }
-    var isArabic by remember { mutableStateOf(true) }
+    var isArabic by remember { mutableStateOf(AppSettingsStore.isArabic(context)) }
     var activeCategoryId by remember { mutableStateOf<CategoryId?>(null) }
     var selectedChannelId by remember { mutableStateOf<String?>(null) }
     var activeMediaChannel by remember { mutableStateOf<ChannelItem?>(null) }
