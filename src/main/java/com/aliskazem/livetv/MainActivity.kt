@@ -10267,7 +10267,7 @@ private fun FullScreenStreamPlayer(
                     .align(Alignment.Center)
                     .clip(RoundedCornerShape(16.dp))
                     .background(Color.Black.copy(alpha = 0.82f))
-                    .border(1.dp, BorderGreen, RoundedCornerShape(16.dp))
+                    .border(1.dp, appTheme.border, RoundedCornerShape(16.dp))
                     .padding(horizontal = 20.dp, vertical = 14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp)
