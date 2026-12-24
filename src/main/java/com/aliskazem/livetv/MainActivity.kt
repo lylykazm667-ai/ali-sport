@@ -4767,7 +4767,7 @@ private class MediaOverlayPipManager(
                                 modifier = Modifier
                                     .size(22.dp)
                                     .clip(CircleShape)
-                                    background(LocalAppTheme.current.accent)
+                                    .background(pipTheme.accent)
                                     .clickable {
                                         val mKey = currentMediaKey
                                         val mTitle = currentMediaTitle
