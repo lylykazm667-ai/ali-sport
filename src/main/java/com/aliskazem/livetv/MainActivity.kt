@@ -7927,8 +7927,8 @@ val appTheme = LocalAppTheme.current
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(22.dp))
-                    .background(PanelBg)
-                    .border(1.5.dp, BorderGreen, RoundedCornerShape(22.dp))
+                    .background(appTheme.panel)
+                     .border(1.5.dp, appTheme.border, RoundedCornerShape(22.dp))
                     .padding(16.dp)
             ) {
                 Row(
@@ -7938,7 +7938,7 @@ val appTheme = LocalAppTheme.current
                 ) {
                     Text(
                         text = if (isArabic) "ملف اللاعب وإحصائياته" else "Player Profile & Stats",
-                        color = SkyAccent,
+                        color = appTheme.accent,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 14.sp
                     )
@@ -7946,7 +7946,7 @@ val appTheme = LocalAppTheme.current
                         modifier = Modifier
                             .size(30.dp)
                             .clip(CircleShape)
-                            .background(TileInnerBg)
+                            .background(appTheme.tileInner)
                             .clickable(onClick = onDismiss),
                         contentAlignment = Alignment.Center
                     ) {
