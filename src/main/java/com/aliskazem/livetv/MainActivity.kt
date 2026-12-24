@@ -1794,6 +1794,7 @@ private fun CastGuideDialog(
     onDismiss: () -> Unit
 ) {
     Dialog(onDismissRequest = onDismiss) {
+        val dialogTheme = LocalAppTheme.current
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -4707,6 +4708,7 @@ private class MediaOverlayPipManager(
             setViewTreeViewModelStoreOwner(this@MediaOverlayPipManager)
             setViewTreeSavedStateRegistryOwner(this@MediaOverlayPipManager)
             setContent {
+                val pipTheme = LocalAppTheme.current
                 val activeTitle = currentMediaTitle ?: title
                 Box(
                     modifier = Modifier
@@ -6921,17 +6923,17 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                         )
 
                                                 Box(
-                            modifier = Modifier
-                                .size(56.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    Brush.radialGradient(
-                                        colors = listOf(appTheme.accent.copy(alpha = 0.85f), appTheme.tileInner)
-                                    )
-                                )
-                                .border(2.dp, appTheme.accent, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
+    modifier = Modifier
+        .size(56.dp)
+        .clip(CircleShape)
+        .background(
+            Brush.radialGradient(
+                colors = listOf(appTheme.accent.copy(alpha = 0.85f), appTheme.tileInner)
+            )
+        )
+        .border(2.dp, appTheme.accent, CircleShape),
+    contentAlignment = Alignment.Center
+) {
     val logoDrawableId = rememberDrawableId(appLogoAsset)
     if (logoDrawableId != 0) {
         Image(
