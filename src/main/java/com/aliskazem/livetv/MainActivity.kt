@@ -441,10 +441,10 @@ var selectedSeriesForEpisodes by remember { mutableStateOf<RemoteMediaEntry?>(nu
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .clickable { onSelectCategory(category.id) },
             color = appTheme.panel,
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(14.dp),
             border = BorderStroke(1.dp, appTheme.border)
         ) {
             Column(
@@ -454,8 +454,8 @@ var selectedSeriesForEpisodes by remember { mutableStateOf<RemoteMediaEntry?>(nu
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(105.dp)
-                        .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)),
+                        .height(165.dp)
+                        .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         if (catImage.isNotBlank()) {
