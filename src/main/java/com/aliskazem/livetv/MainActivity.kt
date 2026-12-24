@@ -297,13 +297,13 @@ private fun SeriesEpisodesDialog(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(14.dp))
                             .clickable {
                                 onDismiss()
                                 onSelectEpisode(ep, series.title)
                             },
                         color = appTheme.tile,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(1.dp, appTheme.border)
                     ) {
                         Column(
@@ -326,7 +326,7 @@ private fun SeriesEpisodesDialog(
                                     modifier = Modifier
                                         .align(Alignment.BottomEnd)
                                         .padding(6.dp)
-                                        .size(28.dp)
+                                        .size(32.dp)
                                         .clip(CircleShape)
                                         .background(Color.Black.copy(alpha = 0.65f)),
                                     contentAlignment = Alignment.Center
