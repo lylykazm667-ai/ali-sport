@@ -7864,26 +7864,26 @@ private fun RemoteCrestBadge(
         }
     }
     Box(
-        modifier = modifier
-            .size(36.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(TileInnerBg),
-        contentAlignment = Alignment.Center
-    ) {
-        val loaded = bitmap
-        if (loaded != null) {
-            Image(
-                bitmap = loaded.asImageBitmap(),
-                contentDescription = fallbackLabel,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(3.dp)
-            )
-        } else {
-            LeagueFallbackMark(
-                leagueCode = resolvedCode,
-                fallbackLabel = fallbackLabel
+    modifier = modifier
+        .size(36.dp)
+        .clip(RoundedCornerShape(10.dp))
+        .background(Color.Transparent),
+    contentAlignment = Alignment.Center
+) {
+    val loaded = bitmap
+    if (loaded != null) {
+        Image(
+            bitmap = loaded.asImageBitmap(),
+            contentDescription = fallbackLabel,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(3.dp)
+        )
+    } else {
+        LeagueFallbackMark(
+            leagueCode = resolvedCode,
+            fallbackLabel = fallbackLabel
             )
         }
     }
