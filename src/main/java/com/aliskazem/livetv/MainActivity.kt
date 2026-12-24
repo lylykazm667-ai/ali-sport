@@ -6920,18 +6920,18 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                             fontSize = 20.sp
                         )
 
-                        Box(
-    modifier = Modifier
-        .size(56.dp)
-        .clip(CircleShape)
-        .background(
-            Brush.radialGradient(
-                colors = listOf(Color(0xFF1D4ED8), Color(0xFF060D21))
-            )
-        )
-        .border(2.dp, appTheme.accent, CircleShape),
-    contentAlignment = Alignment.Center
-) {
+                                                Box(
+                            modifier = Modifier
+                                .size(56.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    Brush.radialGradient(
+                                        colors = listOf(appTheme.accent.copy(alpha = 0.85f), appTheme.tileInner)
+                                    )
+                                )
+                                .border(2.dp, appTheme.accent, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
     val logoDrawableId = rememberDrawableId(appLogoAsset)
     if (logoDrawableId != 0) {
         Image(
