@@ -1811,7 +1811,7 @@ private fun CastGuideDialog(
             ) {
                 Text(
                     text = if (isArabic) "ربط التطبيق بالتلفاز" else "Connect to TV",
-                    color = SkyAccent,
+                    color = dialogTheme.accent,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 16.sp
                 )
@@ -1819,7 +1819,7 @@ private fun CastGuideDialog(
                     modifier = Modifier
                         .size(28.dp)
                         .clip(CircleShape)
-                        .background(TileInnerBg)
+                        .background(dialogTheme.tileInner)
                         .clickable(onClick = onDismiss),
                     contentAlignment = Alignment.Center
                 ) {
@@ -1852,7 +1852,7 @@ private fun CastGuideDialog(
                     onDismiss()
                     onOpenCastSettings()
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = SkyAccent),
+                colors = ButtonDefaults.buttonColors(containerColor = dialogTheme.accent),
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
             ) {
