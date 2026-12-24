@@ -5889,7 +5889,7 @@ private fun StandardMediaPlayerOverlay(
 ) {
     if (isBuffering) {
         CircularProgressIndicator(
-            color = SkyAccent,
+            color = LocalAppTheme.current.accent,
             strokeWidth = 4.dp,
             modifier = Modifier.size(46.dp)
         )
