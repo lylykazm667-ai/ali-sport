@@ -313,7 +313,7 @@ private fun SeriesEpisodesDialog(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(100.dp)
+                                    .height(150.dp)
                             ) {
                                 if (epImg.isNotBlank()) {
                                     RemoteCrestBadge(
