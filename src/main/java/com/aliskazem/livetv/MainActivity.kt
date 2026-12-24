@@ -7749,6 +7749,7 @@ private fun LeagueFallbackMark(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
+        val accentColor = LocalAppTheme.current.accent
         if (code != null && LEAGUE_LOGO_URLS.containsKey(code)) {
             Canvas(modifier = Modifier.fillMaxSize().padding(2.dp)) {
                 val w = size.width
@@ -7819,7 +7820,7 @@ private fun LeagueFallbackMark(
                         )
                     }
                     else -> {
-    drawCircle(color = LocalAppTheme.current.accent, radius = r * 0.72f)
+    drawCircle(color = accentColor, radius = r * 0.72f)
                   }
                 }
             }
