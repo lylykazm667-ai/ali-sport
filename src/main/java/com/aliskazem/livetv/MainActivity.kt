@@ -4502,7 +4502,7 @@ private class SystemOverlayPipManager(
                         .fillMaxSize()
                         .clip(RoundedCornerShape(14.dp))
                         .background(Color.Black)
-                        .border(1.5.dp, SkyAccent, RoundedCornerShape(14.dp))
+                        .border(1.5.dp, LocalAppTheme.current.accent, RoundedCornerShape(14.dp))
                         .pointerInput(Unit) {
                             detectDragGestures { change, dragAmount ->
                                 change.consume()
@@ -4554,7 +4554,7 @@ private class SystemOverlayPipManager(
                                 modifier = Modifier
                                     .size(22.dp)
                                     .clip(CircleShape)
-                                    .background(SkyAccent)
+                                    .background(LocalAppTheme.current.accent)
                                     .clickable {
                                         val chToOpen = currentChannel
                                         dismiss()
