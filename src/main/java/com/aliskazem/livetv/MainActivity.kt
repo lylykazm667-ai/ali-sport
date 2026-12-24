@@ -7819,14 +7819,14 @@ private fun LeagueFallbackMark(
                         )
                     }
                     else -> {
-                        drawCircle(color = SkyAccent, radius = r * 0.72f)
+                        drawCircle(color = LocalAppTheme.current.accent, radius = r * 0.72f)
                     }
                 }
             }
         } else {
             Text(
                 text = fallbackLabel.take(2),
-                color = SkyAccent,
+                color = LocalAppTheme.current.accent,
                 fontSize = 9.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1
@@ -7957,7 +7957,7 @@ val appTheme = LocalAppTheme.current
                             .height(220.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = SkyAccent)
+                        CircularProgressIndicator(color = LocalAppTheme.current.accent)
                     }
                 } else {
                     val p = profile
@@ -8005,7 +8005,7 @@ val appTheme = LocalAppTheme.current
                                 )
                                 Text(
                                     text = displayTeam.ifBlank { if (isArabic) "غير محدد" else "Unknown" },
-                                    color = SkyAccent,
+                                    color = LocalAppTheme.current.accent,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp,
                                     maxLines = 1,
@@ -9924,7 +9924,7 @@ private fun TopNavTab(
     selected: Boolean,
     onClick: () -> Unit,
         modifier: Modifier = Modifier,
-    accentColor: Color = SkyAccent
+    accentColor: Color = LocalAppTheme.current.accent
 ) {
     Box(
         modifier = modifier
@@ -10432,7 +10432,7 @@ private fun FullScreenStreamPlayer(
                                 modifier = Modifier
                                     .size(34.dp)
                                     .clip(RoundedCornerShape(9.dp))
-                                    .background(if (activeSrv) appTheme.accent else appTheme.tileInner.copy(alpha = 0.85f))
+                                    .background(if (activeSrv) appTheme.accent else Color(0xFF1A241E).copy(alpha = 0.85f))
                                     .clickable { onSelectServer(actualIdx) },
                                 contentAlignment = Alignment.Center
                             ) {
