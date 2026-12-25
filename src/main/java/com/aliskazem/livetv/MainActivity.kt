@@ -1088,6 +1088,33 @@ private object AppSettingsStore {
             emptyList()
         }
     }
+// دالة مساعدة داخل AppSettingsStore (أو private helper في نفس الملف)
+private fun isValidDownloadedMedia(file: File): Boolean {
+    if (!file.exists() || file.length() < 1024L) return false
+
+    return try {
+        val headerBytes = ByteArray(256)
+        val readCount = file.inputStream().use { it.read(headerBytes) }
+        if (readCount <= 0) return false
+
+        val headerText = String(headerBytes, 0, readCount, Charsets.UTF_8)
+            .trimStart()
+            .lowercase()
+
+        // رفض ملفات HTML أو قوائم HLS النصية المحفوظة خطأً بامتداد mp4
+        val looksLikeTextOrPlaylist =
+            headerText.startsWith("<!doctype") ||
+            headerText.startsWith("<html") ||
+            headerText.startsWith("<?xml") ||
+            headerText.startsWith("#extm3u") ||
+            headerText.contains("<head") ||
+            headerText.contains("<body")
+
+        !looksLikeTextOrPlaylist
+    } catch (_: Exception) {
+        false
+    }
+}
 
     fun saveDownloads(context: Context, list: List<DownloadedMediaItem>) {
         val arr = JSONArray()
