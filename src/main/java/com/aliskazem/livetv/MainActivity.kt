@@ -6790,7 +6790,15 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
         val listener = object : Player.Listener {
                         override fun onPlayerError(error: PlaybackException) {
                 val url = activeStreamUrl ?: return
+val isLocalUrl = url.startsWith("file://", ignoreCase = true) ||
+    url.startsWith("content://", ignoreCase = true) ||
+    url.startsWith("/")
 
+if (isLocalUrl) {
+    sameServerRetryCount = 0
+    sharedExoPlayer.stop()
+    return
+}
                 if (sameServerRetryCount < 1) {
                     sameServerRetryCount++
                     val retrySource = buildCustomMediaSourceForNewFormats(
