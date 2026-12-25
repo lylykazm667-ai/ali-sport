@@ -1607,8 +1607,7 @@ private object DownloadEngine {
             }
             ctrl.active = false
             controls.remove(id)
-        }
-            .start()
+        }.start()
     }
 }
  
