@@ -1220,7 +1220,7 @@ private object AppSettingsStore {
             context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
     }
 
-    private fun showDownloadStartedNotification(
+    internal fun showDownloadStartedNotification(
         context: Context,
         notifId: Int,
         title: String,
@@ -1286,7 +1286,7 @@ private object AppSettingsStore {
         manager.notify(notifId, notification)
     }
 }
-private fun triggerMediaDownload(
+ fun triggerMediaDownload(
     context: Context,
     item: RemoteMediaEntry,
     typeLabel: String,
