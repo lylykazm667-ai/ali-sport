@@ -7853,7 +7853,7 @@ private fun RemoteCrestBadge(
     crestUrl: String?,
     fallbackLabel: String,
     modifier: Modifier = Modifier,
-    leagueCode: String? = null
+    leagueCode: String? = null,
     fillPoster: Boolean = false
 ) {
     val resolvedCode = leagueCode ?: detectLeagueCode(fallbackLabel, null)
