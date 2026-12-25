@@ -1604,10 +1604,10 @@ private object DownloadEngine {
                         break
                     }
                 }
-            }
 
             ctrl.active = false
             controls.remove(id)
+        }
             .start()
     }
 }
