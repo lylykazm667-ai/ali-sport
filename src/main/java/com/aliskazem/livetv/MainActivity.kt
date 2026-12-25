@@ -1313,12 +1313,14 @@ private fun triggerMediaDownload(
         url = targetUrl,
         image = item.image
     )
+
     AppSettingsStore.showDownloadStartedNotification(
         context = context,
         notifId = mediaItem.id.hashCode(),
         title = mediaItem.title,
         isArabic = AppSettingsStore.isArabic(context)
     )
+
     val updated = AppSettingsStore.startDownload(
         context = context,
         item = mediaItem,
@@ -1326,13 +1328,14 @@ private fun triggerMediaDownload(
         onProgressUpdated = onUpdated
     )
     onUpdated(updated)
-}
+    
     android.widget.Toast.makeText(
         context,
         "بدأ التنزيل : ${mediaItem.title}",
         android.widget.Toast.LENGTH_SHORT
     ).show()
 }
+
 private data class DayOption(
     val key: String,
     val dayTitleAr: String,
