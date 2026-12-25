@@ -22,6 +22,15 @@
           "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​highlights_images/iraq_vs_France.png",
           "url": "https://video.twimg.com/amplify_video/2069227131402326016/pl/2ZVKP9jFgfvWpjLe.m3u8?tag=14&v=cfc&variant_version=1",
           "landscape": true
+        },
+        {
+          "id": "world_cup_iraq_senegal",
+          "title": "العراق ضد السنغال",
+          "subtitle": "كأس العالم 2026",
+          "badge": "كأس العالم",
+          "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​highlights_images/Iraq_vs_Senegal.png",
+          "url": "https://video.twimg.com/amplify_video/2070622628025364480/pl/0vo40LyzMHj5O0je.m3u8?tag=14&v=cfc&variant_version=1",
+          "landscape": true
         }
       ]
     },
