@@ -1278,7 +1278,7 @@ private object AppSettingsStore {
         manager.notify(notifId, notification)
     }
 
-    private fun showDownloadProgressNotification(
+    internal fun showDownloadProgressNotification(
         context: Context,
         notifId: Int,
         title: String,
@@ -1301,7 +1301,7 @@ private object AppSettingsStore {
         manager.notify(notifId, notification)
     }
 
-    private fun showDownloadCompletedNotification(
+    internal fun showDownloadCompletedNotification(
         context: Context,
         notifId: Int,
         title: String,
