@@ -455,7 +455,7 @@ var selectedSeriesForEpisodes by remember { mutableStateOf<RemoteMediaEntry?>(nu
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(110.dp)
+                        .height(105.dp)
                         .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)),
                         contentAlignment = Alignment.Center
                     ) {
@@ -464,7 +464,7 @@ var selectedSeriesForEpisodes by remember { mutableStateOf<RemoteMediaEntry?>(nu
                                 crestUrl = catImage,
                                 fallbackLabel = catTitle,
                                 modifier = Modifier.fillMaxSize(),
-                                fillPoster = true
+                                fillPoster = false
                             )
                         } else {
                             Text(
@@ -583,28 +583,32 @@ Text(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(135.dp)
-                        .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)),
-                ) {
-                        if (item.image.isNotBlank()) {
-                            RemoteCrestBadge(
-                                crestUrl = item.image,
-                                fallbackLabel = item.title,
-                                modifier = Modifier.fillMaxSize(),
-                                fillPoster = true
-                            )
-                        } else {
-                            Text(
-                                text = item.title.take(2),
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp
-                            )
-                        }
-                    }
+            val isSummaryCard = currentCategoryName.contains("ملخص", ignoreCase = true) ||
+                item.title.contains("ضد", ignoreCase = true)
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(if (isSummaryCard) 96.dp else 120.dp)
+                    .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (item.image.isNotBlank()) {
+                    RemoteCrestBadge(
+                        crestUrl = item.image,
+                        fallbackLabel = item.title,
+                        modifier = Modifier.fillMaxSize(),
+                        fillPoster = true
+                    )
+                } else {
+                    Text(
+                        text = item.title.take(2),
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    )
+                }
+            }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
     text = item.title,
