@@ -1296,12 +1296,28 @@ private fun triggerMediaDownload(
     val targetUrl = item.url.ifBlank { item.episodes.firstOrNull()?.url.orEmpty() }
     if (targetUrl.isBlank()) return
 
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val granted = context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        if (!granted) {
+            (context as? Activity)?.requestPermissions(
+                arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                1001
+            )
+        }
+    }
+
     val mediaItem = DownloadedMediaItem(
         id = item.id.ifBlank { "${typeLabel}_${item.title.hashCode()}" },
         title = item.title.ifBlank { item.subtitle.ifBlank { typeLabel } },
         type = typeLabel,
         url = targetUrl,
         image = item.image
+    )
+    AppSettingsStore.showDownloadStartedNotification(
+        context = context,
+        notifId = mediaItem.id.hashCode(),
+        title = mediaItem.title,
+        isArabic = AppSettingsStore.isArabic(context)
     )
     val updated = AppSettingsStore.startDownload(
         context = context,
@@ -1310,6 +1326,7 @@ private fun triggerMediaDownload(
         onProgressUpdated = onUpdated
     )
     onUpdated(updated)
+}
     android.widget.Toast.makeText(
         context,
         "بدأ التنزيل : ${mediaItem.title}",
