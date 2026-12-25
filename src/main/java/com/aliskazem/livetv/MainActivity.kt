@@ -7851,6 +7851,7 @@ private fun RemoteCrestBadge(
     fallbackLabel: String,
     modifier: Modifier = Modifier,
     leagueCode: String? = null
+    fillPoster: Boolean = false
 ) {
     val resolvedCode = leagueCode ?: detectLeagueCode(fallbackLabel, null)
     val effectiveUrl = crestUrl ?: resolvedCode?.let { LEAGUE_LOGO_URLS[it] }
@@ -7864,8 +7865,8 @@ private fun RemoteCrestBadge(
     }
     Box(
     modifier = modifier
-        .size(36.dp)
-        .clip(RoundedCornerShape(10.dp))
+        .then(if (fillPoster) Modifier.fillMaxSize() else Modifier.size(36.dp))
+        .clip(RoundedCornerShape(if (fillPoster) 0.dp else 10.dp))
         .background(Color.Transparent),
     contentAlignment = Alignment.Center
 ) {
@@ -7874,10 +7875,10 @@ private fun RemoteCrestBadge(
         Image(
             bitmap = loaded.asImageBitmap(),
             contentDescription = fallbackLabel,
-            contentScale = ContentScale.Fit,
+            contentScale = if (fillPoster) ContentScale.Crop else ContentScale.Fit,
             modifier = Modifier
-                .fillMaxSize()
-                .padding(3.dp)
+           .fillMaxSize()
+           .then(if (fillPoster) Modifier else Modifier.padding(3.dp))
         )
     } else {
         LeagueFallbackMark(
