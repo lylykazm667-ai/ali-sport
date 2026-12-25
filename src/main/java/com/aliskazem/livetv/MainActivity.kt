@@ -6744,20 +6744,39 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
     }
 
         LaunchedEffect(activeStreamUrl, reloadNonce) {
-    if (!activeStreamUrl.isNullOrBlank()) {
-        val customSource = buildCustomMediaSourceForNewFormats(
-            context = context,
-            streamUrl = activeStreamUrl,
-            baseHttpFactory = httpDataSourceFactory,
-            remoteExtraPatterns = remoteConfig.extraStreamPatterns,
-            remoteReferer = remoteConfig.customStreamReferer,
-            remoteOrigin = remoteConfig.customStreamOrigin
-        )
-        if (customSource != null) {
-            sharedExoPlayer.setMediaSource(customSource)
+    val url = activeStreamUrl?.trim().orEmpty()
+    if (url.isNotBlank()) {
+        val parsedUri = Uri.parse(url)
+        val isLocalMedia = parsedUri.scheme.equals("file", ignoreCase = true) ||
+            parsedUri.scheme.equals("content", ignoreCase = true) ||
+            url.startsWith("/")
+
+        sharedExoPlayer.stop()
+        sharedExoPlayer.clearMediaItems()
+
+        if (isLocalMedia) {
+            val localUri = if (url.startsWith("/")) {
+                Uri.fromFile(java.io.File(url))
+            } else {
+                parsedUri
+            }
+            sharedExoPlayer.setMediaItem(MediaItem.fromUri(localUri))
         } else {
-            sharedExoPlayer.setMediaItem(MediaItem.fromUri(activeStreamUrl))
+            val customSource = buildCustomMediaSourceForNewFormats(
+                context = context,
+                streamUrl = url,
+                baseHttpFactory = httpDataSourceFactory,
+                remoteExtraPatterns = remoteConfig.extraStreamPatterns,
+                remoteReferer = remoteConfig.customStreamReferer,
+                remoteOrigin = remoteConfig.customStreamOrigin
+            )
+            if (customSource != null) {
+                sharedExoPlayer.setMediaSource(customSource)
+            } else {
+                sharedExoPlayer.setMediaItem(MediaItem.fromUri(url))
+            }
         }
+
         sharedExoPlayer.volume = if (isMuted) 0f else 1f
         sharedExoPlayer.prepare()
         sharedExoPlayer.playWhenReady = true
