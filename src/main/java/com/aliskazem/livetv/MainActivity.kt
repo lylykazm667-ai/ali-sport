@@ -1192,13 +1192,25 @@ private fun isValidDownloadedMedia(file: File): Boolean {
                         }
                     }
                     conn.disconnect()
+// ... بعد إغلاق inputStream و outputStream وقبل renameTo ...
+        if (!isValidDownloadedMedia(tempFile)) {
+            tempFile.delete()
+            throw IllegalStateException("Downloaded file is not a valid video")
+        }
 
-                    if (targetFile.exists()) targetFile.delete()
-                    if (tempFile.renameTo(targetFile)) {
-                        val latest = loadDownloads(context)
-                        val completedEntry = initialEntry.copy(localUri = targetFile.absolutePath)
-                        val finalList = listOf(completedEntry) + latest.filterNot { it.id == item.id }
-                        saveDownloads(context, finalList)
+        if (targetFile.exists()) {
+            targetFile.delete()
+        }
+        val moved = tempFile.renameTo(targetFile)
+        if (!moved) {
+            tempFile.copyTo(targetFile, overwrite = true)
+            tempFile.delete()
+        }
+
+        val latest = loadDownloads(context)
+        val completedEntry = initialEntry.copy(localUri = targetFile.absolutePath)
+        val finalList = listOf(completedEntry) + latest.filterNot { it.id == item.id }
+        saveDownloads(context, finalList)
 
                         showDownloadCompletedNotification(context, notifId, item.title, isArabic)
 
