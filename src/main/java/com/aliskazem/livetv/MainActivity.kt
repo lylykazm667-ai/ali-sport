@@ -1384,8 +1384,8 @@ data class DownloadProgressState(
 
 private object DownloadEngine {
     private val controls = java.util.concurrent.ConcurrentHashMap<String, Control>()
-    private val states = kotlinx.coroutines.flow.MutableStateFlow>(emptyMap())
-    val stateFlow: kotlinx.coroutines.flow.StateFlow> = states
+    private val states = kotlinx.coroutines.flow.MutableStateFlow(mapOf<String, DownloadProgressState>())
+    val stateFlow = states.asStateFlow()
 
     private class Control {
         @Volatile var paused = false
@@ -1604,7 +1604,7 @@ private object DownloadEngine {
                         break
                     }
                 }
-
+            }
             ctrl.active = false
             controls.remove(id)
         }
