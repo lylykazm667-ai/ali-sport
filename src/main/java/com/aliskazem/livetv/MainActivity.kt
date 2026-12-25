@@ -112,6 +112,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.io.BufferedReader
 import java.io.InputStreamReader
+import java.io.File
 import java.text.SimpleDateFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -5599,8 +5600,17 @@ private fun buildCustomMediaSourceForNewFormats(
     remoteReferer: String? = null,
     remoteOrigin: String? = null
 ): androidx.media3.exoplayer.source.MediaSource? {
-    val clean = streamUrl.trim()
+        val clean = streamUrl.trim()
     if (clean.isBlank()) return null
+
+    val uri = Uri.parse(clean)
+    val scheme = uri.scheme?.lowercase(Locale.ROOT).orEmpty()
+    if (scheme == "file" || scheme == "content" || clean.startsWith("/")) {
+        val localUri = if (clean.startsWith("/")) Uri.fromFile(File(clean)) else uri
+        return androidx.media3.exoplayer.source.DefaultMediaSourceFactory(context)
+            .createMediaSource(androidx.media3.common.MediaItem.fromUri(localUri))
+    }
+
     val lower = clean.lowercase(Locale.ROOT)
 
     val matchesRemotePattern = remoteExtraPatterns
@@ -5616,7 +5626,6 @@ private fun buildCustomMediaSourceForNewFormats(
             return null
         }
 
-        val uri = Uri.parse(clean)
         val isDailymotion = lower.contains("dailymotion.com")
         val defaultOrigin = when {
             isDailymotion -> "https://www.dailymotion.com"
