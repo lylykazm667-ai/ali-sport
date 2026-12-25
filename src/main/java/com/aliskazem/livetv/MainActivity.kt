@@ -5848,12 +5848,14 @@ private fun StandardMediaPlayerOverlay(
         ) {
             AndroidView(
                 factory = { ctx ->
-                    androidx.media3.ui.PlayerView(ctx).apply {
-                        player = exoPlayer
-                        useController = false
-                        resizeMode = selectedResize.mode
-                    }
-                },
+    androidx.media3.ui.PlayerView(ctx).apply {
+        player = exoPlayer
+        useController = false
+        resizeMode = selectedResize.mode
+        setKeepContentOnPlayerReset(true)
+        setShutterBackgroundColor(android.graphics.Color.BLACK)
+    }
+},
                 update = { view ->
                     view.player = exoPlayer
                     view.resizeMode = selectedResize.mode
