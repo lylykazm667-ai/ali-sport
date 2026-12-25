@@ -1198,61 +1198,93 @@ private object AppSettingsStore {
 
     return initialList
 }
-    private const val DOWNLOAD_CHANNEL_ID = "alikazem_downloads_channel"
+        private const val DOWNLOAD_CHANNEL_ID = "alikazem_downloads_channel"
 
-private fun ensureDownloadNotificationChannel(context: Context, isArabic: Boolean) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val existing = manager.getNotificationChannel(DOWNLOAD_CHANNEL_ID)
-        if (existing == null) {
-            val channel = NotificationChannel(
-                DOWNLOAD_CHANNEL_ID,
-                if (isArabic) "تنزيلات الوسائط" else "Media Downloads",
-                NotificationManager.IMPORTANCE_LOW
-            )
-            manager.createNotificationChannel(channel)
+    private fun ensureDownloadNotificationChannel(context: Context, isArabic: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val existing = manager.getNotificationChannel(DOWNLOAD_CHANNEL_ID)
+            if (existing == null) {
+                val channel = NotificationChannel(
+                    DOWNLOAD_CHANNEL_ID,
+                    if (isArabic) "تنزيلات الوسائط" else "Media Downloads",
+                    NotificationManager.IMPORTANCE_DEFAULT
+                )
+                manager.createNotificationChannel(channel)
+            }
         }
     }
-}
 
-private fun showDownloadProgressNotification(
-    context: Context,
-    notifId: Int,
-    title: String,
-    progress: Int,
-    isArabic: Boolean
-) {
-    ensureDownloadNotificationChannel(context, isArabic)
-    val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-    val notification = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
-        .setSmallIcon(android.R.drawable.stat_sys_download)
-        .setContentTitle(title)
-        .setContentText(if (isArabic) "جاري التحميل... $progress%" else "Downloading... $progress%")
-        .setProgress(100, progress.coerceIn(0, 100), false)
-        .setOngoing(true)
-        .setOnlyAlertOnce(true)
-        .build()
-    manager.notify(notifId, notification)
-}
+    private fun canPostNotifications(context: Context): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    }
 
-private fun showDownloadCompletedNotification(
-    context: Context,
-    notifId: Int,
-    title: String,
-    isArabic: Boolean
-) {
-    ensureDownloadNotificationChannel(context, isArabic)
-    val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-    val notification = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
-        .setSmallIcon(android.R.drawable.stat_sys_download_done)
-        .setContentTitle(title)
-        .setContentText(if (isArabic) "اكتمل التحميل" else "Download complete")
-        .setProgress(0, 0, false)
-        .setOngoing(false)
-        .setAutoCancel(true)
-        .build()
-    manager.notify(notifId, notification)
-}
+    private fun showDownloadStartedNotification(
+        context: Context,
+        notifId: Int,
+        title: String,
+        isArabic: Boolean
+    ) {
+        if (!canPostNotifications(context)) return
+        ensureDownloadNotificationChannel(context, isArabic)
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val notification = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setContentTitle(if (isArabic) "بدأ التنزيل: $title" else "Download started: $title")
+            .setContentText("0%")
+            .setProgress(100, 0, false)
+            .setOngoing(true)
+            .setOnlyAlertOnce(false)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .build()
+        manager.notify(notifId, notification)
+    }
+
+    private fun showDownloadProgressNotification(
+        context: Context,
+        notifId: Int,
+        title: String,
+        progress: Int,
+        isArabic: Boolean
+    ) {
+        if (!canPostNotifications(context)) return
+        ensureDownloadNotificationChannel(context, isArabic)
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val safeProgress = progress.coerceIn(1, 100)
+        val notification = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setContentTitle(title)
+            .setContentText("$safeProgress%")
+            .setProgress(100, safeProgress, false)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
+        manager.notify(notifId, notification)
+    }
+
+    private fun showDownloadCompletedNotification(
+        context: Context,
+        notifId: Int,
+        title: String,
+        isArabic: Boolean
+    ) {
+        if (!canPostNotifications(context)) return
+        ensureDownloadNotificationChannel(context, isArabic)
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val notification = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setContentTitle(if (isArabic) "اكتمل التحميل: $title" else "Download complete: $title")
+            .setContentText("100%")
+            .setProgress(0, 0, false)
+            .setOngoing(false)
+            .setOnlyAlertOnce(false)
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .build()
+        manager.notify(notifId, notification)
+    }
 }
 private fun triggerMediaDownload(
     context: Context,
@@ -1280,7 +1312,7 @@ private fun triggerMediaDownload(
     onUpdated(updated)
     android.widget.Toast.makeText(
         context,
-        "بدأ التنزيل داخل التطبيق: ${mediaItem.title}",
+        "بدأ التنزيل : ${mediaItem.title}",
         android.widget.Toast.LENGTH_SHORT
     ).show()
 }
