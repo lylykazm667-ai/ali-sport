@@ -1371,7 +1371,247 @@ private object AppSettingsStore {
         android.widget.Toast.LENGTH_SHORT
     ).show()
 }
+enum class DownloadStatus {
+    QUEUED, DOWNLOADING, PAUSED, COMPLETED, CANCELLED, FAILED
+}
 
+data class DownloadProgressState(
+    val status: DownloadStatus = DownloadStatus.QUEUED,
+    val progress: Int = 0,
+    val downloadedBytes: Long = 0L,
+    val totalBytes: Long = -1L
+)
+
+private object DownloadEngine {
+    private val controls = java.util.concurrent.ConcurrentHashMap<String, Control>()
+    private val states = kotlinx.coroutines.flow.MutableStateFlow>(emptyMap())
+    val stateFlow: kotlinx.coroutines.flow.StateFlow> = states
+
+    private class Control {
+        @Volatile var paused = false
+        @Volatile var cancelled = false
+        @Volatile var active = false
+    }
+
+    fun updateState(id: String, transform: (DownloadProgressState) -> DownloadProgressState) {
+        val current = states.value.toMutableMap()
+        current[id] = transform(current[id] ?: DownloadProgressState())
+        states.value = current
+    }
+
+    fun pause(context: android.content.Context, id: String) {
+        controls[id]?.paused = true
+        updateState(id) { it.copy(status = DownloadStatus.PAUSED) }
+        val notifId = id.hashCode()
+        (context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager)
+            .cancel(notifId)
+    }
+
+    fun cancel(
+        context: android.content.Context,
+        itemId: String,
+        onListUpdated: (List<DownloadedMediaItem>) -> Unit
+    ) {
+        controls[itemId]?.apply {
+            cancelled = true
+            paused = false
+        }
+        val safeId = itemId.replace(Regex("[^A-Za-z0-9_-]"), "_")
+        val dir = java.io.File(context.filesDir, "offline_media")
+        java.io.File(dir, "$safeId.mp4.part").delete()
+        java.io.File(dir, "$safeId.mp4").delete()
+
+        val updated = AppSettingsStore.loadDownloads(context).filterNot { it.id == itemId }
+        AppSettingsStore.saveDownloads(context, updated)
+        onListUpdated(updated)
+
+        val current = states.value.toMutableMap()
+        current.remove(itemId)
+        states.value = current
+        (context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager)
+            .cancel(itemId.hashCode())
+    }
+
+    fun enqueueOrResume(
+        context: android.content.Context,
+        item: DownloadedMediaItem,
+        onCompleted: (List<DownloadedMediaItem>) -> Unit
+    ) {
+        val id = item.id
+        val existingCtrl = controls[id]
+        if (existingCtrl != null && existingCtrl.active) {
+            existingCtrl.paused = false
+            updateState(id) { it.copy(status = DownloadStatus.DOWNLOADING) }
+            return
+        }
+
+        val ctrl = Control().apply { active = true }
+        controls[id] = ctrl
+
+        val safeId = id.replace(Regex("[^A-Za-z0-9_-]"), "_")
+        val dir = java.io.File(context.filesDir, "offline_media").apply { mkdirs() }
+        val targetFile = java.io.File(dir, "$safeId.mp4")
+        val tempFile = java.io.File(dir, "$safeId.mp4.part")
+        val notifId = id.hashCode()
+        val isArabic = AppSettingsStore.isArabic(context)
+
+        Thread {
+            var attempt = 0
+            while (!ctrl.cancelled) {
+                if (ctrl.paused) {
+                    updateState(id) { it.copy(status = DownloadStatus.PAUSED) }
+                    try {
+                        Thread.sleep(400)
+                    } catch (_: InterruptedException) {
+                        break
+                    }
+                    continue
+                }
+
+                try {
+                    updateState(id) { it.copy(status = DownloadStatus.DOWNLOADING) }
+                    val existingBytes = if (tempFile.exists()) tempFile.length() else 0L
+
+                    val conn = (java.net.URL(item.url).openConnection() as java.net.HttpURLConnection).apply {
+                        connectTimeout = 15_000
+                        readTimeout = 30_000
+                        instanceFollowRedirects = true
+                        setRequestProperty("User-Agent", "VLC/3.0.20 LibVLC/3.0.20")
+                        if (existingBytes > 0L) {
+                            setRequestProperty("Range", "bytes=$existingBytes-")
+                        }
+                    }
+
+                    val code = conn.responseCode
+                    val appendMode = (code == java.net.HttpURLConnection.HTTP_PARTIAL && existingBytes > 0L)
+                    if (!appendMode && existingBytes > 0L && code == java.net.HttpURLConnection.HTTP_OK) {
+                        tempFile.delete()
+                    }
+
+                    val contentLen = conn.contentLengthLong
+                    val totalBytes = if (contentLen > 0L) {
+                        if (appendMode) existingBytes + contentLen else contentLen
+                    } else {
+                        -1L
+                    }
+
+                    var downloaded = if (appendMode) existingBytes else 0L
+                    var lastPercent = if (totalBytes > 0L) {
+                        ((downloaded * 100L) / totalBytes).toInt().coerceIn(0, 99)
+                    } else {
+                        0
+                    }
+
+                    conn.inputStream.use { input ->
+                        java.io.FileOutputStream(tempFile, appendMode).use { output ->
+                            val buffer = ByteArray(32 * 1024)
+                            while (!ctrl.cancelled) {
+                                if (ctrl.paused) {
+                                    output.flush()
+                                    break
+                                }
+                                val read = input.read(buffer)
+                                if (read == -1) break
+                                output.write(buffer, 0, read)
+                                downloaded += read
+
+                                val percent = if (totalBytes > 0L) {
+                                    ((downloaded * 100L) / totalBytes).toInt().coerceIn(1, 99)
+                                } else {
+                                    (lastPercent + 1).coerceIn(1, 95)
+                                }
+                                if (percent != lastPercent || downloaded % (512 * 1024L) < buffer.size) {
+                                    lastPercent = percent
+                                    updateState(id) {
+                                        DownloadProgressState(
+                                            status = DownloadStatus.DOWNLOADING,
+                                            progress = percent,
+                                            downloadedBytes = downloaded,
+                                            totalBytes = totalBytes
+                                        )
+                                    }
+                                    AppSettingsStore.showDownloadProgressNotification(
+                                        context,
+                                        notifId,
+                                        item.title,
+                                        percent,
+                                        isArabic
+                                    )
+                                }
+                            }
+                            output.flush()
+                        }
+                    }
+                    conn.disconnect()
+
+                    if (ctrl.cancelled) {
+                        tempFile.delete()
+                        break
+                    }
+                    if (ctrl.paused) {
+                        updateState(id) {
+                            it.copy(
+                                status = DownloadStatus.PAUSED,
+                                downloadedBytes = if (tempFile.exists()) tempFile.length() else it.downloadedBytes
+                            )
+                        }
+                        continue
+                    }
+
+                    if (!AppSettingsStore.isValidDownloadedMedia(tempFile)) {
+                        tempFile.delete()
+                        throw IllegalStateException("Invalid media content")
+                    }
+
+                    if (targetFile.exists()) targetFile.delete()
+                    if (!tempFile.renameTo(targetFile)) {
+                        tempFile.copyTo(targetFile, overwrite = true)
+                        tempFile.delete()
+                    }
+
+                    val latest = AppSettingsStore.loadDownloads(context)
+                    val completedEntry = item.copy(downloadId = -1L, localUri = targetFile.absolutePath)
+                    val finalList = listOf(completedEntry) + latest.filterNot { it.id == id }
+                    AppSettingsStore.saveDownloads(context, finalList)
+
+                    updateState(id) {
+                        DownloadProgressState(
+                            status = DownloadStatus.COMPLETED,
+                            progress = 100,
+                            downloadedBytes = targetFile.length(),
+                            totalBytes = targetFile.length()
+                        )
+                    }
+                    AppSettingsStore.showDownloadCompletedNotification(context, notifId, item.title, isArabic)
+
+                    android.os.Handler(android.os.Looper.getMainLooper()).post {
+                        onCompleted(finalList)
+                    }
+                    break
+                } catch (_: Exception) {
+                    if (ctrl.cancelled) break
+                    attempt++
+                    updateState(id) {
+                        it.copy(
+                            status = DownloadStatus.PAUSED,
+                            downloadedBytes = if (tempFile.exists()) tempFile.length() else it.downloadedBytes
+                        )
+                    }
+                    val backoffMs = (attempt * 3000L).coerceAtMost(15_000L)
+                    try {
+                        Thread.sleep(backoffMs)
+                    } catch (_: InterruptedException) {
+                        break
+                    }
+                }
+            }
+
+            ctrl.active = false
+            controls.remove(id)
+        }.start()
+    }
+}
+ 
 private data class DayOption(
     val key: String,
     val dayTitleAr: String,
