@@ -1089,7 +1089,7 @@ private object AppSettingsStore {
             emptyList()
         }
     }
-    private fun isValidDownloadedMedia(file: File): Boolean {
+    internal fun isValidDownloadedMedia(file: File): Boolean {
         if (!file.exists() || file.length() < 1024L) return false
 
         return try {
