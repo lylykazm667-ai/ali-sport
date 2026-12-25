@@ -1326,6 +1326,7 @@ private fun triggerMediaDownload(
         onProgressUpdated = onUpdated
     )
     onUpdated(updated)
+}
     android.widget.Toast.makeText(
         context,
         "بدأ التنزيل : ${mediaItem.title}",
