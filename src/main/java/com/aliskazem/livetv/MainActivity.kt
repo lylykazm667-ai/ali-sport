@@ -319,7 +319,8 @@ private fun SeriesEpisodesDialog(
                                     RemoteCrestBadge(
                                         crestUrl = epImg,
                                         fallbackLabel = ep.title,
-                                        modifier = Modifier.fillMaxSize()
+                                        modifier = Modifier.fillMaxSize(),
+                                        fillPoster = true
                                     )
                                 }
                                 Box(
@@ -462,7 +463,8 @@ var selectedSeriesForEpisodes by remember { mutableStateOf<RemoteMediaEntry?>(nu
                             RemoteCrestBadge(
                                 crestUrl = catImage,
                                 fallbackLabel = catTitle,
-                                modifier = Modifier.fillMaxSize()
+                                modifier = Modifier.fillMaxSize(),
+                                fillPoster = true
                             )
                         } else {
                             Text(
@@ -591,7 +593,8 @@ Text(
                             RemoteCrestBadge(
                                 crestUrl = item.image,
                                 fallbackLabel = item.title,
-                                modifier = Modifier.fillMaxSize()
+                                modifier = Modifier.fillMaxSize(),
+                                fillPoster = true
                             )
                         } else {
                             Text(
