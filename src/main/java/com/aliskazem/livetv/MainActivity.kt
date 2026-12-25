@@ -586,7 +586,6 @@ Text(
                         .fillMaxWidth()
                         .height(110.dp)
                         .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)),
-                    contentAlignment = Alignment.Center
                 ) {
                         if (item.image.isNotBlank()) {
                             RemoteCrestBadge(
