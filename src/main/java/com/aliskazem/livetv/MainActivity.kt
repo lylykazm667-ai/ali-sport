@@ -1088,33 +1088,31 @@ private object AppSettingsStore {
             emptyList()
         }
     }
-// دالة مساعدة داخل AppSettingsStore (أو private helper في نفس الملف)
-private fun isValidDownloadedMedia(file: File): Boolean {
-    if (!file.exists() || file.length() < 1024L) return false
+    private fun isValidDownloadedMedia(file: File): Boolean {
+        if (!file.exists() || file.length() < 1024L) return false
 
-    return try {
-        val headerBytes = ByteArray(256)
-        val readCount = file.inputStream().use { it.read(headerBytes) }
-        if (readCount <= 0) return false
+        return try {
+            val headerBytes = ByteArray(256)
+            val readCount = file.inputStream().use { it.read(headerBytes) }
+            if (readCount <= 0) return false
 
-        val headerText = String(headerBytes, 0, readCount, Charsets.UTF_8)
-            .trimStart()
-            .lowercase()
+            val headerText = String(headerBytes, 0, readCount, Charsets.UTF_8)
+                .trimStart()
+                .lowercase()
 
-        // رفض ملفات HTML أو قوائم HLS النصية المحفوظة خطأً بامتداد mp4
-        val looksLikeTextOrPlaylist =
-            headerText.startsWith("<!doctype") ||
-            headerText.startsWith("<html") ||
-            headerText.startsWith("<?xml") ||
-            headerText.startsWith("#extm3u") ||
-            headerText.contains("<head") ||
-            headerText.contains("<body")
+            val looksLikeTextOrPlaylist =
+                headerText.startsWith("<!doctype") ||
+                    headerText.startsWith("<html") ||
+                    headerText.startsWith("<?xml") ||
+                    headerText.startsWith("#extm3u") ||
+                    headerText.contains("<head") ||
+                    headerText.contains("<body")
 
-        !looksLikeTextOrPlaylist
-    } catch (_: Exception) {
-        false
+            !looksLikeTextOrPlaylist
+        } catch (_: Exception) {
+            false
+        }
     }
-}
 
     fun saveDownloads(context: Context, list: List<DownloadedMediaItem>) {
         val arr = JSONArray()
@@ -1132,28 +1130,27 @@ private fun isValidDownloadedMedia(file: File): Boolean {
         }
         prefs(context).edit().putString(KEY_DOWNLOADS, arr.toString()).apply()
     }
+        fun startDownload(
+        context: Context,
+        item: DownloadedMediaItem,
+        current: List<DownloadedMediaItem>,
+        onProgressUpdated: ((List<DownloadedMediaItem>) -> Unit)? = null
+    ): List<DownloadedMediaItem> {
+        val safeId = item.id.replace(Regex("[^A-Za-z0-9_-]"), "_")
+        val dir = java.io.File(context.filesDir, "offline_media").apply { mkdirs() }
+        val targetFile = java.io.File(dir, "$safeId.mp4")
+        val tempFile = java.io.File(dir, "$safeId.mp4.part")
 
-    fun startDownload(
-    context: Context,
-    item: DownloadedMediaItem,
-    current: List<DownloadedMediaItem>,
-    onProgressUpdated: ((List<DownloadedMediaItem>) -> Unit)? = null
-): List<DownloadedMediaItem> {
-    val safeId = item.id.replace(Regex("[^A-Za-z0-9_-]"), "_")
-    val dir = java.io.File(context.filesDir, "offline_media").apply { mkdirs() }
-    val targetFile = java.io.File(dir, "$safeId.mp4")
-    val tempFile = java.io.File(dir, "$safeId.mp4.part")
+        val initialEntry = item.copy(
+            downloadId = -1L,
+            localUri = item.localUri?.takeIf { java.io.File(it).exists() },
+            addedAt = System.currentTimeMillis()
+        )
+        val initialList = listOf(initialEntry) + current.filterNot { it.id == item.id }
+        saveDownloads(context, initialList)
 
-    val initialEntry = item.copy(
-        downloadId = -1L,
-        localUri = item.localUri?.takeIf { java.io.File(it).exists() },
-        addedAt = System.currentTimeMillis()
-    )
-    val initialList = listOf(initialEntry) + current.filterNot { it.id == item.id }
-    saveDownloads(context, initialList)
-
-    if (item.url.isNotBlank()) {
-                    val notifId = item.id.hashCode()
+        if (item.url.isNotBlank()) {
+            val notifId = item.id.hashCode()
             val isArabic = isArabic(context)
             showDownloadProgressNotification(context, notifId, item.title, 1, isArabic)
 
@@ -1192,52 +1189,51 @@ private fun isValidDownloadedMedia(file: File): Boolean {
                         }
                     }
                     conn.disconnect()
-// ... بعد إغلاق inputStream و outputStream وقبل renameTo ...
-        if (!isValidDownloadedMedia(tempFile)) {
-            tempFile.delete()
-            throw IllegalStateException("Downloaded file is not a valid video")
-        }
 
-        if (targetFile.exists()) {
-            targetFile.delete()
-        }
-        val moved = tempFile.renameTo(targetFile)
-        if (!moved) {
-            tempFile.copyTo(targetFile, overwrite = true)
-            tempFile.delete()
-        }
+                    if (!isValidDownloadedMedia(tempFile)) {
+                        tempFile.delete()
+                        throw IllegalStateException("Downloaded file is not a valid video")
+                    }
 
-        val latest = loadDownloads(context)
-        val completedEntry = initialEntry.copy(localUri = targetFile.absolutePath)
-        val finalList = listOf(completedEntry) + latest.filterNot { it.id == item.id }
-        saveDownloads(context, finalList)
+                    if (targetFile.exists()) {
+                        targetFile.delete()
+                    }
+                    val moved = tempFile.renameTo(targetFile)
+                    if (!moved) {
+                        tempFile.copyTo(targetFile, overwrite = true)
+                        tempFile.delete()
+                    }
 
-                        showDownloadCompletedNotification(context, notifId, item.title, isArabic)
+                    val latest = loadDownloads(context)
+                    val completedEntry = initialEntry.copy(localUri = targetFile.absolutePath)
+                    val finalList = listOf(completedEntry) + latest.filterNot { it.id == item.id }
+                    saveDownloads(context, finalList)
 
-                        android.os.Handler(android.os.Looper.getMainLooper()).post {
-                            android.widget.Toast.makeText(
-                                context,
-                                if (isArabic) "اكتمل التحميل: ${item.title}" else "Download complete: ${item.title}",
-                                android.widget.Toast.LENGTH_SHORT
-                            ).show()
-                            onProgressUpdated?.invoke(finalList)
-                        }
+                    showDownloadCompletedNotification(context, notifId, item.title, isArabic)
+
+                    android.os.Handler(android.os.Looper.getMainLooper()).post {
+                        android.widget.Toast.makeText(
+                            context,
+                            if (isArabic) "اكتمل التحميل: ${item.title}" else "Download complete: ${item.title}",
+                            android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                        onProgressUpdated?.invoke(finalList)
                     }
                 } catch (_: Exception) {
-    tempFile.delete()
-    android.os.Handler(android.os.Looper.getMainLooper()).post {
-        android.widget.Toast.makeText(
-            context,
-            if (isArabic) "فشل التحميل: ${item.title}" else "Download failed: ${item.title}",
-            android.widget.Toast.LENGTH_SHORT
-        ).show()
-    }
-}
+                    tempFile.delete()
+                    android.os.Handler(android.os.Looper.getMainLooper()).post {
+                        android.widget.Toast.makeText(
+                            context,
+                            if (isArabic) "فشل التحميل: ${item.title}" else "Download failed: ${item.title}",
+                            android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
             }.start()
-    }
+        }
 
-    return initialList
-}
+        return initialList
+    }
         private const val DOWNLOAD_CHANNEL_ID = "alikazem_downloads_channel"
 
     private fun ensureDownloadNotificationChannel(context: Context, isArabic: Boolean) {
