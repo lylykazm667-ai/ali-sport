@@ -584,7 +584,7 @@ Text(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(110.dp)
+                        .height(135.dp)
                         .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)),
                 ) {
                         if (item.image.isNotBlank()) {
