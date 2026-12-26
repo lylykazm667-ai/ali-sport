@@ -2110,41 +2110,39 @@ private object DownloadTaskExecutor {
 }
 
 object DownloadControlRegistry {
-    data class TaskControl(
-        @Volatile var paused: Boolean = false,
-        @Volatile var cancelled: Boolean = false,
-        val onPauseToggle: (Boolean) -> Unit,
-        val onCancel: () -> Unit
-    )
+    private val pausedIds = ConcurrentHashMap<String, Boolean>()
+    private val cancelledIds = ConcurrentHashMap<String, Boolean>()
+    private val activeNotifIds = ConcurrentHashMap<String, Int>()
 
-    private val tasks = ConcurrentHashMap<String, TaskControl>()
-
-    fun register(id: String, control: TaskControl) {
-        tasks[id] = control
+    fun register(taskId: String, notifId: Int) {
+        pausedIds.remove(taskId)
+        cancelledIds.remove(taskId)
+        activeNotifIds[taskId] = notifId
     }
 
-    fun unregister(id: String) {
-        tasks.remove(id)
+    fun pause(taskId: String) {
+        pausedIds[taskId] = true
     }
 
-    fun togglePause(id: String) {
-        val ctrl = tasks[id] ?: return
-        ctrl.paused = !ctrl.paused
-        ctrl.onPauseToggle(ctrl.paused)
+    fun resume(taskId: String) {
+        pausedIds.remove(taskId)
+        cancelledIds.remove(taskId)
     }
 
-    fun cancel(context: Context, id: String) {
-        val ctrl = tasks[id]
-        ctrl?.cancelled = true
-        ctrl?.onCancel?.invoke()
-        tasks.remove(id)
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.cancel(id.hashCode())
+    fun cancel(taskId: String) {
+        cancelledIds[taskId] = true
+        pausedIds.remove(taskId)
     }
 
-    fun tasksIsEmpty(): Boolean = tasks.isEmpty()
-    fun isPaused(id: String): Boolean = tasks[id]?.paused == true
-    fun isCancelled(id: String): Boolean = tasks[id]?.cancelled == true
+    fun isPaused(taskId: String): Boolean = pausedIds[taskId] == true
+    fun isCancelled(taskId: String): Boolean = cancelledIds[taskId] == true
+    fun notifIdFor(taskId: String): Int? = activeNotifIds[taskId]
+
+    fun clear(taskId: String) {
+        pausedIds.remove(taskId)
+        cancelledIds.remove(taskId)
+        activeNotifIds.remove(taskId)
+    }
 }
 
 class DownloadActionReceiver : BroadcastReceiver() {
