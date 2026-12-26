@@ -1356,6 +1356,56 @@ private object AppSettingsStore {
         url = targetUrl,
         image = item.image
     )
+    val isHlsUrl = mediaItem.url.contains(".m3u8", ignoreCase = true)
+    if (isHlsUrl) {
+        val referer = if (mediaItem.url.contains("twimg.com", ignoreCase = true)) "https://x.com/" else null
+        AppSettingsStore.showDownloadStartedNotification(
+            context = context,
+            notifId = mediaItem.id.hashCode(),
+            title = mediaItem.title,
+            isArabic = AppSettingsStore.isArabic(context)
+        )
+        android.widget.Toast.makeText(
+            context,
+            "بدأ التنزيل : ${mediaItem.title}",
+            android.widget.Toast.LENGTH_SHORT
+        ).show()
+
+        HlsDownloadEngine.downloadHls(
+            context = context,
+            title = mediaItem.title,
+            playlistUrl = mediaItem.url,
+            referer = referer,
+            onComplete = { outputFile ->
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    val currentList = AppSettingsStore.loadDownloads(context).toMutableList()
+                    val updatedItem = mediaItem.copy(
+                        localUri = outputFile.absolutePath
+                    )
+                    currentList.removeAll { it.id == mediaItem.id }
+                    currentList.add(0, updatedItem)
+                    AppSettingsStore.saveDownloads(context, currentList)
+                    onUpdated(currentList)
+                    AppSettingsStore.showDownloadCompletedNotification(
+                        context,
+                        mediaItem.id.hashCode(),
+                        mediaItem.title,
+                        AppSettingsStore.isArabic(context)
+                    )
+                }
+            },
+            onError = { reason ->
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    android.widget.Toast.makeText(
+                        context,
+                        "فشل التحميل: ${mediaItem.title} ($reason)",
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        )
+        return
+    }
 
     AppSettingsStore.showDownloadStartedNotification(
         context = context,
