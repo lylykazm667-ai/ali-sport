@@ -258,10 +258,10 @@
         {
           "id": "alwan-1",
           "name": "Alwan Sport 1",
-          "url": "https://12iptv.s3.us-east-1.amazonaws.com/shahid2/720p/manifest.m3u8",
+          "url": "http://off21.xelpa.cyou/hls/rPIqEdGj3mThxv55ukQnyISWoP9nqLEnlV3XMHOjwTrGpjl9tk_VjIH0Edl6euoE1T5DnqlsCmmBIAB_6t8XVqi2NAx_EsK7X3QLXQQCrI4ni9nc5X_zn7h68xqf7VYbco9mcIGjyGB5FHpkGAqPfISrmfO_U-N8Z9MOiQrtrNI=.m3u8",
           "backupUrl": "http://vca.easy747.com:80/640541690335808/3579692478/1339229",
           "servers": [
-            { "url": "https://12iptv.s3.us-east-1.amazonaws.com/shahid2/720p/manifest.m3u8", "active": true },
+            { "url": "http://off21.xelpa.cyou/hls/rPIqEdGj3mThxv55ukQnyISWoP9nqLEnlV3XMHOjwTrGpjl9tk_VjIH0Edl6euoE1T5DnqlsCmmBIAB_6t8XVqi2NAx_EsK7X3QLXQQCrI4ni9nc5X_zn7h68xqf7VYbco9mcIGjyGB5FHpkGAqPfISrmfO_U-N8Z9MOiQrtrNI=.m3u8", "active": true },
             { "url": "http://vca.easy747.com:80/640541690335808/3579692478/1339229", "active": true },
             { "url": "http://link4king.xyz:8080/NsIbRaCHiD@2026/puksMLBPBxNo4LR/237014", "active": true }
           ],
