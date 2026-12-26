@@ -1692,7 +1692,6 @@ updateState(id) {
         break
     }
 }
-            }
             
             ctrl.active = false
             controls.remove(id)
