@@ -75,7 +75,7 @@
         { "url": "https://hls.buzworld.site/live3/current/720p.m3u8?run=managed-20261220T150105-1123d71f", "active": true },
         { "url": "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fhd/tracks-v1a1/mono.ts.m3u8", "active": true },
         { "url": "https://stream-eu.primevideodelivery.one/live/ahmedseyamgaza/index.m3u8?cookieCheck=1", "active": true },
-        { "url": "https://cdn.ylpkooralive.online/cdn/edge/live3/video-720p50.m3u8", "active": true },
+        { "url": "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fhd/tracks-v1a1/mono.ts.m3u8", "active": true },
         { "url": "http://iptv.nextnet.krd:25461/nextnet/3738/167", "active": true },
         { "url": "http://iptv.nextnet.krd:25461/nextnet/3738/4364", "active": true },
         { "url": "https://a11.kora-plus.li/live/alwan1.m3u8?token=ZwQpC9G-z3J5x6RtxC2LxDlt26k&exp=1797803305", "active": true },
