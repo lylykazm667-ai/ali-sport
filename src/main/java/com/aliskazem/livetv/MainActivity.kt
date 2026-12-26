@@ -156,6 +156,7 @@ import android.content.BroadcastReceiver
 import android.content.pm.ServiceInfo
 import android.os.IBinder
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CancellationException
 
 private const val FOOTBALL_DATA_API_KEY = "b11ae4a8257e485a83389f1ef51b8df8"
 private val REGIONAL_API_FOOTBALL_KEYS = listOf(
@@ -1920,57 +1921,113 @@ object HlsDownloadEngine {
         val targetDir = File(downloadsDir, "AliKazemSport").apply { mkdirs() }
         val safeName = title.replace(Regex("""[\\/:*?"<>|]"""), "_").ifBlank { "highlight" }
 
-        val outputExt = if (initMapUri != null) "mp4" else "ts"
-        val finalFile = File(targetDir, "${safeName}_${System.currentTimeMillis()}.$outputExt")
+        val controlId = title.hashCode().toString() // الأفضل تمرير taskId كمعامل للدالة
+tempDir = File(context.cacheDir, "hls_resume_$controlId").apply { mkdirs() }
+val checkpointFile = File(tempDir, "checkpoint.txt")
+val initDoneFile = File(tempDir, "init.done")
 
-        tempDir = File(context.cacheDir, "hls_${System.currentTimeMillis()}").apply { mkdirs() }
-        val mergedTemp = File(tempDir, "merged.$outputExt")
-        var cancelled = false
-        val controlId = title.hashCode().toString()
+val outputExt = if (initMapUri != null) "mp4" else "ts"
+val finalFile = File(targetDir, "${safeName}_${System.currentTimeMillis()}.$outputExt")
+val mergedTemp = File(tempDir, "merged.$outputExt")
 
-        BufferedOutputStream(FileOutputStream(mergedTemp), 64 * 1024).use { out ->
-            if (initMapUri != null) {
-                downloadBytesToStream(initMapUri, referer, out)
-            }
+var startIndex = if (checkpointFile.exists()) {
+    checkpointFile.readText().trim().toIntOrNull()?.plus(1) ?: 0
+} else {
+    0
+}
+val total = segmentUrls.size
+if (startIndex >= total) startIndex = 0
 
-            val total = segmentUrls.size
-            for ((index, segUrl) in segmentUrls.withIndex()) {
-                while (DownloadControlRegistry.isPaused(controlId)) {
-                    if (DownloadControlRegistry.isCancelled(controlId)) break
-                    Thread.sleep(300)
-                }
-                if (DownloadControlRegistry.isCancelled(controlId)) {
-                    cancelled = true
-                    break
-                }
+var cancelled = false
+var completedSuccessfully = false
 
-                downloadBytesToStream(segUrl, referer, out)
-                val pct = (((index + 1) * 100f) / total).toInt().coerceIn(1, 100)
-                DownloadTaskExecutor.postMain {
-                    onProgress(pct)
-                }
-            }
-            out.flush()
+BufferedOutputStream(FileOutputStream(mergedTemp, true), 64 * 1024).use { out ->
+    if (initMapUri != null && !initDoneFile.exists()) {
+        downloadSegmentWithRetry(initMapUri, referer, out, controlId)
+        initDoneFile.writeText("1")
+    }
+
+    for (index in startIndex until total) {
+        val segUrl = segmentUrls[index]
+        while (DownloadControlRegistry.isPaused(controlId)) {
+            if (DownloadControlRegistry.isCancelled(controlId)) break
+            Thread.sleep(300)
+        }
+        if (DownloadControlRegistry.isCancelled(controlId)) {
+            cancelled = true
+            break
         }
 
-        if (cancelled) {
-            tempDir?.deleteRecursively()
-            return@submit
-        }
+        downloadSegmentWithRetry(segUrl, referer, out, controlId)
+        checkpointFile.writeText(index.toString())
 
-        mergedTemp.copyTo(finalFile, overwrite = true)
+        val pct = (((index + 1) * 100f) / total).toInt().coerceIn(1, 100)
         DownloadTaskExecutor.postMain {
-            onComplete(finalFile)
+            onProgress(pct)
+        }
+    }
+    out.flush()
+}
+
+if (cancelled) {
+    tempDir?.deleteRecursively()
+    return@submit
+}
+
+mergedTemp.copyTo(finalFile, overwrite = true)
+completedSuccessfully = true
+DownloadTaskExecutor.postMain {
+    onComplete(finalFile)
+}
+        } catch (e: java.util.concurrent.CancellationException) {
+        tempDir?.deleteRecursively()
+        DownloadTaskExecutor.postMain {
+            onError("تم إلغاء التنزيل")
         }
     } catch (e: Exception) {
         DownloadTaskExecutor.postMain {
-            onError(e.message ?: "فشل تنزيل m3u8")
+            onError("انقطع الاتصال أو فشل التنزيل، يمكنك إعادة المحاولة للاستئناف")
         }
     } finally {
-        tempDir?.deleteRecursively()
+        if (completedSuccessfully) {
+            tempDir?.deleteRecursively()
+        }
     }
 }
     }
+    private fun downloadSegmentWithRetry(
+    segUrl: String,
+    referer: String?,
+    out: BufferedOutputStream,
+    controlId: String,
+    maxRetries: Int = 5
+) {
+    var attempt = 0
+    while (true) {
+        if (DownloadControlRegistry.isCancelled(controlId)) {
+            throw java.util.concurrent.CancellationException("Cancelled")
+        }
+        while (DownloadControlRegistry.isPaused(controlId)) {
+            if (DownloadControlRegistry.isCancelled(controlId)) {
+                throw java.util.concurrent.CancellationException("Cancelled")
+            }
+            Thread.sleep(300)
+        }
+        try {
+            downloadBytesToStream(segUrl, referer, out)
+            out.flush()
+            return
+        } catch (e: Exception) {
+            attempt++
+            if (attempt > maxRetries || DownloadControlRegistry.isCancelled(controlId)) {
+                throw e
+            }
+            val backoffMs = (1000L * (1 shl (attempt - 1))).coerceAtMost(8000L)
+            Thread.sleep(backoffMs)
+        }
+    }
+}
+
     private fun resolveMediaPlaylistUrl(url: String, referer: String?): String {
         val content = fetchText(url, referer)
         if (!content.contains("#EXT-X-STREAM-INF")) return url
