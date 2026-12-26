@@ -1970,7 +1970,7 @@ object HlsDownloadEngine {
         tempDir?.deleteRecursively()
     }
 }
-
+    }
     private fun resolveMediaPlaylistUrl(url: String, referer: String?): String {
         val content = fetchText(url, referer)
         if (!content.contains("#EXT-X-STREAM-INF")) return url
