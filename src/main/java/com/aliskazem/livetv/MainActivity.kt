@@ -1500,127 +1500,198 @@ private object DownloadEngine {
                     }
 
                     val code = conn.responseCode
-                    val appendMode = (code == java.net.HttpURLConnection.HTTP_PARTIAL && existingBytes > 0L)
-                    if (!appendMode && existingBytes > 0L && code == java.net.HttpURLConnection.HTTP_OK) {
-                        tempFile.delete()
-                    }
+val contentType = conn.contentType?.lowercase().orEmpty()
 
-                    val contentLen = conn.contentLengthLong
-                    val totalBytes = if (contentLen > 0L) {
-                        if (appendMode) existingBytes + contentLen else contentLen
-                    } else {
-                        -1L
-                    }
+// 1) معالجة HTTP 416 (Range غير صالح) بحذف الملف الجزئي وإعادة المحاولة من البداية
+if (code == 416) {
+    if (tempFile.exists()) tempFile.delete()
+    updateState(id) {
+        it.copy(status = DownloadStatus.FAILED, downloadedBytes = 0L)
+    }
+    throw IllegalStateException("HTTP 416: Range not satisfiable, reset partial file")
+}
 
-                    var downloaded = if (appendMode) existingBytes else 0L
-                    var lastPercent = if (totalBytes > 0L) {
-                        ((downloaded * 100L) / totalBytes).toInt().coerceIn(0, 99)
-                    } else {
-                        0
-                    }
+// 2) رفض الاستجابات غير الناجحة أو روابط البث/صفحات HTML التي لا تُحفظ كملف مباشر
+val isSuccessCode = code == java.net.HttpURLConnection.HTTP_OK ||
+    code == java.net.HttpURLConnection.HTTP_PARTIAL
+val isPlaylistOrHtml = contentType.contains("mpegurl") ||
+    contentType.contains("vnd.apple.mpegurl") ||
+    contentType.contains("text/html")
 
-                    conn.inputStream.use { input ->
-                        java.io.FileOutputStream(tempFile, appendMode).use { output ->
-                            val buffer = ByteArray(32 * 1024)
-                            while (!ctrl.cancelled) {
-                                if (ctrl.paused) {
-                                    output.flush()
-                                    break
-                                }
-                                val read = input.read(buffer)
-                                if (read == -1) break
-                                output.write(buffer, 0, read)
-                                downloaded += read
+if (!isSuccessCode || isPlaylistOrHtml) {
+    conn.disconnect()
+    updateState(id) {
+        it.copy(status = DownloadStatus.FAILED)
+    }
+    throw IllegalStateException("Unsupported response: HTTP $code ($contentType)")
+}
 
-                                val percent = if (totalBytes > 0L) {
-                                    ((downloaded * 100L) / totalBytes).toInt().coerceIn(1, 99)
-                                } else {
-                                    (lastPercent + 1).coerceIn(1, 95)
-                                }
-                                if (percent != lastPercent || downloaded % (512 * 1024L) < buffer.size) {
-                                    lastPercent = percent
-                                    updateState(id) {
-                                        DownloadProgressState(
-                                            status = DownloadStatus.DOWNLOADING,
-                                            progress = percent,
-                                            downloadedBytes = downloaded,
-                                            totalBytes = totalBytes
-                                        )
-                                    }
-                                    AppSettingsStore.showDownloadProgressNotification(
-                                        context,
-                                        notifId,
-                                        item.title,
-                                        percent,
-                                        isArabic
-                                    )
-                                }
-                            }
-                            output.flush()
-                        }
-                    }
-                    conn.disconnect()
+val appendMode = (code == java.net.HttpURLConnection.HTTP_PARTIAL && existingBytes > 0L)
+if (!appendMode && existingBytes > 0L && code == java.net.HttpURLConnection.HTTP_OK) {
+    if (tempFile.exists()) tempFile.delete()
+}
 
-                    if (ctrl.cancelled) {
-                        tempFile.delete()
-                        break
-                    }
-                    if (ctrl.paused) {
-                        updateState(id) {
-                            it.copy(
-                                status = DownloadStatus.PAUSED,
-                                downloadedBytes = if (tempFile.exists()) tempFile.length() else it.downloadedBytes
-                            )
-                        }
-                        continue
-                    }
+val contentLen = conn.contentLengthLong
+val totalBytes = if (contentLen > 0L) {
+    if (appendMode) existingBytes + contentLen else contentLen
+} else {
+    -1L
+}
 
-                    if (!AppSettingsStore.isValidDownloadedMedia(tempFile)) {
-                        tempFile.delete()
-                        throw IllegalStateException("Invalid media content")
-                    }
+var downloaded = if (appendMode) existingBytes else 0L
+var lastPercent = if (totalBytes > 0L) {
+    ((downloaded * 100L) / totalBytes).toInt().coerceIn(0, 99)
+} else {
+    0
+}
+var lastNotifTime = 0L
+var pausedByUser = false
 
-                    if (targetFile.exists()) targetFile.delete()
-                    if (!tempFile.renameTo(targetFile)) {
-                        tempFile.copyTo(targetFile, overwrite = true)
-                        tempFile.delete()
-                    }
+try {
+    conn.inputStream.use { input ->
+        java.io.FileOutputStream(tempFile, appendMode).use { output ->
+            val buffer = ByteArray(32 * 1024)
+            while (!ctrl.cancelled) {
+                if (ctrl.paused) {
+    output.flush()
+    pausedByUser = true
+    break
+}
 
-                    val latest = AppSettingsStore.loadDownloads(context)
-                    val completedEntry = item.copy(downloadId = -1L, localUri = targetFile.absolutePath)
-                    val finalList = listOf(completedEntry) + latest.filterNot { it.id == id }
-                    AppSettingsStore.saveDownloads(context, finalList)
+                val read = input.read(buffer)
+                if (read == -1) break
+
+                output.write(buffer, 0, read)
+                downloaded += read
+
+                val percent = if (totalBytes > 0L) {
+                    ((downloaded * 100L) / totalBytes).toInt().coerceIn(1, 99)
+                } else {
+                    (lastPercent + 1).coerceIn(1, 95)
+                }
+
+                val now = android.os.SystemClock.elapsedRealtime()
+                val shouldUpdate = percent != lastPercent ||
+                    (now - lastNotifTime >= 500L && downloaded % (512 * 1024) < buffer.size)
+
+                if (shouldUpdate) {
+                    lastPercent = percent
+                    lastNotifTime = now
 
                     updateState(id) {
                         DownloadProgressState(
-                            status = DownloadStatus.COMPLETED,
-                            progress = 100,
-                            downloadedBytes = targetFile.length(),
-                            totalBytes = targetFile.length()
+                            status = DownloadStatus.DOWNLOADING,
+                            progress = percent,
+                            downloadedBytes = downloaded,
+                            totalBytes = totalBytes
                         )
                     }
+
+                    AppSettingsStore.showDownloadProgressNotification(
+                        context,
+                        notifId,
+                        item.title,
+                        percent,
+                        isArabic
+                    )
+                }
+            }
+            output.flush()
+        }
+    }
+} finally {
+    conn.disconnect()
+}
+
+// 3) الإلغاء النظيف
+if (ctrl.cancelled) {
+    if (tempFile.exists()) tempFile.delete()
+    updateState(id) {
+        it.copy(status = DownloadStatus.CANCELLED, downloadedBytes = 0L)
+    }
+    return
+}
+
+// 4) الإيقاف المؤقت الفعلي (بدون continue أو إعادة اتصال تلقائية)
+if (ctrl.paused || pausedByUser) {
+    val savedBytes = if (tempFile.exists()) tempFile.length() else downloaded
+    updateState(id) {
+        it.copy(
+            status = DownloadStatus.PAUSED,
+            downloadedBytes = savedBytes
+        )
+    }
+    return
+}
+
+// 5) التحقق من صحة الملف قبل النقل النهائي
+if (!AppSettingsStore.isValidDownloadedMedia(tempFile)) {
+    if (tempFile.exists()) tempFile.delete()
+    updateState(id) {
+        it.copy(status = DownloadStatus.FAILED)
+    }
+    throw IllegalStateException("Invalid media content")
+}
+
+if (targetFile.exists()) targetFile.delete()
+val moved = tempFile.renameTo(targetFile)
+if (!moved) {
+    tempFile.copyTo(targetFile, overwrite = true)
+    if (targetFile.exists() && targetFile.length() > 0L) {
+        tempFile.delete()
+    } else {
+        throw IllegalStateException("Failed to move downloaded file")
+    }
+}
+
+val latest = AppSettingsStore.loadDownloads(context)
+val completedEntry = item.copy(downloadId = -1L, localUri = targetFile.absolutePath)
+val finalList = listOf(completedEntry) + latest.filterNot { it.id == id }
+AppSettingsStore.saveDownloads(context, finalList)
+
+updateState(id) {
+    DownloadProgressState(
+        status = DownloadStatus.COMPLETED,
+        progress = 100,
+        downloadedBytes = targetFile.length(),
+        totalBytes = targetFile.length()
+    )
+}
                     AppSettingsStore.showDownloadCompletedNotification(context, notifId, item.title, isArabic)
 
                     android.os.Handler(android.os.Looper.getMainLooper()).post {
                         onCompleted(finalList)
                     }
                     break
-                } catch (_: Exception) {
-                    if (ctrl.cancelled) break
-                    attempt++
-                    updateState(id) {
-                        it.copy(
-                            status = DownloadStatus.PAUSED,
-                            downloadedBytes = if (tempFile.exists()) tempFile.length() else it.downloadedBytes
-                        )
-                    }
-                    val backoffMs = (attempt * 3000L).coerceAtMost(15_000L)
-                    try {
-                        Thread.sleep(backoffMs)
-                    } catch (_: InterruptedException) {
-                        break
-                    }
-                }
+                } catch (e: Exception) {
+    if (ctrl.cancelled) break
+
+    val msg = e.message.orEmpty()
+    val isNonRetryable = e is IllegalStateException && (
+        msg.startsWith("HTTP 416") ||
+        msg.startsWith("Unsupported response") ||
+        msg == "Invalid media content"
+    )
+
+    if (isNonRetryable) {
+        updateState(id) { it.copy(status = DownloadStatus.FAILED) }
+        break
+    }
+
+    attempt++
+    updateState(id) {
+        it.copy(
+            status = DownloadStatus.PAUSED,
+            downloadedBytes = if (tempFile.exists()) tempFile.length() else it.downloadedBytes
+        )
+    }
+    val backoffMs = (attempt * 3000L).coerceAtMost(15_000L)
+    try {
+        Thread.sleep(backoffMs)
+    } catch (_: InterruptedException) {
+        break
+    }
+}
             }
             
             ctrl.active = false
