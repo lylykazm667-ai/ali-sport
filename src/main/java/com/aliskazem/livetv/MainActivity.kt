@@ -1371,11 +1371,22 @@ private object AppSettingsStore {
             android.widget.Toast.LENGTH_SHORT
         ).show()
 
-        HlsDownloadEngine.downloadHls(
+                HlsDownloadEngine.downloadHls(
             context = context,
             title = mediaItem.title,
             playlistUrl = mediaItem.url,
             referer = referer,
+            onProgress = { pct ->
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    AppSettingsStore.showDownloadProgressNotification(
+                        context = context,
+                        notifId = mediaItem.id.hashCode(),
+                        title = mediaItem.title,
+                        progress = pct,
+                        isArabic = AppSettingsStore.isArabic(context)
+                    )
+                }
+            },
             onComplete = { outputFile ->
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
                     val currentList = AppSettingsStore.loadDownloads(context).toMutableList()
@@ -1396,6 +1407,8 @@ private object AppSettingsStore {
             },
             onError = { reason ->
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    (context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager)
+                        ?.cancel(mediaItem.id.hashCode())
                     android.widget.Toast.makeText(
                         context,
                         "فشل التحميل: ${mediaItem.title} ($reason)",
