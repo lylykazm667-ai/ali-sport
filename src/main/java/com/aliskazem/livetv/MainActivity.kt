@@ -1994,7 +1994,6 @@ DownloadTaskExecutor.postMain {
         }
     }
 }
-    }
     private fun downloadSegmentWithRetry(
     segUrl: String,
     referer: String?,
