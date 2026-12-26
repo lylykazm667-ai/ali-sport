@@ -2190,6 +2190,305 @@ object DownloadControlRegistry {
         cancelCallbacks.remove(taskId)
     }
 }
+private object DownloadManagerCore {
+    private val scope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + Dispatchers.IO
+    )
+    private val jobs = ConcurrentHashMap<String, kotlinx.coroutines.Job>()
+    private val paused = ConcurrentHashMap<String, Boolean>()
+    private val cancelled = ConcurrentHashMap<String, Boolean>()
+    private val listeners = ConcurrentHashMap<String, (DownloadProgressState) -> Unit>()
+
+    private val _states = kotlinx.coroutines.flow.MutableStateFlow>(emptyMap())
+    val states = _states.asStateFlow()
+
+    fun registerListener(id: String, cb: (DownloadProgressState) -> Unit) {
+        listeners[id] = cb
+    }
+
+    fun unregisterListener(id: String) {
+        listeners.remove(id)
+    }
+
+    fun isPaused(id: String): Boolean = paused[id] == true
+    fun isCancelled(id: String): Boolean = cancelled[id] == true
+
+    private fun emit(context: Context, id: String, title: String, state: DownloadProgressState) {
+        val map = _states.value.toMutableMap()
+        map[id] = state
+        _states.value = map
+        listeners[id]?.invoke(state)
+
+        val notifId = id.hashCode()
+        val isAr = AppSettingsStore.isArabic(context)
+        when (state.status) {
+            DownloadStatus.DOWNLOADING, DownloadStatus.PAUSED ->
+                AppSettingsStore.showDownloadProgressNotification(
+                    context = context,
+                    notifId = notifId,
+                    title = title,
+                    progress = state.progress.coerceIn(1, 99),
+                    isArabic = isAr,
+                    itemId = id,
+                    isPaused = state.status == DownloadStatus.PAUSED
+                )
+            DownloadStatus.COMPLETED ->
+                AppSettingsStore.showDownloadCompletedNotification(context, notifId, title, isAr)
+            DownloadStatus.CANCELLED, DownloadStatus.FAILED ->
+                (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(notifId)
+            else -> Unit
+        }
+    }
+
+    fun togglePause(context: Context, id: String, title: String = "") {
+        val nextPaused = !(paused[id] == true)
+        paused[id] = nextPaused
+        val cur = _states.value[id] ?: DownloadProgressState()
+        emit(
+            context,
+            id,
+            title,
+            cur.copy(status = if (nextPaused) DownloadStatus.PAUSED else DownloadStatus.DOWNLOADING)
+        )
+    }
+
+    fun cancel(context: Context, id: String, onListUpdated: (List<DownloadedMediaItem>) -> Unit) {
+        cancelled[id] = true
+        paused.remove(id)
+        jobs.remove(id)?.cancel()
+
+        val safeId = id.replace(Regex("[^A-Za-z0-9_-]"), "_")
+        val offlineDir = File(context.filesDir, "offline_media")
+        listOf("$safeId.mp4", "$safeId.mp4.part", "$safeId.ts", "$safeId.ts.part").forEach { name ->
+            File(offlineDir, name).delete()
+        }
+        File(context.cacheDir, "hls_resume_${id.hashCode()}").deleteRecursively()
+
+        val updated = AppSettingsStore.loadDownloads(context).filterNot { it.id == id }
+        AppSettingsStore.saveDownloads(context, updated)
+        onListUpdated(updated)
+
+        val map = _states.value.toMutableMap()
+        map.remove(id)
+        _states.value = map
+        listeners.remove(id)
+
+        (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(id.hashCode())
+        if (jobs.isEmpty()) {
+            context.stopService(Intent(context, DownloadForegroundService::class.java))
+        }
+    }
+
+    fun start(
+        context: Context,
+        item: DownloadedMediaItem,
+        onListUpdated: (List<DownloadedMediaItem>) -> Unit
+    ) {
+        val id = item.id
+        if (jobs[id]?.isActive == true) {
+            paused[id] = false
+            return
+        }
+        cancelled[id] = false
+        paused[id] = false
+
+        val notifId = id.hashCode()
+        DownloadForegroundService.start(context, notifId, item.title)
+
+        val job = scope.launch {
+            val safeId = id.replace(Regex("[^A-Za-z0-9_-]"), "_")
+            val dir = File(context.filesDir, "offline_media").apply { mkdirs() }
+            val isHls = item.url.contains(".m3u8", ignoreCase = true)
+
+            try {
+                if (isHls) {
+                    val referer = if (item.url.contains("twimg.com", true)) "https://x.com/" else null
+                    val outFile = downloadHlsSuspend(
+                        context = context,
+                        taskId = id,
+                        title = item.title,
+                        playlistUrl = item.url,
+                        referer = referer,
+                        onProgress = { pct ->
+                            emit(
+                                context, id, item.title,
+                                DownloadProgressState(
+                                    status = if (isPaused(id)) DownloadStatus.PAUSED else DownloadStatus.DOWNLOADING,
+                                    progress = pct
+                                )
+                            )
+                        }
+                    )
+                    if (isCancelled(id)) return@launch
+                    val saved = AppSettingsStore.loadDownloads(context).filterNot { it.id == id } +
+                        item.copy(localUri = outFile.absolutePath)
+                    AppSettingsStore.saveDownloads(context, saved)
+                    withContext(Dispatchers.Main) { onListUpdated(saved) }
+                    emit(context, id, item.title, DownloadProgressState(DownloadStatus.COMPLETED, 100))
+                } else {
+                    val targetFile = File(dir, "$safeId.mp4")
+                    val partFile = File(dir, "$safeId.mp4.part")
+                    val existing = if (partFile.exists()) partFile.length() else 0L
+
+                    val conn = (URL(item.url).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 15_000
+                        readTimeout = 30_000
+                        instanceFollowRedirects = true
+                        if (existing > 0L) setRequestProperty("Range", "bytes=$existing-")
+                    }
+                    val code = conn.responseCode
+                    if (code == 416) {
+                        partFile.delete()
+                        throw IllegalStateException("HTTP 416")
+                    }
+                    val append = code == HttpURLConnection.HTTP_PARTIAL && existing > 0L
+                    val total = if (conn.contentLengthLong > 0L) {
+                        if (append) existing + conn.contentLengthLong else conn.contentLengthLong
+                    } else -1L
+                    var downloaded = if (append) existing else 0L
+                    var lastPct = -1
+
+                    conn.inputStream.use { input ->
+                        FileOutputStream(partFile, append).use { out ->
+                            val buf = ByteArray(32 * 1024)
+                            while (kotlinx.coroutines.currentCoroutineContext().isActive && !isCancelled(id)) {
+                                while (isPaused(id) && !isCancelled(id)) {
+                                    delay(250)
+                                }
+                                if (isCancelled(id)) break
+                                val n = input.read(buf)
+                                if (n == -1) break
+                                out.write(buf, 0, n)
+                                downloaded += n
+                                val pct = if (total > 0L) ((downloaded * 100L) / total).toInt().coerceIn(1, 99) else 50
+                                if (pct != lastPct) {
+                                    lastPct = pct
+                                    emit(
+                                        context, id, item.title,
+                                        DownloadProgressState(DownloadStatus.DOWNLOADING, pct, downloaded, total)
+                                    )
+                                }
+                            }
+                            out.flush()
+                        }
+                    }
+                    conn.disconnect()
+
+                    if (isCancelled(id)) {
+                        partFile.delete()
+                        return@launch
+                    }
+                    if (!AppSettingsStore.isValidDownloadedMedia(partFile)) {
+                        partFile.delete()
+                        throw IllegalStateException("Invalid file")
+                    }
+                    if (targetFile.exists()) targetFile.delete()
+                    partFile.renameTo(targetFile)
+
+                    val saved = AppSettingsStore.loadDownloads(context).filterNot { it.id == id } +
+                        item.copy(localUri = targetFile.absolutePath)
+                    AppSettingsStore.saveDownloads(context, saved)
+                    withContext(Dispatchers.Main) { onListUpdated(saved) }
+                    emit(
+                        context, id, item.title,
+                        DownloadProgressState(DownloadStatus.COMPLETED, 100, targetFile.length(), targetFile.length())
+                    )
+                }
+            } catch (_: CancellationException) {
+                // إلغاء نظيف بدون خطأ
+            } catch (_: Exception) {
+                if (!isCancelled(id)) {
+                    emit(context, id, item.title, DownloadProgressState(DownloadStatus.FAILED, 0))
+                }
+            } finally {
+                jobs.remove(id)
+                if (jobs.isEmpty()) {
+                    context.stopService(Intent(context, DownloadForegroundService::class.java))
+                }
+            }
+        }
+        jobs[id] = job
+    }
+
+    private suspend fun downloadHlsSuspend(
+        context: Context,
+        taskId: String,
+        title: String,
+        playlistUrl: String,
+        referer: String?,
+        onProgress: (Int) -> Unit
+    ): File {
+        val mediaPlaylist = resolveMediaPlaylist(playlistUrl, referer)
+        val text = fetchText(mediaPlaylist, referer)
+        if (text.contains("#EXT-X-KEY", ignoreCase = true)) error("DRM/AES")
+        val lines = text.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
+        val initUri = lines.firstOrNull { it.startsWith("#EXT-X-MAP:") }
+            ?.substringAfter("URI=\"", "")?.substringBefore("\"", "")
+            ?.takeIf { it.isNotBlank() }?.let { resolveUrl(mediaPlaylist, it) }
+        val segs = lines.filter { !it.startsWith("#") }.map { resolveUrl(mediaPlaylist, it) }
+        require(segs.isNotEmpty()) { "No segments" }
+
+        val offlineDir = File(context.filesDir, "offline_media").apply { mkdirs() }
+        val safeId = taskId.replace(Regex("[^A-Za-z0-9_-]"), "_")
+        val ext = if (initUri != null) "mp4" else "ts"
+        val finalFile = File(offlineDir, "$safeId.$ext")
+        val tempDir = File(context.cacheDir, "hls_${taskId.hashCode()}").apply { mkdirs() }
+        val merged = File(tempDir, "merged.$ext")
+        val ckpt = File(tempDir, "ckpt.txt")
+        var start = if (ckpt.exists()) (ckpt.readText().trim().toIntOrNull() ?: -1) + 1 else 0
+        if (start >= segs.size) start = 0
+
+        BufferedOutputStream(FileOutputStream(merged, true), 64 * 1024).use { out ->
+            if (initUri != null && start == 0) {
+                downloadSegmentToStream(initUri, referer, out)
+            }
+            for (i in start until segs.size) {
+                while (isPaused(taskId) && !isCancelled(taskId)) delay(250)
+                if (isCancelled(taskId)) throw CancellationException("Cancelled")
+                downloadSegmentToStream(segs[i], referer, out)
+                ckpt.writeText(i.toString())
+                onProgress((((i + 1) * 100f) / segs.size).toInt().coerceIn(1, 99))
+            }
+            out.flush()
+        }
+        merged.copyTo(finalFile, overwrite = true)
+        tempDir.deleteRecursively()
+        return finalFile
+    }
+
+    private fun resolveUrl(base: String, rel: String) = URL(URL(base), rel).toString()
+    private fun openConn(url: String, referer: String?) = (URL(url).openConnection() as HttpURLConnection).apply {
+        connectTimeout = 15_000; readTimeout = 20_000; instanceFollowRedirects = true
+        setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14)")
+        if (!referer.isNullOrBlank()) setRequestProperty("Referer", referer)
+    }
+    private fun fetchText(url: String, referer: String?) = openConn(url, referer).run {
+        try { inputStream.bufferedReader().use { it.readText() } } finally { disconnect() }
+    }
+    private fun resolveMediaPlaylist(url: String, referer: String?): String {
+        val body = fetchText(url, referer)
+        if (!body.contains("#EXT-X-STREAM-INF")) return url
+        val lines = body.lineSequence().map { it.trim() }.toList()
+        var bestBw = -1; var bestUrl: String? = null
+        for (i in lines.indices) {
+            if (lines[i].startsWith("#EXT-X-STREAM-INF")) {
+                val bw = Regex("""BANDWIDTH=(\d+)""").find(lines[i])?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 0
+                val next = lines.getOrNull(i + 1)?.takeIf { it.isNotBlank() && !it.startsWith("#") }
+                if (next != null && bw >= bestBw) { bestBw = bw; bestUrl = resolveUrl(url, next) }
+            }
+        }
+        return bestUrl ?: url
+    }
+    private fun downloadSegmentToStream(url: String, referer: String?, out: BufferedOutputStream) {
+        val conn = openConn(url, referer)
+        try {
+            conn.inputStream.use { input ->
+                val buf = ByteArray(32 * 1024)
+                while (true) { val r = input.read(buf); if (r == -1) break; out.write(buf, 0, r) }
+            }
+        } finally { conn.disconnect() }
+    }
+}
 
 class DownloadActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
