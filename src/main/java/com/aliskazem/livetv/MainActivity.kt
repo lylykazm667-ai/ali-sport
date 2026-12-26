@@ -2494,16 +2494,10 @@ class DownloadActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val itemId = intent.getStringExtra(EXTRA_ITEM_ID) ?: return
         when (intent.action) {
-            ACTION_TOGGLE_PAUSE -> DownloadControlRegistry.togglePause(itemId)
-            ACTION_CANCEL -> {
-                DownloadControlRegistry.cancel(context, itemId)
-                if (DownloadControlRegistry.tasksIsEmpty()) {
-                    context.stopService(Intent(context, DownloadForegroundService::class.java))
-                }
-            }
+            ACTION_TOGGLE_PAUSE -> DownloadManagerCore.togglePause(context, itemId)
+            ACTION_CANCEL -> DownloadManagerCore.cancel(context, itemId) {}
         }
     }
-
     companion object {
         const val ACTION_TOGGLE_PAUSE = "com.aliskazem.livetv.ACTION_TOGGLE_PAUSE"
         const val ACTION_CANCEL = "com.aliskazem.livetv.ACTION_CANCEL"
