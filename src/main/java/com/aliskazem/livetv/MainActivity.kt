@@ -1432,7 +1432,19 @@ private object DownloadEngine {
         (context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager)
             .cancel(itemId.hashCode())
     }
-
+    fun resumeAutoPaused(context: android.content.Context) {
+        val saved = AppSettingsStore.loadDownloads(context)
+        val currentStates = states.value
+        saved.forEach { item ->
+            val st = currentStates[item.id]?.status
+            val isPausedOrFailed = st == DownloadStatus.PAUSED || st == DownloadStatus.FAILED
+            val isAlreadyCompleted = !item.localUri.isNullOrBlank() &&
+                java.io.File(item.localUri.removePrefix("file://")).exists()
+            if (isPausedOrFailed && !isAlreadyCompleted && item.url.isNotBlank()) {
+                enqueueOrResume(context, item) { /* يتم التحديث عبر AppSettingsStore / callbacks */ }
+            }
+        }
+    }
     fun enqueueOrResume(
         context: android.content.Context,
         item: DownloadedMediaItem,
