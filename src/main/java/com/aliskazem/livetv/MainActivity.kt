@@ -2351,7 +2351,7 @@ private object DownloadManagerCore {
                     conn.inputStream.use { input ->
                         FileOutputStream(partFile, append).use { out ->
                             val buf = ByteArray(32 * 1024)
-                            while (kotlinx.coroutines.currentCoroutineContext().isActive && !isCancelled(id)) {
+                            while (kotlinx.coroutines.isActive && !isCancelled(id)) {
                                 while (isPaused(id) && !isCancelled(id)) {
                                     delay(250)
                                 }
