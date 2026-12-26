@@ -151,6 +151,11 @@ import java.io.BufferedOutputStream
 import java.io.FileOutputStream
 import android.app.PendingIntent
 import androidx.core.app.NotificationCompat
+import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.pm.ServiceInfo
+import android.os.IBinder
+import java.util.concurrent.ConcurrentHashMap
 
 private const val FOOTBALL_DATA_API_KEY = "b11ae4a8257e485a83389f1ef51b8df8"
 private val REGIONAL_API_FOOTBALL_KEYS = listOf(
@@ -1921,6 +1926,121 @@ object HlsDownloadEngine {
     }
 }
 
+object DownloadControlRegistry {
+    data class TaskControl(
+        @Volatile var paused: Boolean = false,
+        @Volatile var cancelled: Boolean = false,
+        val onPauseToggle: (Boolean) -> Unit,
+        val onCancel: () -> Unit
+    )
+
+    private val tasks = ConcurrentHashMap<String, TaskControl>()
+
+    fun register(id: String, control: TaskControl) {
+        tasks[id] = control
+    }
+
+    fun unregister(id: String) {
+        tasks.remove(id)
+    }
+
+    fun togglePause(id: String) {
+        val ctrl = tasks[id] ?: return
+        ctrl.paused = !ctrl.paused
+        ctrl.onPauseToggle(ctrl.paused)
+    }
+
+    fun cancel(context: Context, id: String) {
+        val ctrl = tasks[id]
+        ctrl?.cancelled = true
+        ctrl?.onCancel?.invoke()
+        tasks.remove(id)
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.cancel(id.hashCode())
+    }
+
+    fun tasksIsEmpty(): Boolean = tasks.isEmpty()
+}
+
+class DownloadActionReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val itemId = intent.getStringExtra(EXTRA_ITEM_ID) ?: return
+        when (intent.action) {
+            ACTION_TOGGLE_PAUSE -> DownloadControlRegistry.togglePause(itemId)
+            ACTION_CANCEL -> {
+                DownloadControlRegistry.cancel(context, itemId)
+                if (DownloadControlRegistry.tasksIsEmpty()) {
+                    context.stopService(Intent(context, DownloadForegroundService::class.java))
+                }
+            }
+        }
+    }
+
+    companion object {
+        const val ACTION_TOGGLE_PAUSE = "com.aliskazem.livetv.ACTION_TOGGLE_PAUSE"
+        const val ACTION_CANCEL = "com.aliskazem.livetv.ACTION_CANCEL"
+        const val EXTRA_ITEM_ID = "extra_item_id"
+    }
+}
+
+class DownloadForegroundService : Service() {
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val notifId = intent?.getIntExtra(EXTRA_NOTIF_ID, 1001) ?: 1001
+        val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Ali Kazem Live"
+        val notification = buildForegroundNotification(this, title)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(
+                notifId,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+            )
+        } else {
+            startForeground(notifId, notification)
+        }
+        return START_STICKY
+    }
+
+    companion object {
+        const val EXTRA_NOTIF_ID = "extra_notif_id"
+        const val EXTRA_TITLE = "extra_title"
+
+        fun start(context: Context, notifId: Int, title: String) {
+            val intent = Intent(context, DownloadForegroundService::class.java).apply {
+                putExtra(EXTRA_NOTIF_ID, notifId)
+                putExtra(EXTRA_TITLE, title)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
+        }
+
+        fun buildForegroundNotification(context: Context, title: String): Notification {
+            val logo = BitmapFactory.decodeResource(context.resources, R.drawable.img_1793667103213)
+            val contentIntent = PendingIntent.getActivity(
+                context,
+                0,
+                Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            return NotificationCompat.Builder(context, "alikazem_downloads_channel")
+                .setSmallIcon(R.drawable.img_1793667103213)
+                .setLargeIcon(logo)
+                .setContentTitle(title)
+                .setContentText("جاري التحميل في الخلفية...")
+                .setContentIntent(contentIntent)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .build()
+        }
+    }
+}
 
  @Composable
 private fun NetworkAutoResumeEffect(context: Context) {
