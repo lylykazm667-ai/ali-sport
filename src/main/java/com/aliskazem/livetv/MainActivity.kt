@@ -1884,6 +1884,7 @@ object HlsDownloadEngine {
     ) {
         DownloadTaskExecutor.submit {
     var tempDir: File? = null
+    var completedSuccessfully = false
     try {
         val mediaPlaylistUrl = resolveMediaPlaylistUrl(playlistUrl, referer)
         val playlistText = fetchText(mediaPlaylistUrl, referer)
@@ -1994,6 +1995,7 @@ DownloadTaskExecutor.postMain {
         }
     }
 }
+    }
     private fun downloadSegmentWithRetry(
     segUrl: String,
     referer: String?,
