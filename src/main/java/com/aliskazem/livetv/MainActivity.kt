@@ -1548,13 +1548,9 @@ val updated = currentDownloads.filterNot { it.id == mediaItem.id } + savedItem
         isArabic = AppSettingsStore.isArabic(context)
     )
 
-    val updated = AppSettingsStore.startDownload(
-        context = context,
-        item = mediaItem,
-        current = currentDownloads,
-        onProgressUpdated = onUpdated
-    )
-    onUpdated(updated)
+    DownloadManagerCore.start(context, mediaItem) { updatedList ->
+    onUpdated(updatedList)
+}
     
     android.widget.Toast.makeText(
         context,
