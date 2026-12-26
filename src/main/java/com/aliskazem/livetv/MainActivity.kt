@@ -1690,8 +1690,9 @@ updateState(id) {
         Thread.sleep(backoffMs)
     } catch (_: InterruptedException) {
         break
-    }
-}
+             }
+        }
+   }
             
             ctrl.active = false
             controls.remove(id)
