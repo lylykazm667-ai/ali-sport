@@ -1609,7 +1609,7 @@ if (ctrl.cancelled) {
     updateState(id) {
         it.copy(status = DownloadStatus.CANCELLED, downloadedBytes = 0L)
     }
-    return
+    break
 }
 
 // 4) الإيقاف المؤقت الفعلي (بدون continue أو إعادة اتصال تلقائية)
@@ -1621,7 +1621,7 @@ if (ctrl.paused || pausedByUser) {
             downloadedBytes = savedBytes
         )
     }
-    return
+    break
 }
 
 // 5) التحقق من صحة الملف قبل النقل النهائي
