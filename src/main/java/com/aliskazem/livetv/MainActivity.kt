@@ -1430,53 +1430,90 @@ private object AppSettingsStore {
             "بدأ التنزيل : ${mediaItem.title}",
             android.widget.Toast.LENGTH_SHORT
         ).show()
+val taskId = mediaItem.id
+val notifId = taskId.hashCode()
+var lastPct = 1
+
+DownloadForegroundService.start(context, notifId, mediaItem.title)
+DownloadControlRegistry.register(
+    id = taskId,
+    control = DownloadControlRegistry.TaskControl(
+        onPauseToggle = { paused ->
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                AppSettingsStore.showDownloadProgressNotification(
+                    context = context,
+                    notifId = notifId,
+                    title = mediaItem.title,
+                    progress = lastPct,
+                    isArabic = AppSettingsStore.isArabic(context),
+                    itemId = taskId,
+                    isPaused = paused
+                )
+            }
+        },
+        onCancel = {
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                android.widget.Toast.makeText(
+                    context,
+                    "تم إلغاء التحميل: ${mediaItem.title}",
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    )
+)
 
                 HlsDownloadEngine.downloadHls(
-            context = context,
-            title = mediaItem.title,
-            playlistUrl = mediaItem.url,
-            referer = referer,
-            onProgress = { pct ->
-                android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    AppSettingsStore.showDownloadProgressNotification(
-                        context = context,
-                        notifId = mediaItem.id.hashCode(),
-                        title = mediaItem.title,
-                        progress = pct,
-                        isArabic = AppSettingsStore.isArabic(context)
-                    )
-                }
-            },
-            onComplete = { outputFile ->
-                android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    val currentList = AppSettingsStore.loadDownloads(context).toMutableList()
-                    val updatedItem = mediaItem.copy(
-                        localUri = outputFile.absolutePath
-                    )
-                    currentList.removeAll { it.id == mediaItem.id }
-                    currentList.add(0, updatedItem)
-                    AppSettingsStore.saveDownloads(context, currentList)
-                    onUpdated(currentList)
-                    AppSettingsStore.showDownloadCompletedNotification(
-                        context,
-                        mediaItem.id.hashCode(),
-                        mediaItem.title,
-                        AppSettingsStore.isArabic(context)
-                    )
-                }
-            },
-            onError = { reason ->
-                android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    (context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager)
-                        ?.cancel(mediaItem.id.hashCode())
-                    android.widget.Toast.makeText(
-                        context,
-                        "فشل التحميل: ${mediaItem.title} ($reason)",
-                        android.widget.Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-        )
+    context = context,
+    title = mediaItem.title,
+    playlistUrl = mediaItem.url,
+    referer = referer,
+    onProgress = { pct ->
+        lastPct = pct.coerceIn(1, 100)
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            AppSettingsStore.showDownloadProgressNotification(
+                context = context,
+                notifId = notifId,
+                title = mediaItem.title,
+                progress = lastPct,
+                isArabic = AppSettingsStore.isArabic(context),
+                itemId = taskId,
+                isPaused = DownloadControlRegistry.isPaused(taskId)
+            )
+        }
+    },
+    onComplete = { outFile ->
+        DownloadControlRegistry.unregister(taskId)
+        if (DownloadControlRegistry.tasksIsEmpty()) {
+            context.stopService(Intent(context, DownloadForegroundService::class.java))
+        }
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            val updated = currentDownloads.filterNot { it.id == mediaItem.id } +
+                mediaItem.copy(localPath = outFile.absolutePath)
+            AppSettingsStore.saveDownloads(context, updated)
+            onUpdated(updated)
+            AppSettingsStore.showDownloadCompletedNotification(
+                context = context,
+                notifId = notifId,
+                title = mediaItem.title,
+                isArabic = AppSettingsStore.isArabic(context)
+            )
+        }
+    },
+    onError = { err ->
+        DownloadControlRegistry.unregister(taskId)
+        if (DownloadControlRegistry.tasksIsEmpty()) {
+            context.stopService(Intent(context, DownloadForegroundService::class.java))
+        }
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            android.widget.Toast.makeText(
+                context,
+                err,
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+)
         return
     }
 
