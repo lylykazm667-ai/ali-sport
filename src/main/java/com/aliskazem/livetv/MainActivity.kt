@@ -1,6 +1,7 @@
 package com.aliskazem.livetv
 
 import android.app.Activity
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import androidx.core.app.NotificationCompat
@@ -150,7 +151,6 @@ import android.os.Environment
 import java.io.BufferedOutputStream
 import java.io.FileOutputStream
 import android.app.PendingIntent
-import androidx.core.app.NotificationCompat
 import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.pm.ServiceInfo
