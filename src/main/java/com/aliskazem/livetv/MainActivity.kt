@@ -2201,10 +2201,12 @@ class DownloadForegroundService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val notifId = intent?.getIntExtra(EXTRA_NOTIF_ID, 1001) ?: 1001
-        val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Ali Kazem Live"
-        val notification = buildForegroundNotification(this, title)
-
+        val notifId = intent?.getIntExtra(EXTRA_NOTIF_ID, DEFAULT_NOTIF_ID) ?: DEFAULT_NOTIF_ID
+        val title = intent?.getStringExtra(EXTRA_TITLE).orEmpty()
+        val notification = AppSettingsStore.buildForegroundDownloadNotification(
+            context = this,
+            title = title
+        )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(
                 notifId,
@@ -2214,12 +2216,13 @@ class DownloadForegroundService : Service() {
         } else {
             startForeground(notifId, notification)
         }
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     companion object {
         const val EXTRA_NOTIF_ID = "extra_notif_id"
         const val EXTRA_TITLE = "extra_title"
+        private const val DEFAULT_NOTIF_ID = 9001
 
         fun start(context: Context, notifId: Int, title: String) {
             val intent = Intent(context, DownloadForegroundService::class.java).apply {
@@ -2231,27 +2234,6 @@ class DownloadForegroundService : Service() {
             } else {
                 context.startService(intent)
             }
-        }
-
-        fun buildForegroundNotification(context: Context, title: String): Notification {
-            val logo = BitmapFactory.decodeResource(context.resources, R.drawable.img_1793667103213)
-            val contentIntent = PendingIntent.getActivity(
-                context,
-                0,
-                Intent(context, MainActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                },
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            return NotificationCompat.Builder(context, "alikazem_downloads_channel")
-                .setSmallIcon(R.drawable.img_1793667103213)
-                .setLargeIcon(logo)
-                .setContentTitle(title)
-                .setContentText("جاري التحميل في الخلفية...")
-                .setContentIntent(contentIntent)
-                .setOngoing(true)
-                .setOnlyAlertOnce(true)
-                .build()
         }
     }
 }
