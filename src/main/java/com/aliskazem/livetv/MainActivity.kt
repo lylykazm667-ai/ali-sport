@@ -2199,7 +2199,7 @@ private object DownloadManagerCore {
     private val cancelled = ConcurrentHashMap<String, Boolean>()
     private val listeners = ConcurrentHashMap<String, (DownloadProgressState) -> Unit>()
 
-    private val _states = kotlinx.coroutines.flow.MutableStateFlow>(emptyMap())
+    private val _states = kotlinx.coroutines.flow.MutableStateFlow(emptyMap<String, DownloadProgressState>())
     val states = _states.asStateFlow()
 
     fun registerListener(id: String, cb: (DownloadProgressState) -> Unit) {
