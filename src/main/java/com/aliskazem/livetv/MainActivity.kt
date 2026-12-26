@@ -1488,8 +1488,7 @@ DownloadControlRegistry.register(
             context.stopService(Intent(context, DownloadForegroundService::class.java))
         }
         android.os.Handler(android.os.Looper.getMainLooper()).post {
-            val updated = currentDownloads.filterNot { it.id == mediaItem.id } +
-                mediaItem.copy(localPath = outFile.absolutePath)
+            val updated = currentDownloads.filterNot { it.id == mediaItem.id } + mediaItem
             AppSettingsStore.saveDownloads(context, updated)
             onUpdated(updated)
             AppSettingsStore.showDownloadCompletedNotification(
