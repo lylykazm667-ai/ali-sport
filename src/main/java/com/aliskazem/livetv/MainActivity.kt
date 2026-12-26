@@ -8371,12 +8371,12 @@ onSelectCategory = { selectedGamesCategoryId = it },
                         val cleaned = raw.removePrefix("file://")
                         java.io.File(cleaned)
                     }
-                val hasLocalFile = localFile != null && localFile.exists() && localFile.length() > 0L
-                val targetUrl = when {
-                    hasLocalFile -> android.net.Uri.fromFile(localFile).toString()
-                    item.url.isNotBlank() -> item.url
-                    else -> ""
-                }
+                val hasLocalFile = localFile != null && AppSettingsStore.isValidDownloadedMedia(localFile)
+val targetUrl = when {
+    hasLocalFile -> android.net.Uri.fromFile(localFile).toString()
+    item.url.isNotBlank() -> item.url
+    else -> ""
+}
                 if (targetUrl.isNotBlank()) {
                     selectedChannelId = null
                     selectedServerIndex = 0
@@ -8598,7 +8598,7 @@ private fun DownloadsScreenContent(
                     val localFile = item.localUri
                         ?.takeIf { it.isNotBlank() }
                         ?.let { java.io.File(it.removePrefix("file://")) }
-                    val isReady = localFile != null && localFile.exists() && localFile.length() > 0L
+                    val isReady = localFile != null && AppSettingsStore.isValidDownloadedMedia(localFile)
 
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
