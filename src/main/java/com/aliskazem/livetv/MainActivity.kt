@@ -2012,6 +2012,8 @@ object DownloadControlRegistry {
     }
 
     fun tasksIsEmpty(): Boolean = tasks.isEmpty()
+    fun isPaused(id: String): Boolean = tasks[id]?.paused == true
+    fun isCancelled(id: String): Boolean = tasks[id]?.cancelled == true
 }
 
 class DownloadActionReceiver : BroadcastReceiver() {
