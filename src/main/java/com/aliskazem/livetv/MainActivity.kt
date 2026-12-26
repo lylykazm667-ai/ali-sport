@@ -1881,83 +1881,95 @@ object HlsDownloadEngine {
         onComplete: (outputFile: File) -> Unit = {},
         onError: (reason: String) -> Unit = {}
     ) {
-        Thread {
-            var tempDir: File? = null
-            try {
-                val mediaPlaylistUrl = resolveMediaPlaylistUrl(playlistUrl, referer)
-                val playlistText = fetchText(mediaPlaylistUrl, referer)
+        DownloadTaskExecutor.submit {
+    var tempDir: File? = null
+    try {
+        val mediaPlaylistUrl = resolveMediaPlaylistUrl(playlistUrl, referer)
+        val playlistText = fetchText(mediaPlaylistUrl, referer)
 
-                if (playlistText.contains("#EXT-X-KEY", ignoreCase = true)) {
-                    onError("الرابط مشفر (DRM/AES) ولا يمكن تنزيله مباشرة")
-                    return@Thread
-                }
-
-                val lines = playlistText.lineSequence()
-                    .map { it.trim() }
-                    .filter { it.isNotEmpty() }
-                    .toList()
-
-                val initMapUri = lines.firstOrNull { it.startsWith("#EXT-X-MAP:") }
-                    ?.substringAfter("URI=\"", "")
-                    ?.substringBefore("\"", "")
-                    ?.takeIf { it.isNotBlank() }
-                    ?.let { resolveUrl(mediaPlaylistUrl, it) }
-
-                val segmentUrls = lines
-                    .filter { !it.startsWith("#") }
-                    .map { resolveUrl(mediaPlaylistUrl, it) }
-
-                if (segmentUrls.isEmpty()) {
-                    onError("لم يتم العثور على مقاطع فيديو داخل m3u8")
-                    return@Thread
-                }
-
-                val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-                val targetDir = File(downloadsDir, "AliKazemSport").apply { mkdirs() }
-                val safeName = title.replace(Regex("""[\\/:*?"<>|]"""), "_").ifBlank { "highlight" }
-
-                val outputExt = if (initMapUri != null) "mp4" else "ts"
-                val finalFile = File(targetDir, "${safeName}_${System.currentTimeMillis()}.$outputExt")
-
-                tempDir = File(context.cacheDir, "hls_${System.currentTimeMillis()}").apply { mkdirs() }
-                val mergedTemp = File(tempDir, "merged.$outputExt")
-                var cancelled = false
-                BufferedOutputStream(FileOutputStream(mergedTemp), 64 * 1024).use { out ->
-                    if (initMapUri != null) {
-                        downloadBytesToStream(initMapUri, referer, out)
-                    }
-
-                    val total = segmentUrls.size
-segmentUrls.forEachIndexed { index, segUrl ->
-    val controlId = playlistUrl.hashCode().toString()
-    while (DownloadControlRegistry.isPaused(controlId)) {
-        if (DownloadControlRegistry.isCancelled(controlId)) break
-        Thread.sleep(300)
-    }
-    if (DownloadControlRegistry.isCancelled(controlId)) {
-        cancelled = true
-        return@forEachIndexed
-    }
-    downloadBytesToStream(segUrl, referer, out)
-    val pct = (((index + 1) * 100f) / total).toInt().coerceIn(1, 100)
-    onProgress(pct)
-}
-out.flush()
-}
-if (cancelled) {
-    tempDir?.deleteRecursively()
-    return@Thread
-}
-
-                mergedTemp.copyTo(finalFile, overwrite = true)
-                onComplete(finalFile)
-            } catch (e: Exception) {
-                onError(e.message ?: "فشل تنزيل m3u8")
-            } finally {
-                tempDir?.deleteRecursively()
+        if (playlistText.contains("#EXT-X-KEY", ignoreCase = true)) {
+            DownloadTaskExecutor.postMain {
+                onError("الرابط مشفر (DRM/AES) ولا يمكن تنزيله مباشرة")
             }
-        }.start()
+            return@submit
+        }
+
+        val lines = playlistText.lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .toList()
+
+        val initMapUri = lines.firstOrNull { it.startsWith("#EXT-X-MAP:") }
+            ?.substringAfter("URI=\"", "")
+            ?.substringBefore("\"", "")
+            ?.takeIf { it.isNotBlank() }
+            ?.let { resolveUrl(mediaPlaylistUrl, it) }
+
+        val segmentUrls = lines
+            .filter { !it.startsWith("#") }
+            .map { resolveUrl(mediaPlaylistUrl, it) }
+
+        if (segmentUrls.isEmpty()) {
+            DownloadTaskExecutor.postMain {
+                onError("لم يتم العثور على مقاطع فيديو داخل m3u8")
+            }
+            return@submit
+        }
+
+        val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        val targetDir = File(downloadsDir, "AliKazemSport").apply { mkdirs() }
+        val safeName = title.replace(Regex("""[\\/:*?"<>|]"""), "_").ifBlank { "highlight" }
+
+        val outputExt = if (initMapUri != null) "mp4" else "ts"
+        val finalFile = File(targetDir, "${safeName}_${System.currentTimeMillis()}.$outputExt")
+
+        tempDir = File(context.cacheDir, "hls_${System.currentTimeMillis()}").apply { mkdirs() }
+        val mergedTemp = File(tempDir, "merged.$outputExt")
+        var cancelled = false
+        val controlId = title.hashCode().toString()
+
+        BufferedOutputStream(FileOutputStream(mergedTemp), 64 * 1024).use { out ->
+            if (initMapUri != null) {
+                downloadBytesToStream(initMapUri, referer, out)
+            }
+
+            val total = segmentUrls.size
+            for ((index, segUrl) in segmentUrls.withIndex()) {
+                while (DownloadControlRegistry.isPaused(controlId)) {
+                    if (DownloadControlRegistry.isCancelled(controlId)) break
+                    Thread.sleep(300)
+                }
+                if (DownloadControlRegistry.isCancelled(controlId)) {
+                    cancelled = true
+                    break
+                }
+
+                downloadBytesToStream(segUrl, referer, out)
+                val pct = (((index + 1) * 100f) / total).toInt().coerceIn(1, 100)
+                DownloadTaskExecutor.postMain {
+                    onProgress(pct)
+                }
+            }
+            out.flush()
+        }
+
+        if (cancelled) {
+            tempDir?.deleteRecursively()
+            return@submit
+        }
+
+        mergedTemp.copyTo(finalFile, overwrite = true)
+        DownloadTaskExecutor.postMain {
+            onComplete(finalFile)
+        }
+    } catch (e: Exception) {
+        DownloadTaskExecutor.postMain {
+            onError(e.message ?: "فشل تنزيل m3u8")
+        }
+    } finally {
+        tempDir?.deleteRecursively()
     }
+}
 
     private fun resolveMediaPlaylistUrl(url: String, referer: String?): String {
         val content = fetchText(url, referer)
@@ -2025,6 +2037,18 @@ if (cancelled) {
         } finally {
             conn.disconnect()
         }
+    }
+}
+private object DownloadTaskExecutor {
+    private val pool = java.util.concurrent.Executors.newFixedThreadPool(2)
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+
+    fun submit(task: Runnable) {
+        pool.execute(task)
+    }
+
+    fun postMain(task: Runnable) {
+        mainHandler.post(task)
     }
 }
 
