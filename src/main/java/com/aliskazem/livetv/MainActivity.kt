@@ -1922,18 +1922,27 @@ object HlsDownloadEngine {
                     }
 
                     val total = segmentUrls.size
-                    segmentUrls.forEachIndexed { index, segUrl ->
-                        downloadBytesToStream(segUrl, referer, out)
-                        val pct = (((index + 1) * 100f) / total).toInt().coerceIn(1, 100)
-                        onProgress(pct)
-                    }
-                    out.flush()
-                }
-
-                if (!mergedTemp.exists() || mergedTemp.length() < 1024L) {
-                    onError("الملف الناتج فارغ أو غير صالح")
-                    return@Thread
-                }
+var cancelled = false
+segmentUrls.forEachIndexed { index, segUrl ->
+    val controlId = playlistUrl.hashCode().toString()
+    while (DownloadControlRegistry.isPaused(controlId)) {
+        if (DownloadControlRegistry.isCancelled(controlId)) break
+        Thread.sleep(300)
+    }
+    if (DownloadControlRegistry.isCancelled(controlId)) {
+        cancelled = true
+        return@forEachIndexed
+    }
+    downloadBytesToStream(segUrl, referer, out)
+    val pct = (((index + 1) * 100f) / total).toInt().coerceIn(1, 100)
+    onProgress(pct)
+}
+out.flush()
+}
+if (cancelled) {
+    tempDir?.deleteRecursively()
+    return@Thread
+}
 
                 mergedTemp.copyTo(finalFile, overwrite = true)
                 onComplete(finalFile)
