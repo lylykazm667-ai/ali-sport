@@ -8693,9 +8693,11 @@ val targetUrl = when {
             }
 
             val deleteDownload: (DownloadedMediaItem) -> Unit = { item ->
-                downloads = downloads.filterNot { it.id == item.id }
-                AppSettingsStore.saveDownloads(context, downloads)
-            }
+    DownloadManagerCore.cancel(context, item.id) { updatedList ->
+        downloads = updatedList
+        AppSettingsStore.saveDownloads(context, downloads)
+    }
+}
 
             if (showDownloadsScreen) {
                 DownloadsScreenContent(
