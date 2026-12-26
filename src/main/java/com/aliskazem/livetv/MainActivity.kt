@@ -2143,7 +2143,6 @@ object DownloadControlRegistry {
         cancelledIds.remove(taskId)
         activeNotifIds.remove(taskId)
     }
-}
 
 class DownloadActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
