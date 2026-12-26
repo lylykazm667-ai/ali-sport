@@ -1293,27 +1293,79 @@ private object AppSettingsStore {
     }
 
     internal fun showDownloadProgressNotification(
-        context: Context,
-        notifId: Int,
-        title: String,
-        progress: Int,
-        isArabic: Boolean
-    ) {
-        if (!canPostNotifications(context)) return
-        ensureDownloadNotificationChannel(context, isArabic)
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val safeProgress = progress.coerceIn(1, 100)
-        val notification = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle(title)
-            .setContentText("$safeProgress%")
-            .setProgress(100, safeProgress, false)
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .build()
-        manager.notify(notifId, notification)
+    context: Context,
+    notifId: Int,
+    title: String,
+    progress: Int,
+    isArabic: Boolean,
+    itemId: String = notifId.toString(),
+    isPaused: Boolean = false
+) {
+    if (!canPostNotifications(context)) return
+    ensureDownloadNotificationChannel(context, isArabic)
+    val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    val safeProgress = progress.coerceIn(1, 100)
+    val logoBitmap = BitmapFactory.decodeResource(context.resources, R.drawable.img_1793667103213)
+
+    val contentIntent = PendingIntent.getActivity(
+        context,
+        notifId,
+        Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        },
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    val pauseIntent = Intent(context, DownloadActionReceiver::class.java).apply {
+        action = DownloadActionReceiver.ACTION_TOGGLE_PAUSE
+        putExtra(DownloadActionReceiver.EXTRA_ITEM_ID, itemId)
     }
+    val pausePending = PendingIntent.getBroadcast(
+        context,
+        notifId * 10 + 1,
+        pauseIntent,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    val cancelIntent = Intent(context, DownloadActionReceiver::class.java).apply {
+        action = DownloadActionReceiver.ACTION_CANCEL
+        putExtra(DownloadActionReceiver.EXTRA_ITEM_ID, itemId)
+    }
+    val cancelPending = PendingIntent.getBroadcast(
+        context,
+        notifId * 10 + 2,
+        cancelIntent,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    val pauseLabel = if (isPaused) {
+        if (isArabic) "استمرار" else "Resume"
+    } else {
+        if (isArabic) "إيقاف مؤقت" else "Pause"
+    }
+    val cancelLabel = if (isArabic) "إلغاء" else "Cancel"
+    val statusText = if (isPaused) {
+        if (isArabic) "متوقف مؤقتاً ($safeProgress%)" else "Paused ($safeProgress%)"
+    } else {
+        "$safeProgress%"
+    }
+
+    val notification = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
+        .setSmallIcon(R.drawable.img_1793667103213)
+        .setLargeIcon(logoBitmap)
+        .setContentTitle(title)
+        .setContentText(statusText)
+        .setContentIntent(contentIntent)
+        .setProgress(100, safeProgress, false)
+        .setOngoing(!isPaused)
+        .setOnlyAlertOnce(true)
+        .addAction(0, pauseLabel, pausePending)
+        .addAction(0, cancelLabel, cancelPending)
+        .setPriority(NotificationCompat.PRIORITY_LOW)
+        .build()
+
+    manager.notify(notifId, notification)
+}
 
     internal fun showDownloadCompletedNotification(
         context: Context,
