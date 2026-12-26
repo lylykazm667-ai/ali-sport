@@ -1915,14 +1915,13 @@ object HlsDownloadEngine {
 
                 tempDir = File(context.cacheDir, "hls_${System.currentTimeMillis()}").apply { mkdirs() }
                 val mergedTemp = File(tempDir, "merged.$outputExt")
-
+                var cancelled = false
                 BufferedOutputStream(FileOutputStream(mergedTemp), 64 * 1024).use { out ->
                     if (initMapUri != null) {
                         downloadBytesToStream(initMapUri, referer, out)
                     }
 
                     val total = segmentUrls.size
-var cancelled = false
 segmentUrls.forEachIndexed { index, segUrl ->
     val controlId = playlistUrl.hashCode().toString()
     while (DownloadControlRegistry.isPaused(controlId)) {
