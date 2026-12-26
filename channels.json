@@ -70,7 +70,7 @@
       "servers": [
         { "url": "https://20iptv.s3.us-east-1.amazonaws.com/bein1/720p/manifest.m3u8", "active": true },
         { "url": "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/7256", "active": true },
-        { "url": "https://ameditv.ai.studio/api/proxy?url=https://kolos.354564.sbs/hls/kora6/480p/index.m3u8", "active": true },
+        { "url": "https://acsta30.dlonhta.net/live/842742_.m3u8", "active": true },
         { "url": "https://cp11.adabmedia.com/hls2/bein1.m3u8", "active": true },
         { "url": "https://hls.buzworld.site/live3/current/720p.m3u8?run=managed-20261220T150105-1123d71f", "active": true },
         { "url": "https://swu88gishgc7vpjd4.livekooravip.com/kooora/3690b934d346_hlv_240p?ts=1797884648&nonce=gFqV1tbc&token=1ef028acb0ad872a92f78dc4a0812615&sid=6b298e6c4537e747d8abaa5526567ac2", "active": true },
