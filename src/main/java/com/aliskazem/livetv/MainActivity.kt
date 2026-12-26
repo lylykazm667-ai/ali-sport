@@ -1701,6 +1701,161 @@ updateState(id) {
         }.start()
     }
 }
+
+object HlsDownloadEngine {
+
+    private const val USER_AGENT =
+        "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126.0.0.0 Mobile Safari/537.36"
+
+    fun downloadHls(
+        context: Context,
+        title: String,
+        playlistUrl: String,
+        referer: String? = null,
+        onProgress: (percent: Int) -> Unit = {},
+        onComplete: (outputFile: File) -> Unit = {},
+        onError: (reason: String) -> Unit = {}
+    ) {
+        Thread {
+            var tempDir: File? = null
+            try {
+                val mediaPlaylistUrl = resolveMediaPlaylistUrl(playlistUrl, referer)
+                val playlistText = fetchText(mediaPlaylistUrl, referer)
+
+                if (playlistText.contains("#EXT-X-KEY", ignoreCase = true)) {
+                    onError("الرابط مشفر (DRM/AES) ولا يمكن تنزيله مباشرة")
+                    return@Thread
+                }
+
+                val lines = playlistText.lineSequence()
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                    .toList()
+
+                val initMapUri = lines.firstOrNull { it.startsWith("#EXT-X-MAP:") }
+                    ?.substringAfter("URI=\"", "")
+                    ?.substringBefore("\"", "")
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { resolveUrl(mediaPlaylistUrl, it) }
+
+                val segmentUrls = lines
+                    .filter { !it.startsWith("#") }
+                    .map { resolveUrl(mediaPlaylistUrl, it) }
+
+                if (segmentUrls.isEmpty()) {
+                    onError("لم يتم العثور على مقاطع فيديو داخل m3u8")
+                    return@Thread
+                }
+
+                val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                val targetDir = File(downloadsDir, "AliKazemSport").apply { mkdirs() }
+                val safeName = title.replace(Regex("""[\\/:*?"<>|]"""), "_").ifBlank { "highlight" }
+
+                val outputExt = if (initMapUri != null) "mp4" else "ts"
+                val finalFile = File(targetDir, "${safeName}_${System.currentTimeMillis()}.$outputExt")
+
+                tempDir = File(context.cacheDir, "hls_${System.currentTimeMillis()}").apply { mkdirs() }
+                val mergedTemp = File(tempDir, "merged.$outputExt")
+
+                BufferedOutputStream(FileOutputStream(mergedTemp), 64 * 1024).use { out ->
+                    if (initMapUri != null) {
+                        downloadBytesToStream(initMapUri, referer, out)
+                    }
+
+                    val total = segmentUrls.size
+                    segmentUrls.forEachIndexed { index, segUrl ->
+                        downloadBytesToStream(segUrl, referer, out)
+                        val pct = (((index + 1) * 100f) / total).toInt().coerceIn(1, 100)
+                        onProgress(pct)
+                    }
+                    out.flush()
+                }
+
+                if (!mergedTemp.exists() || mergedTemp.length() < 1024L) {
+                    onError("الملف الناتج فارغ أو غير صالح")
+                    return@Thread
+                }
+
+                mergedTemp.copyTo(finalFile, overwrite = true)
+                onComplete(finalFile)
+            } catch (e: Exception) {
+                onError(e.message ?: "فشل تنزيل m3u8")
+            } finally {
+                tempDir?.deleteRecursively()
+            }
+        }.start()
+    }
+
+    private fun resolveMediaPlaylistUrl(url: String, referer: String?): String {
+        val content = fetchText(url, referer)
+        if (!content.contains("#EXT-X-STREAM-INF")) return url
+
+        val lines = content.lineSequence().map { it.trim() }.toList()
+        var bestBandwidth = -1
+        var bestUri: String? = null
+
+        for (i in lines.indices) {
+            val line = lines[i]
+            if (line.startsWith("#EXT-X-STREAM-INF")) {
+                val bw = Regex("""BANDWIDTH=(\d+)""").find(line)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 0
+                val nextUri = lines.getOrNull(i + 1)?.takeIf { it.isNotBlank() && !it.startsWith("#") }
+                if (nextUri != null && bw >= bestBandwidth) {
+                    bestBandwidth = bw
+                    bestUri = resolveUrl(url, nextUri)
+                }
+            }
+        }
+        return bestUri ?: url
+    }
+
+    private fun resolveUrl(baseUrl: String, relativeOrAbsolute: String): String {
+        return URL(URL(baseUrl), relativeOrAbsolute).toString()
+    }
+
+    private fun openConnection(url: String, referer: String?): HttpURLConnection {
+        return (URL(url).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 15_000
+            readTimeout = 20_000
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", USER_AGENT)
+            if (!referer.isNullOrBlank()) {
+                setRequestProperty("Referer", referer)
+            }
+        }
+    }
+
+    private fun fetchText(url: String, referer: String?): String {
+        val conn = openConnection(url, referer)
+        try {
+            val code = conn.responseCode
+            if (code !in 200..299) error("HTTP $code")
+            return conn.inputStream.bufferedReader().use { it.readText() }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun downloadBytesToStream(url: String, referer: String?, out: BufferedOutputStream) {
+        val conn = openConnection(url, referer)
+        try {
+            val code = conn.responseCode
+            if (code !in 200..299) error("HTTP $code")
+            conn.inputStream.use { input ->
+                val buf = ByteArray(32 * 1024)
+                while (true) {
+                    val read = input.read(buf)
+                    if (read == -1) break
+                    out.write(buf, 0, read)
+                }
+            }
+        } finally {
+            conn.disconnect()
+        }
+    }
+}
+
+
  @Composable
 private fun NetworkAutoResumeEffect(context: Context) {
     DisposableEffect(context) {
