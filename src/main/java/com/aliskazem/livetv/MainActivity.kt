@@ -1785,12 +1785,10 @@ if (ctrl.paused || pausedByUser) {
     break
 }
 
-// 5) التحقق من صحة الملف قبل النقل النهائي
+// التحقق من صحة الملف قبل النقل النهائي (5)
 if (!AppSettingsStore.isValidDownloadedMedia(tempFile)) {
     if (tempFile.exists()) tempFile.delete()
-    updateState(id) {
-        it.copy(status = DownloadStatus.FAILED)
-    }
+    updateState(id) { it.copy(status = DownloadStatus.FAILED) }
     throw IllegalStateException("Invalid media content")
 }
 
@@ -1798,32 +1796,40 @@ if (targetFile.exists()) targetFile.delete()
 val moved = tempFile.renameTo(targetFile)
 if (!moved) {
     tempFile.copyTo(targetFile, overwrite = true)
-    if (targetFile.exists() && targetFile.length() > 0L) {
+    if (tempFile.exists() && targetFile.exists() && targetFile.length() > 0L) {
         tempFile.delete()
     } else {
         throw IllegalStateException("Failed to move downloaded file")
     }
 }
 
-val latest = AppSettingsStore.loadDownloads(context)
-val completedEntry = item.copy(downloadId = -1L, localUri = targetFile.absolutePath)
-val finalList = listOf(completedEntry) + latest.filterNot { it.id == id }
-AppSettingsStore.saveDownloads(context, finalList)
+val finalSize = targetFile.length()
+val completedEntry = item.copy(
+    downloadId = -1L,
+    localUri = targetFile.absolutePath
+)
+
+val updatedList = synchronized(this) {
+    val latest = AppSettingsStore.loadDownloads(context)
+    val merged = listOf(completedEntry) + latest.filterNot { it.id == id }
+    AppSettingsStore.saveDownloads(context, merged)
+    merged
+}
 
 updateState(id) {
     DownloadProgressState(
         status = DownloadStatus.COMPLETED,
         progress = 100,
-        downloadedBytes = targetFile.length(),
-        totalBytes = targetFile.length()
+        downloadedBytes = finalSize,
+        totalBytes = finalSize
     )
 }
-                    AppSettingsStore.showDownloadCompletedNotification(context, notifId, item.title, isArabic)
 
-                    android.os.Handler(android.os.Looper.getMainLooper()).post {
-                        onCompleted(finalList)
-                    }
-                    break
+android.os.Handler(android.os.Looper.getMainLooper()).post {
+    AppSettingsStore.showDownloadCompletedNotification(context, notifId, item.title, isArabic)
+    onCompleted(updatedList)
+}
+break
                 } catch (e: Exception) {
     if (ctrl.cancelled) break
 
