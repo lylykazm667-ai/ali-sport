@@ -1146,6 +1146,30 @@ private object AppSettingsStore {
         }
         prefs(context).edit().putString(KEY_DOWNLOADS, arr.toString()).apply()
     }
+    private var cachedDownloadLogo: Bitmap? = null
+
+private fun getDownloadLogo(context: Context): Bitmap {
+    cachedDownloadLogo?.let { return it }
+    val decoded = BitmapFactory.decodeResource(context.resources, R.drawable.img_1793667103213)
+    cachedDownloadLogo = decoded
+    return decoded
+}
+
+private val lastNotifUpdateMs = ConcurrentHashMap<Int, Long>()
+
+private fun shouldUpdateNotif(notifId: Int, progress: Int): Boolean {
+    if (progress <= 1 || progress >= 100) {
+        lastNotifUpdateMs[notifId] = System.currentTimeMillis()
+        return true
+    }
+    val now = System.currentTimeMillis()
+    val prev = lastNotifUpdateMs[notifId] ?: 0L
+    if (now - prev >= 900L) {
+        lastNotifUpdateMs[notifId] = now
+        return true
+    }
+    return false
+}
         fun startDownload(
         context: Context,
         item: DownloadedMediaItem,
