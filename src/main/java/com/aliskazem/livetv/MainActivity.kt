@@ -5750,7 +5750,7 @@ class MainActivity : ComponentActivity() {
         ChannelItem(
             id = "thmanyah-3",
             name = "Thmanyah 3",
-            url = "http://legendking.net:8080/yzidalaoui/1EHOeGLDvDas1Ba/236893",
+            url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/236893",
             logoAssetName = "thmanyah",
             badgeText = "٨ ٣",
             badgeBg = Color(0xFF0A1710)
