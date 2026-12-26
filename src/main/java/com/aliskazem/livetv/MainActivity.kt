@@ -1436,33 +1436,32 @@ val notifId = taskId.hashCode()
 var lastPct = 1
 
 DownloadForegroundService.start(context, notifId, mediaItem.title)
-DownloadControlRegistry.register(
-    id = taskId,
-    control = DownloadControlRegistry.TaskControl(
-        onPauseToggle = { paused ->
-            android.os.Handler(android.os.Looper.getMainLooper()).post {
-                AppSettingsStore.showDownloadProgressNotification(
-                    context = context,
-                    notifId = notifId,
-                    title = mediaItem.title,
-                    progress = lastPct,
-                    isArabic = AppSettingsStore.isArabic(context),
-                    itemId = taskId,
-                    isPaused = paused
-                )
+        DownloadControlRegistry.register(
+            id = taskId,
+            notifId = notifId,
+            onPauseToggle = { paused ->
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    AppSettingsStore.showDownloadProgressNotification(
+                        context = context,
+                        notifId = notifId,
+                        title = mediaItem.title,
+                        progress = lastPct,
+                        isArabic = AppSettingsStore.isArabic(context),
+                        itemId = taskId,
+                        isPaused = paused
+                    )
+                }
+            },
+            onCancel = {
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    android.widget.Toast.makeText(
+                        context,
+                        "تم إلغاء التحميل : ${mediaItem.title}",
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
-        },
-        onCancel = {
-            android.os.Handler(android.os.Looper.getMainLooper()).post {
-                android.widget.Toast.makeText(
-                    context,
-                    "تم إلغاء التحميل: ${mediaItem.title}",
-                    android.widget.Toast.LENGTH_SHORT
-                ).show()
-            }
-        }
-    )
-)
+        )
 
                 HlsDownloadEngine.downloadHls(
     context = context,
@@ -1489,7 +1488,8 @@ DownloadControlRegistry.register(
             context.stopService(Intent(context, DownloadForegroundService::class.java))
         }
         android.os.Handler(android.os.Looper.getMainLooper()).post {
-            val updated = currentDownloads.filterNot { it.id == mediaItem.id } + mediaItem
+            val savedItem = mediaItem.copy(localUri = outFile.absolutePath)
+val updated = currentDownloads.filterNot { it.id == mediaItem.id } + savedItem
             AppSettingsStore.saveDownloads(context, updated)
             onUpdated(updated)
             AppSettingsStore.showDownloadCompletedNotification(
@@ -2113,6 +2113,8 @@ object DownloadControlRegistry {
     private val pausedIds = ConcurrentHashMap<String, Boolean>()
     private val cancelledIds = ConcurrentHashMap<String, Boolean>()
     private val activeNotifIds = ConcurrentHashMap<String, Int>()
+    private val pauseCallbacks = ConcurrentHashMap<String, (Boolean) -> Unit>()
+    private val cancelCallbacks = ConcurrentHashMap<String, () -> Unit>()
 
     fun register(taskId: String, notifId: Int) {
         pausedIds.remove(taskId)
@@ -2120,20 +2122,47 @@ object DownloadControlRegistry {
         activeNotifIds[taskId] = notifId
     }
 
+    fun register(
+        id: String,
+        notifId: Int = id.hashCode(),
+        onPauseToggle: ((Boolean) -> Unit)? = null,
+        onCancel: (() -> Unit)? = null
+    ) {
+        register(id, notifId)
+        if (onPauseToggle != null) pauseCallbacks[id] = onPauseToggle
+        if (onCancel != null) cancelCallbacks[id] = onCancel
+    }
+
+    fun unregister(id: String) = clear(id)
+
     fun pause(taskId: String) {
         pausedIds[taskId] = true
+        pauseCallbacks[taskId]?.invoke(true)
     }
 
     fun resume(taskId: String) {
         pausedIds.remove(taskId)
         cancelledIds.remove(taskId)
+        pauseCallbacks[taskId]?.invoke(false)
+    }
+
+    fun togglePause(taskId: String) {
+        if (isPaused(taskId)) resume(taskId) else pause(taskId)
     }
 
     fun cancel(taskId: String) {
         cancelledIds[taskId] = true
         pausedIds.remove(taskId)
+        cancelCallbacks[taskId]?.invoke()
     }
 
+    fun cancel(context: Context, taskId: String) {
+        cancel(taskId)
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.cancel(notifIdFor(taskId) ?: taskId.hashCode())
+    }
+
+    fun tasksIsEmpty(): Boolean = activeNotifIds.isEmpty()
     fun isPaused(taskId: String): Boolean = pausedIds[taskId] == true
     fun isCancelled(taskId: String): Boolean = cancelledIds[taskId] == true
     fun notifIdFor(taskId: String): Int? = activeNotifIds[taskId]
@@ -2142,7 +2171,10 @@ object DownloadControlRegistry {
         pausedIds.remove(taskId)
         cancelledIds.remove(taskId)
         activeNotifIds.remove(taskId)
+        pauseCallbacks.remove(taskId)
+        cancelCallbacks.remove(taskId)
     }
+}
 
 class DownloadActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
