@@ -51,7 +51,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -8939,16 +8938,16 @@ private fun DownloadsScreenContent(
                                         fontSize = 12.sp
                                     )
                                 }
-if (!isReady) {
+        if (!isReady) {
     IconButton(
         onClick = {
             DownloadManagerCore.togglePause(context, item.id, item.title)
         }
     ) {
-        Icon(
-            imageVector = Icons.Default.Pause,
-            contentDescription = if (isArabic) "إيقاف/استئناف" else "Pause/Resume",
-            tint = Color.White
+        Text(
+            text = "||",
+            color = Color.White,
+            fontWeight = FontWeight.Bold
         )
     }
 }
