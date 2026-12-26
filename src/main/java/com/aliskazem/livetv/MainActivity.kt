@@ -6767,6 +6767,7 @@ fun AliKazemSportApp(
     var showDownloadsScreen by rememberSaveable { mutableStateOf(false) }
     val themeStyle = remember(selectedTheme) { themeStyleFor(selectedTheme) }
     val dynamicTheme = remember(selectedTheme) { buildDynamicTheme(selectedTheme) }
+    NetworkAutoResumeEffect(context = context)
 
     BackHandler(enabled = true) {
         when {
