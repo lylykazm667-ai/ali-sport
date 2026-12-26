@@ -1628,7 +1628,30 @@ private object DownloadEngine {
         }.start()
     }
 }
- 
+ @Composable
+private fun NetworkAutoResumeEffect(context: Context) {
+    DisposableEffect(context) {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                DownloadEngine.resumeAutoPaused(context)
+            }
+        }
+        val request = NetworkRequest.Builder()
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .build()
+        try {
+            cm?.registerNetworkCallback(request, callback)
+        } catch (_: Exception) {
+        }
+        onDispose {
+            try {
+                cm?.unregisterNetworkCallback(callback)
+            } catch (_: Exception) {
+            }
+        }
+    }
+}
 private data class DayOption(
     val key: String,
     val dayTitleAr: String,
