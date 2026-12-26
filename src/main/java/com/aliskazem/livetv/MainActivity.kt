@@ -2202,11 +2202,8 @@ class DownloadForegroundService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val notifId = intent?.getIntExtra(EXTRA_NOTIF_ID, DEFAULT_NOTIF_ID) ?: DEFAULT_NOTIF_ID
-        val title = intent?.getStringExtra(EXTRA_TITLE).orEmpty()
-        val notification = AppSettingsStore.buildForegroundDownloadNotification(
-            context = this,
-            title = title
-        )
+        val title = intent?.getStringExtra(EXTRA_TITLE).orEmpty().ifBlank { "Ali Kazem Live" }
+        val notification = buildForegroundNotification(this, title)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(
                 notifId,
@@ -2219,10 +2216,29 @@ class DownloadForegroundService : Service() {
         return START_NOT_STICKY
     }
 
+    private fun buildForegroundNotification(context: Context, title: String): Notification {
+        val contentIntent = PendingIntent.getActivity(
+            context,
+            0,
+            Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        return NotificationCompat.Builder(context, "alikazem_downloads_channel")
+            .setSmallIcon(R.drawable.img_1793667103213)
+            .setContentTitle(title)
+            .setContentText("جاري التحميل في الخلفية...")
+            .setContentIntent(contentIntent)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .build()
+    }
+
     companion object {
         const val EXTRA_NOTIF_ID = "extra_notif_id"
         const val EXTRA_TITLE = "extra_title"
-        private const val DEFAULT_NOTIF_ID = 9001
+        private const val DEFAULT_NOTIF_ID = 1001
 
         fun start(context: Context, notifId: Int, title: String) {
             val intent = Intent(context, DownloadForegroundService::class.java).apply {
