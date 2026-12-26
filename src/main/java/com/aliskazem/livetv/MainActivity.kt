@@ -1940,7 +1940,6 @@ val total = segmentUrls.size
 if (startIndex >= total) startIndex = 0
 
 var cancelled = false
-var completedSuccessfully = false
 
 BufferedOutputStream(FileOutputStream(mergedTemp, true), 64 * 1024).use { out ->
     if (initMapUri != null && !initDoneFile.exists()) {
