@@ -2240,17 +2240,22 @@ private object DownloadManagerCore {
     }
 
     fun togglePause(context: Context, id: String, title: String = "") {
-        val nextPaused = !(paused[id] == true)
-        paused[id] = nextPaused
-        val cur = _states.value[id] ?: DownloadProgressState()
-        emit(
-            context,
-            id,
-            title,
-            cur.copy(status = if (nextPaused) DownloadStatus.PAUSED else DownloadStatus.DOWNLOADING)
-        )
+    val nextPaused = !(paused[id] == true)
+    paused[id] = nextPaused
+    if (nextPaused) {
+        jobs[id]?.cancel()
+        DownloadEngine.pause(context, id)
+    } else {
+        DownloadEngine.resume(context, id)
     }
-
+    val cur = _states.value[id] ?: DownloadProgressState()
+    emit(
+        context,
+        id,
+        title,
+        cur.copy(status = if (nextPaused) DownloadStatus.PAUSED else DownloadStatus.DOWNLOADING)
+    )
+}
     fun cancel(context: Context, id: String, onListUpdated: (List<DownloadedMediaItem>) -> Unit) {
         cancelled[id] = true
         paused.remove(id)
@@ -2497,6 +2502,7 @@ class DownloadActionReceiver : BroadcastReceiver() {
             ACTION_CANCEL -> DownloadManagerCore.cancel(context, itemId) {}
         }
     }
+
     companion object {
         const val ACTION_TOGGLE_PAUSE = "com.aliskazem.livetv.ACTION_TOGGLE_PAUSE"
         const val ACTION_CANCEL = "com.aliskazem.livetv.ACTION_CANCEL"
