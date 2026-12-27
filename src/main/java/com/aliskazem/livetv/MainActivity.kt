@@ -1,9 +1,9 @@
 package com.aliskazem.livetv
 
 import android.app.Activity
-import android.Manifest
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import androidx.core.app.NotificationCompat
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -112,7 +112,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.io.BufferedReader
 import java.io.InputStreamReader
-import java.io.File
 import java.text.SimpleDateFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -141,7 +140,6 @@ import androidx.compose.foundation.BorderStroke
 import android.app.PictureInPictureParams
 import android.util.Rational
 import androidx.compose.ui.graphics.compositeOver
-import android.os.IBinder
 
 private const val FOOTBALL_DATA_API_KEY = "b11ae4a8257e485a83389f1ef51b8df8"
 private val REGIONAL_API_FOOTBALL_KEYS = listOf(
@@ -1034,12 +1032,23 @@ fun buildDynamicTheme(theme: AppThemeColor): AppDynamicTheme {
         surfaceTint = style.surfaceTint
     )
 }
+data class DownloadedMediaItem(
+    val id: String,
+    val title: String,
+    val type: String, // "ملخص" | "مسلسل" | "فيلم"
+    val url: String,
+    val image: String = "",
+    val downloadId: Long = -1L,
+    val localUri: String? = null,
+    val addedAt: Long = System.currentTimeMillis()
+)
 
 private object AppSettingsStore {
     private const val PREFS_NAME = "alikazem_settings_v1"
     private const val KEY_IS_ARABIC = "is_arabic"
     private const val KEY_THEME_ID = "theme_id"
-    
+    private const val KEY_DOWNLOADS = "downloads_json"
+
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
@@ -1052,43 +1061,260 @@ private object AppSettingsStore {
 
     fun saveThemeColor(context: Context, theme: AppThemeColor) =
         prefs(context).edit().putString(KEY_THEME_ID, theme.id).apply()
-                    
- @Composable
-private fun NetworkAutoResumeEffect(context: Context) {
-    DisposableEffect(context) {
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-        val callback = object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) {
-                val saved = AppSettingsStore.loadDownloads(context)
-val currentList = saved.toMutableList()
-saved.filter { item ->
-    val isDone = !item.localUri.isNullOrBlank() &&
-        java.io.File(item.localUri.removePrefix("file://")).exists()
-    !isDone && item.url.isNotBlank()
-}.forEach { item ->
-    DownloadManagerCore.start(context, item) { updated ->
-        currentList.clear()
-        currentList.addAll(updated)
-        AppSettingsStore.saveDownloads(context, currentList)
+
+    fun loadDownloads(context: Context): List<DownloadedMediaItem> {
+        val raw = prefs(context).getString(KEY_DOWNLOADS, "[]").orEmpty()
+        return try {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    add(
+                        DownloadedMediaItem(
+                            id = o.optString("id"),
+                            title = o.optString("title"),
+                            type = o.optString("type"),
+                            url = o.optString("url"),
+                            image = o.optString("image"),
+                            downloadId = o.optLong("downloadId", -1L),
+                            localUri = o.optString("localUri", "").ifBlank { null },
+                            addedAt = o.optLong("addedAt", 0L)
+                        )
+                    )
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun saveDownloads(context: Context, list: List<DownloadedMediaItem>) {
+        val arr = JSONArray()
+        list.forEach { item ->
+            arr.put(JSONObject().apply {
+                put("id", item.id)
+                put("title", item.title)
+                put("type", item.type)
+                put("url", item.url)
+                put("image", item.image)
+                put("downloadId", item.downloadId)
+                put("localUri", item.localUri ?: "")
+                put("addedAt", item.addedAt)
+            })
+        }
+        prefs(context).edit().putString(KEY_DOWNLOADS, arr.toString()).apply()
+    }
+
+    fun startDownload(
+    context: Context,
+    item: DownloadedMediaItem,
+    current: List<DownloadedMediaItem>,
+    onProgressUpdated: ((List<DownloadedMediaItem>) -> Unit)? = null
+): List<DownloadedMediaItem> {
+    val safeId = item.id.replace(Regex("[^A-Za-z0-9_-]"), "_")
+    val dir = java.io.File(context.filesDir, "offline_media").apply { mkdirs() }
+    val targetFile = java.io.File(dir, "$safeId.mp4")
+    val tempFile = java.io.File(dir, "$safeId.mp4.part")
+
+    val initialEntry = item.copy(
+        downloadId = -1L,
+        localUri = item.localUri?.takeIf { java.io.File(it).exists() },
+        addedAt = System.currentTimeMillis()
+    )
+    val initialList = listOf(initialEntry) + current.filterNot { it.id == item.id }
+    saveDownloads(context, initialList)
+
+    if (item.url.isNotBlank()) {
+                    val notifId = item.id.hashCode()
+            val isArabic = isArabic(context)
+            showDownloadProgressNotification(context, notifId, item.title, 1, isArabic)
+
+            Thread {
+                try {
+                    val conn = (java.net.URL(item.url).openConnection() as java.net.HttpURLConnection).apply {
+                        connectTimeout = 15_000
+                        readTimeout = 30_000
+                        instanceFollowRedirects = true
+                    }
+                    val totalBytes = conn.contentLengthLong.takeIf { it > 0L } ?: -1L
+                    var downloadedBytes = 0L
+                    var lastReportedPercent = 1
+
+                    conn.inputStream.use { input ->
+                        java.io.FileOutputStream(tempFile).use { output ->
+                            val buffer = ByteArray(16 * 1024)
+                            while (true) {
+                                val read = input.read(buffer)
+                                if (read == -1) break
+                                output.write(buffer, 0, read)
+                                downloadedBytes += read
+
+                                val percent = if (totalBytes > 0L) {
+                                    ((downloadedBytes * 100L) / totalBytes).toInt().coerceIn(1, 99)
+                                } else {
+                                    (lastReportedPercent + 3).coerceIn(1, 95)
+                                }
+
+                                if (percent != lastReportedPercent) {
+                                    lastReportedPercent = percent
+                                    showDownloadProgressNotification(context, notifId, item.title, percent, isArabic)
+                                }
+                            }
+                            output.flush()
+                        }
+                    }
+                    conn.disconnect()
+
+                    if (targetFile.exists()) targetFile.delete()
+                    if (tempFile.renameTo(targetFile)) {
+                        val latest = loadDownloads(context)
+                        val completedEntry = initialEntry.copy(localUri = targetFile.absolutePath)
+                        val finalList = listOf(completedEntry) + latest.filterNot { it.id == item.id }
+                        saveDownloads(context, finalList)
+
+                        showDownloadCompletedNotification(context, notifId, item.title, isArabic)
+
+                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            android.widget.Toast.makeText(
+                                context,
+                                if (isArabic) "اكتمل التحميل: ${item.title}" else "Download complete: ${item.title}",
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                            onProgressUpdated?.invoke(finalList)
+                        }
+                    }
+                } catch (_: Exception) {
+    tempFile.delete()
+    android.os.Handler(android.os.Looper.getMainLooper()).post {
+        android.widget.Toast.makeText(
+            context,
+            if (isArabic) "فشل التحميل: ${item.title}" else "Download failed: ${item.title}",
+            android.widget.Toast.LENGTH_SHORT
+        ).show()
     }
 }
+            }.start()
+    }
 
-            }
-        }
-        val request = NetworkRequest.Builder()
-            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-            .build()
-        try {
-            cm?.registerNetworkCallback(request, callback)
-        } catch (_: Exception) {
-        }
-        onDispose {
-            try {
-                cm?.unregisterNetworkCallback(callback)
-            } catch (_: Exception) {
+    return initialList
+}
+        private const val DOWNLOAD_CHANNEL_ID = "alikazem_downloads_channel"
+
+    private fun ensureDownloadNotificationChannel(context: Context, isArabic: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val existing = manager.getNotificationChannel(DOWNLOAD_CHANNEL_ID)
+            if (existing == null) {
+                val channel = NotificationChannel(
+                    DOWNLOAD_CHANNEL_ID,
+                    if (isArabic) "تنزيلات الوسائط" else "Media Downloads",
+                    NotificationManager.IMPORTANCE_DEFAULT
+                )
+                manager.createNotificationChannel(channel)
             }
         }
     }
+
+    private fun canPostNotifications(context: Context): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun showDownloadStartedNotification(
+        context: Context,
+        notifId: Int,
+        title: String,
+        isArabic: Boolean
+    ) {
+        if (!canPostNotifications(context)) return
+        ensureDownloadNotificationChannel(context, isArabic)
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val notification = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setContentTitle(if (isArabic) "بدأ التنزيل: $title" else "Download started: $title")
+            .setContentText("0%")
+            .setProgress(100, 0, false)
+            .setOngoing(true)
+            .setOnlyAlertOnce(false)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .build()
+        manager.notify(notifId, notification)
+    }
+
+    private fun showDownloadProgressNotification(
+        context: Context,
+        notifId: Int,
+        title: String,
+        progress: Int,
+        isArabic: Boolean
+    ) {
+        if (!canPostNotifications(context)) return
+        ensureDownloadNotificationChannel(context, isArabic)
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val safeProgress = progress.coerceIn(1, 100)
+        val notification = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setContentTitle(title)
+            .setContentText("$safeProgress%")
+            .setProgress(100, safeProgress, false)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
+        manager.notify(notifId, notification)
+    }
+
+    private fun showDownloadCompletedNotification(
+        context: Context,
+        notifId: Int,
+        title: String,
+        isArabic: Boolean
+    ) {
+        if (!canPostNotifications(context)) return
+        ensureDownloadNotificationChannel(context, isArabic)
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val notification = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setContentTitle(if (isArabic) "اكتمل التحميل: $title" else "Download complete: $title")
+            .setContentText("100%")
+            .setProgress(0, 0, false)
+            .setOngoing(false)
+            .setOnlyAlertOnce(false)
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .build()
+        manager.notify(notifId, notification)
+    }
+}
+private fun triggerMediaDownload(
+    context: Context,
+    item: RemoteMediaEntry,
+    typeLabel: String,
+    currentDownloads: List<DownloadedMediaItem>,
+    onUpdated: (List<DownloadedMediaItem>) -> Unit
+) {
+    val targetUrl = item.url.ifBlank { item.episodes.firstOrNull()?.url.orEmpty() }
+    if (targetUrl.isBlank()) return
+
+    val mediaItem = DownloadedMediaItem(
+        id = item.id.ifBlank { "${typeLabel}_${item.title.hashCode()}" },
+        title = item.title.ifBlank { item.subtitle.ifBlank { typeLabel } },
+        type = typeLabel,
+        url = targetUrl,
+        image = item.image
+    )
+    val updated = AppSettingsStore.startDownload(
+        context = context,
+        item = mediaItem,
+        current = currentDownloads,
+        onProgressUpdated = onUpdated
+    )
+    onUpdated(updated)
+    android.widget.Toast.makeText(
+        context,
+        "بدأ التنزيل : ${mediaItem.title}",
+        android.widget.Toast.LENGTH_SHORT
+    ).show()
 }
 private data class DayOption(
     val key: String,
@@ -4672,17 +4898,6 @@ private class MediaOverlayPipManager(
 
 class MainActivity : ComponentActivity() {
     internal var isInPipMode by mutableStateOf(false)
-    private val notifPermissionLauncher =
-    registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
-
-fun ensureNotificationPermission(activity: Activity) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-        ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS)
-        != PackageManager.PERMISSION_GRANTED
-    ) {
-        notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-    }
-}
     override fun onPictureInPictureModeChanged(
         isInPictureInPictureMode: Boolean,
         newConfig: Configuration
@@ -4693,7 +4908,8 @@ fun ensureNotificationPermission(activity: Activity) {
     override fun onCreate(savedInstanceState: Bundle?) {
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
         super.onCreate(savedInstanceState)
-            ensureNotificationPermission(this)
+        AppContextHolder.appContext = applicationContext
+
         val appLogoAsset = "img_1793667103213"
 
         val beinChannels = listOf(
@@ -5127,7 +5343,7 @@ fun ensureNotificationPermission(activity: Activity) {
         ChannelItem(
             id = "thmanyah-3",
             name = "Thmanyah 3",
-            url = "http://legendking.net:8080/yzidalaoui/1EH0eGLDvDas1Ba/236893",
+            url = "http://legendking.net:8080/yzidalaoui/1EHOeGLDvDas1Ba/236893",
             logoAssetName = "thmanyah",
             badgeText = "٨ ٣",
             badgeBg = Color(0xFF0A1710)
@@ -5363,17 +5579,8 @@ private fun buildCustomMediaSourceForNewFormats(
     remoteReferer: String? = null,
     remoteOrigin: String? = null
 ): androidx.media3.exoplayer.source.MediaSource? {
-        val clean = streamUrl.trim()
+    val clean = streamUrl.trim()
     if (clean.isBlank()) return null
-
-    val uri = Uri.parse(clean)
-    val scheme = uri.scheme?.lowercase(Locale.ROOT).orEmpty()
-    if (scheme == "file" || scheme == "content" || clean.startsWith("/")) {
-        val localUri = if (clean.startsWith("/")) Uri.fromFile(File(clean)) else uri
-        return androidx.media3.exoplayer.source.DefaultMediaSourceFactory(context)
-            .createMediaSource(androidx.media3.common.MediaItem.fromUri(localUri))
-    }
-
     val lower = clean.lowercase(Locale.ROOT)
 
     val matchesRemotePattern = remoteExtraPatterns
@@ -5389,6 +5596,7 @@ private fun buildCustomMediaSourceForNewFormats(
             return null
         }
 
+        val uri = Uri.parse(clean)
         val isDailymotion = lower.contains("dailymotion.com")
         val defaultOrigin = when {
             isDailymotion -> "https://www.dailymotion.com"
@@ -5611,14 +5819,12 @@ private fun StandardMediaPlayerOverlay(
         ) {
             AndroidView(
                 factory = { ctx ->
-    androidx.media3.ui.PlayerView(ctx).apply {
-        player = exoPlayer
-        useController = false
-        resizeMode = selectedResize.mode
-        setKeepContentOnPlayerReset(true)
-        setShutterBackgroundColor(android.graphics.Color.BLACK)
-    }
-},
+                    androidx.media3.ui.PlayerView(ctx).apply {
+                        player = exoPlayer
+                        useController = false
+                        resizeMode = selectedResize.mode
+                    }
+                },
                 update = { view ->
                     view.player = exoPlayer
                     view.resizeMode = selectedResize.mode
@@ -6242,7 +6448,6 @@ fun AliKazemSportApp(
     var showDownloadsScreen by rememberSaveable { mutableStateOf(false) }
     val themeStyle = remember(selectedTheme) { themeStyleFor(selectedTheme) }
     val dynamicTheme = remember(selectedTheme) { buildDynamicTheme(selectedTheme) }
-    NetworkAutoResumeEffect(context = context)
 
     BackHandler(enabled = true) {
         when {
@@ -6510,39 +6715,20 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
     }
 
         LaunchedEffect(activeStreamUrl, reloadNonce) {
-    val url = activeStreamUrl?.trim().orEmpty()
-    if (url.isNotBlank()) {
-        val parsedUri = Uri.parse(url)
-        val isLocalMedia = parsedUri.scheme.equals("file", ignoreCase = true) ||
-            parsedUri.scheme.equals("content", ignoreCase = true) ||
-            url.startsWith("/")
-
-        sharedExoPlayer.stop()
-        sharedExoPlayer.clearMediaItems()
-
-        if (isLocalMedia) {
-            val localUri = if (url.startsWith("/")) {
-                Uri.fromFile(java.io.File(url))
-            } else {
-                parsedUri
-            }
-            sharedExoPlayer.setMediaItem(MediaItem.fromUri(localUri))
+    if (!activeStreamUrl.isNullOrBlank()) {
+        val customSource = buildCustomMediaSourceForNewFormats(
+            context = context,
+            streamUrl = activeStreamUrl,
+            baseHttpFactory = httpDataSourceFactory,
+            remoteExtraPatterns = remoteConfig.extraStreamPatterns,
+            remoteReferer = remoteConfig.customStreamReferer,
+            remoteOrigin = remoteConfig.customStreamOrigin
+        )
+        if (customSource != null) {
+            sharedExoPlayer.setMediaSource(customSource)
         } else {
-            val customSource = buildCustomMediaSourceForNewFormats(
-                context = context,
-                streamUrl = url,
-                baseHttpFactory = httpDataSourceFactory,
-                remoteExtraPatterns = remoteConfig.extraStreamPatterns,
-                remoteReferer = remoteConfig.customStreamReferer,
-                remoteOrigin = remoteConfig.customStreamOrigin
-            )
-            if (customSource != null) {
-                sharedExoPlayer.setMediaSource(customSource)
-            } else {
-                sharedExoPlayer.setMediaItem(MediaItem.fromUri(url))
-            }
+            sharedExoPlayer.setMediaItem(MediaItem.fromUri(activeStreamUrl))
         }
-
         sharedExoPlayer.volume = if (isMuted) 0f else 1f
         sharedExoPlayer.prepare()
         sharedExoPlayer.playWhenReady = true
@@ -6556,15 +6742,7 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
         val listener = object : Player.Listener {
                         override fun onPlayerError(error: PlaybackException) {
                 val url = activeStreamUrl ?: return
-val isLocalUrl = url.startsWith("file://", ignoreCase = true) ||
-    url.startsWith("content://", ignoreCase = true) ||
-    url.startsWith("/")
 
-if (isLocalUrl) {
-    sameServerRetryCount = 0
-    sharedExoPlayer.stop()
-    return
-}
                 if (sameServerRetryCount < 1) {
                     sameServerRetryCount++
                     val retrySource = buildCustomMediaSourceForNewFormats(
@@ -7178,12 +7356,12 @@ onSelectCategory = { selectedGamesCategoryId = it },
                         val cleaned = raw.removePrefix("file://")
                         java.io.File(cleaned)
                     }
-                val hasLocalFile = localFile != null && AppSettingsStore.isValidDownloadedMedia(localFile)
-val targetUrl = when {
-    hasLocalFile -> android.net.Uri.fromFile(localFile).toString()
-    item.url.isNotBlank() -> item.url
-    else -> ""
-}
+                val hasLocalFile = localFile != null && localFile.exists() && localFile.length() > 0L
+                val targetUrl = when {
+                    hasLocalFile -> android.net.Uri.fromFile(localFile).toString()
+                    item.url.isNotBlank() -> item.url
+                    else -> ""
+                }
                 if (targetUrl.isNotBlank()) {
                     selectedChannelId = null
                     selectedServerIndex = 0
@@ -7210,11 +7388,9 @@ val targetUrl = when {
             }
 
             val deleteDownload: (DownloadedMediaItem) -> Unit = { item ->
-    DownloadManagerCore.cancel(context, item.id) { updatedList ->
-        downloads = updatedList
-        AppSettingsStore.saveDownloads(context, downloads)
-    }
-}
+                downloads = downloads.filterNot { it.id == item.id }
+                AppSettingsStore.saveDownloads(context, downloads)
+            }
 
             if (showDownloadsScreen) {
                 DownloadsScreenContent(
@@ -7344,7 +7520,6 @@ private fun DownloadsScreenContent(
     onPlayDownload: (DownloadedMediaItem) -> Unit,
     onDeleteDownload: (DownloadedMediaItem) -> Unit
 ) {
-    val context = LocalContext.current
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -7408,7 +7583,7 @@ private fun DownloadsScreenContent(
                     val localFile = item.localUri
                         ?.takeIf { it.isNotBlank() }
                         ?.let { java.io.File(it.removePrefix("file://")) }
-                    val isReady = localFile != null && AppSettingsStore.isValidDownloadedMedia(localFile)
+                    val isReady = localFile != null && localFile.exists() && localFile.length() > 0L
 
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
@@ -7456,19 +7631,7 @@ private fun DownloadsScreenContent(
                                         fontSize = 12.sp
                                     )
                                 }
-        if (!isReady) {
-    IconButton(
-        onClick = {
-            DownloadManagerCore.togglePause(context, item.id, item.title)
-        }
-    ) {
-        Text(
-            text = "||",
-            color = Color.White,
-            fontWeight = FontWeight.Bold
-        )
-    }
-}
+
                                 IconButton(onClick = { onDeleteDownload(item) }) {
                                     Icon(
                                         imageVector = Icons.Default.Close,
