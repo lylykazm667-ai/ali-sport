@@ -1480,8 +1480,10 @@ DownloadForegroundService.start(context, notifId, mediaItem.title)
                     )
                 }
             },
-                            onCancel = {
+                                            onCancel = {
                     DownloadControlRegistry.unregister(taskId)
+                    DownloadEngine.cancel(context, taskId) {}
+                    DownloadManagerCore.cancel(context, taskId) {}
                     val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                     manager.cancel(notifId)
                     if (DownloadControlRegistry.tasksIsEmpty()) {
