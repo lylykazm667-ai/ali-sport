@@ -4,10 +4,6 @@ import android.app.Activity
 import android.Manifest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
-import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import androidx.core.app.NotificationCompat
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -17,10 +13,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.PixelFormat
 import android.net.Uri
-import android.net.ConnectivityManager
-import android.net.Network
-import android.net.NetworkCapabilities
-import android.net.NetworkRequest
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -114,7 +106,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -150,16 +141,7 @@ import androidx.compose.foundation.BorderStroke
 import android.app.PictureInPictureParams
 import android.util.Rational
 import androidx.compose.ui.graphics.compositeOver
-import android.os.Environment
-import java.io.BufferedOutputStream
-import java.io.FileOutputStream
-import android.app.PendingIntent
-import android.app.Service
-import android.content.BroadcastReceiver
-import android.content.pm.ServiceInfo
 import android.os.IBinder
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.CancellationException
 
 private const val FOOTBALL_DATA_API_KEY = "b11ae4a8257e485a83389f1ef51b8df8"
 private val REGIONAL_API_FOOTBALL_KEYS = listOf(
