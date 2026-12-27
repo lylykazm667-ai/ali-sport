@@ -1551,14 +1551,54 @@ val updated = currentDownloads.filterNot { it.id == mediaItem.id } + savedItem
         return
     }
 
-    AppSettingsStore.showDownloadStartedNotification(
-        context = context,
-        notifId = mediaItem.id.hashCode(),
-        title = mediaItem.title,
-        isArabic = AppSettingsStore.isArabic(context)
-    )
+    val taskId = mediaItem.id
+val notifId = taskId.hashCode()
+var lastPct = 1
 
-    DownloadManagerCore.start(context, mediaItem) { updatedList ->
+AppSettingsStore.showDownloadStartedNotification(
+    context = context,
+    notifId = notifId,
+    title = mediaItem.title,
+    isArabic = AppSettingsStore.isArabic(context)
+)
+
+DownloadForegroundService.start(context, notifId, mediaItem.title)
+DownloadControlRegistry.register(
+    id = taskId,
+    notifId = notifId,
+    onPauseToggle = { paused ->
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            AppSettingsStore.showDownloadProgressNotification(
+                context = context,
+                notifId = notifId,
+                title = mediaItem.title,
+                progress = lastPct,
+                isArabic = AppSettingsStore.isArabic(context),
+                itemId = taskId,
+                isPaused = paused
+            )
+        }
+    },
+    onCancel = {
+        DownloadControlRegistry.unregister(taskId)
+        DownloadEngine.cancel(context, taskId) {}
+        DownloadManagerCore.cancel(context, taskId) {}
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.cancel(notifId)
+        if (DownloadControlRegistry.tasksIsEmpty()) {
+            context.stopService(Intent(context, DownloadForegroundService::class.java))
+        }
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            android.widget.Toast.makeText(
+                context,
+                "تم إلغاء التحميل : ${mediaItem.title}",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+)
+
+DownloadManagerCore.start(context, mediaItem) { updatedList ->
     onUpdated(updatedList)
 }
     
