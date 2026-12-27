@@ -2556,19 +2556,22 @@ class DownloadActionReceiver : BroadcastReceiver() {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         when (intent.action) {
             ACTION_TOGGLE_PAUSE -> {
-                DownloadControlRegistry.togglePause(itemId)
-                DownloadEngine.pause(context, itemId)
-                DownloadManagerCore.togglePause(context, itemId)
+                if (DownloadControlRegistry.notifIdFor(itemId) != null) {
+                    DownloadControlRegistry.togglePause(itemId)
+                } else {
+                    DownloadEngine.pause(context, itemId)
+                    DownloadManagerCore.togglePause(context, itemId)
+                }
             }
             ACTION_CANCEL -> {
-                manager.cancel(itemId.hashCode())
+                val notifId = DownloadControlRegistry.notifIdFor(itemId) ?: itemId.hashCode()
                 DownloadControlRegistry.cancel(context, itemId)
                 DownloadEngine.cancel(context, itemId) {}
                 DownloadManagerCore.cancel(context, itemId) {}
+                manager.cancel(notifId)
             }
         }
     }
-
     companion object {
         const val ACTION_TOGGLE_PAUSE = "com.aliskazem.livetv.ACTION_TOGGLE_PAUSE"
         const val ACTION_CANCEL = "com.aliskazem.livetv.ACTION_CANCEL"
