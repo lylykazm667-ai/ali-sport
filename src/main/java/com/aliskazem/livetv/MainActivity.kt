@@ -2246,7 +2246,10 @@ private object DownloadManagerCore {
         jobs[id]?.cancel()
         DownloadEngine.pause(context, id)
     } else {
-        DownloadEngine.resume(context, id)
+        cancelled.remove(id)
+        AppSettingsStore.loadDownloads(context).firstOrNull { it.id == id }?.let { item ->
+            start(context, item) {}
+        }
     }
     val cur = _states.value[id] ?: DownloadProgressState()
     emit(
