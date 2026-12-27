@@ -1043,7 +1043,7 @@ data class DownloadedMediaItem(
     val addedAt: Long = System.currentTimeMillis()
 )
 
-private object AppSettingsStore {
+object AppSettingsStore {
     private const val PREFS_NAME = "alikazem_settings_v1"
     private const val KEY_IS_ARABIC = "is_arabic"
     private const val KEY_THEME_ID = "theme_id"
