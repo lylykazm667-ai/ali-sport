@@ -2403,25 +2403,19 @@ private object DownloadManagerCore {
 class DownloadActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val itemId = intent.getStringExtra(EXTRA_ITEM_ID) ?: return
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val title = AppSettingsStore.loadDownloads(context)
+            .firstOrNull { it.id == itemId }?.title.orEmpty()
+
         when (intent.action) {
             ACTION_TOGGLE_PAUSE -> {
-                if (DownloadControlRegistry.notifIdFor(itemId) != null) {
-                    DownloadControlRegistry.togglePause(itemId)
-                } else {
-                    DownloadEngine.pause(context, itemId)
-                    DownloadManagerCore.togglePause(context, itemId)
-                }
+                DownloadManagerCore.togglePause(context, itemId, title)
             }
             ACTION_CANCEL -> {
-                val notifId = DownloadControlRegistry.notifIdFor(itemId) ?: itemId.hashCode()
-                DownloadControlRegistry.cancel(context, itemId)
-                DownloadEngine.cancel(context, itemId) {}
                 DownloadManagerCore.cancel(context, itemId) {}
-                manager.cancel(notifId)
             }
         }
     }
+
     companion object {
         const val ACTION_TOGGLE_PAUSE = "com.aliskazem.livetv.ACTION_TOGGLE_PAUSE"
         const val ACTION_CANCEL = "com.aliskazem.livetv.ACTION_CANCEL"
