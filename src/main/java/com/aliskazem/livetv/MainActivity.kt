@@ -2501,9 +2501,17 @@ private object DownloadManagerCore {
 class DownloadActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val itemId = intent.getStringExtra(EXTRA_ITEM_ID) ?: return
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         when (intent.action) {
-            ACTION_TOGGLE_PAUSE -> DownloadManagerCore.togglePause(context, itemId)
-            ACTION_CANCEL -> DownloadManagerCore.cancel(context, itemId) {}
+            ACTION_TOGGLE_PAUSE -> {
+                DownloadEngine.pause(context, itemId)
+                DownloadManagerCore.togglePause(context, itemId)
+            }
+            ACTION_CANCEL -> {
+                manager.cancel(itemId.hashCode())
+                DownloadEngine.cancel(context, itemId) {}
+                DownloadManagerCore.cancel(context, itemId) {}
+            }
         }
     }
 
