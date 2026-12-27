@@ -2427,20 +2427,20 @@ class DownloadForegroundService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val notifId = intent?.getIntExtra(EXTRA_NOTIF_ID, DEFAULT_NOTIF_ID) ?: DEFAULT_NOTIF_ID
-        val title = intent?.getStringExtra(EXTRA_TITLE).orEmpty().ifBlank { "Ali Kazem Live" }
-        val notification = buildForegroundNotification(this, title)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(
-                notifId,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-            )
-        } else {
-            startForeground(notifId, notification)
-        }
-        return START_NOT_STICKY
+    val title = intent?.getStringExtra(EXTRA_TITLE).orEmpty().ifBlank { "Ali Kazem Live" }
+    val notification = buildForegroundNotification(this, title)
+    val serviceNotifId = 9999
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        startForeground(
+            serviceNotifId,
+            notification,
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+        )
+    } else {
+        startForeground(serviceNotifId, notification)
     }
+    return START_NOT_STICKY
+}
 
     private fun buildForegroundNotification(context: Context, title: String): Notification {
         val contentIntent = PendingIntent.getActivity(
@@ -2486,7 +2486,20 @@ private fun NetworkAutoResumeEffect(context: Context) {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
-                DownloadEngine.resumeAutoPaused(context)
+                val saved = AppSettingsStore.loadDownloads(context)
+val currentList = saved.toMutableList()
+saved.filter { item ->
+    val isDone = !item.localUri.isNullOrBlank() &&
+        java.io.File(item.localUri.removePrefix("file://")).exists()
+    !isDone && item.url.isNotBlank()
+}.forEach { item ->
+    DownloadManagerCore.start(context, item) { updated ->
+        currentList.clear()
+        currentList.addAll(updated)
+        AppSettingsStore.saveDownloads(context, currentList)
+    }
+}
+
             }
         }
         val request = NetworkRequest.Builder()
