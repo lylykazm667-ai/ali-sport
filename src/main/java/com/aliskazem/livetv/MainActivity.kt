@@ -6164,6 +6164,17 @@ private class MediaOverlayPipManager(
 
 class MainActivity : ComponentActivity() {
     internal var isInPipMode by mutableStateOf(false)
+    private val notifPermissionLauncher =
+    registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+fun ensureNotificationPermission(activity: Activity) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS)
+        != PackageManager.PERMISSION_GRANTED
+    ) {
+        notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+}
     override fun onPictureInPictureModeChanged(
         isInPictureInPictureMode: Boolean,
         newConfig: Configuration
@@ -6174,8 +6185,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
         super.onCreate(savedInstanceState)
-        AppContextHolder.appContext = applicationContext
-
+            ensureNotificationPermission(this)
         val appLogoAsset = "img_1793667103213"
 
         val beinChannels = listOf(
