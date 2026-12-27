@@ -1344,28 +1344,29 @@ private fun shouldUpdateNotif(notifId: Int, progress: Int): Boolean {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
-    val pauseIntent = Intent(context, DownloadActionReceiver::class.java).apply {
-        action = DownloadActionReceiver.ACTION_TOGGLE_PAUSE
-        putExtra(DownloadActionReceiver.EXTRA_ITEM_ID, itemId)
-    }
-    val pausePending = PendingIntent.getBroadcast(
-        context,
-        notifId * 10 + 1,
-        pauseIntent,
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    )
-
-    val cancelIntent = Intent(context, DownloadActionReceiver::class.java).apply {
-        action = DownloadActionReceiver.ACTION_CANCEL
-        putExtra(DownloadActionReceiver.EXTRA_ITEM_ID, itemId)
-    }
-    val cancelPending = PendingIntent.getBroadcast(
-        context,
-        notifId * 10 + 2,
-        cancelIntent,
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    )
-
+    val reqCodeBase = itemId.hashCode()
+val pauseIntent = Intent(context, DownloadActionReceiver::class.java).apply {
+    action = DownloadActionReceiver.ACTION_TOGGLE_PAUSE
+    setPackage(context.packageName)
+    putExtra(DownloadActionReceiver.EXTRA_ITEM_ID, itemId)
+}
+val pausePending = PendingIntent.getBroadcast(
+    context,
+    reqCodeBase * 10 + 1,
+    pauseIntent,
+    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+)
+val cancelIntent = Intent(context, DownloadActionReceiver::class.java).apply {
+    action = DownloadActionReceiver.ACTION_CANCEL
+    setPackage(context.packageName)
+    putExtra(DownloadActionReceiver.EXTRA_ITEM_ID, itemId)
+}
+val cancelPending = PendingIntent.getBroadcast(
+    context,
+    reqCodeBase * 10 + 2,
+    cancelIntent,
+    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+)
     val pauseLabel = if (isPaused) {
         if (isArabic) "استمرار" else "Resume"
     } else {
