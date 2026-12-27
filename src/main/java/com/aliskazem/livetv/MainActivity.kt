@@ -1965,24 +1965,28 @@ object HlsDownloadEngine {
                     }
 
                     for (index in startIndex until total) {
-                        val segUrl = segmentUrls[index]
-                        while (DownloadControlRegistry.isPaused(controlId)) {
-                            if (DownloadControlRegistry.isCancelled(controlId)) break
-                            Thread.sleep(300)
-                        }
-                        if (DownloadControlRegistry.isCancelled(controlId)) {
-                            cancelled = true
-                            break
-                        }
+    if (DownloadControlRegistry.isCancelled(controlId)) {
+        cancelled = true
+        break
+    }
+    while (DownloadControlRegistry.isPaused(controlId)) {
+        if (DownloadControlRegistry.isCancelled(controlId)) {
+            cancelled = true
+            break
+        }
+        Thread.sleep(300)
+    }
+    if (cancelled) break
 
-                        downloadSegmentWithRetry(segUrl, referer, out, controlId)
-                        checkpointFile.writeText(index.toString())
+    val segUrl = segmentUrls[index]
+    downloadSegmentWithRetry(segUrl, referer, out, controlId)
+    checkpointFile.writeText(index.toString())
 
-                        val pct = (((index + 1) * 100f) / total).toInt().coerceIn(1, 100)
-                        DownloadTaskExecutor.postMain {
-                            onProgress(pct)
-                        }
-                    }
+    if (DownloadControlRegistry.isCancelled(controlId)) {
+        cancelled = true
+        break
+    }
+}
                     out.flush()
                 }
 
