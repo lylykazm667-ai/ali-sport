@@ -1480,15 +1480,21 @@ DownloadForegroundService.start(context, notifId, mediaItem.title)
                     )
                 }
             },
-            onCancel = {
-                android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    android.widget.Toast.makeText(
-                        context,
-                        "تم إلغاء التحميل : ${mediaItem.title}",
-                        android.widget.Toast.LENGTH_SHORT
-                    ).show()
+                            onCancel = {
+                    DownloadControlRegistry.unregister(taskId)
+                    val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                    manager.cancel(notifId)
+                    if (DownloadControlRegistry.tasksIsEmpty()) {
+                        context.stopService(Intent(context, DownloadForegroundService::class.java))
+                    }
+                    android.os.Handler(android.os.Looper.getMainLooper()).post {
+                        android.widget.Toast.makeText(
+                            context,
+                            "تم إلغاء التحميل : ${mediaItem.title}",
+                            android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
-            }
         )
 
                 HlsDownloadEngine.downloadHls(
