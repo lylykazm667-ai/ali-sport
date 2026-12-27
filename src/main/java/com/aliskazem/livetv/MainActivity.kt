@@ -1034,16 +1034,6 @@ fun buildDynamicTheme(theme: AppThemeColor): AppDynamicTheme {
         surfaceTint = style.surfaceTint
     )
 }
-data class DownloadedMediaItem(
-    val id: String,
-    val title: String,
-    val type: String, // "ملخص" | "مسلسل" | "فيلم"
-    val url: String,
-    val image: String = "",
-    val downloadId: Long = -1L,
-    val localUri: String? = null,
-    val addedAt: Long = System.currentTimeMillis()
-)
 
 private object AppSettingsStore {
     private const val PREFS_NAME = "alikazem_settings_v1"
