@@ -2504,11 +2504,13 @@ class DownloadActionReceiver : BroadcastReceiver() {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         when (intent.action) {
             ACTION_TOGGLE_PAUSE -> {
+                DownloadControlRegistry.togglePause(itemId)
                 DownloadEngine.pause(context, itemId)
                 DownloadManagerCore.togglePause(context, itemId)
             }
             ACTION_CANCEL -> {
                 manager.cancel(itemId.hashCode())
+                DownloadControlRegistry.cancel(context, itemId)
                 DownloadEngine.cancel(context, itemId) {}
                 DownloadManagerCore.cancel(context, itemId) {}
             }
