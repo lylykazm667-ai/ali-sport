@@ -1429,187 +1429,37 @@ val cancelPending = PendingIntent.getBroadcast(
     if (targetUrl.isBlank()) return
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        val granted = context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        val granted = context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
         if (!granted) {
             (context as? Activity)?.requestPermissions(
-                arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
                 1001
             )
         }
     }
 
     val mediaItem = DownloadedMediaItem(
-        id = item.id.ifBlank { "${typeLabel}_${item.title.hashCode()}" },
+        id = item.id.ifBlank { "${typeLabel}_${targetUrl.hashCode()}" },
         title = item.title.ifBlank { item.subtitle.ifBlank { typeLabel } },
         type = typeLabel,
         url = targetUrl,
         image = item.image
     )
-    val isHlsUrl = mediaItem.url.contains(".m3u8", ignoreCase = true)
-    if (isHlsUrl) {
-        val referer = if (mediaItem.url.contains("twimg.com", ignoreCase = true)) "https://x.com/" else null
-        AppSettingsStore.showDownloadStartedNotification(
-            context = context,
-            notifId = mediaItem.id.hashCode(),
-            title = mediaItem.title,
-            isArabic = AppSettingsStore.isArabic(context)
-        )
-        android.widget.Toast.makeText(
-            context,
-            "بدأ التنزيل : ${mediaItem.title}",
-            android.widget.Toast.LENGTH_SHORT
-        ).show()
-val taskId = mediaItem.id
-val notifId = taskId.hashCode()
-var lastPct = 1
-
-DownloadForegroundService.start(context, notifId, mediaItem.title)
-        DownloadControlRegistry.register(
-            id = taskId,
-            notifId = notifId,
-            onPauseToggle = { paused ->
-                android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    AppSettingsStore.showDownloadProgressNotification(
-                        context = context,
-                        notifId = notifId,
-                        title = mediaItem.title,
-                        progress = lastPct,
-                        isArabic = AppSettingsStore.isArabic(context),
-                        itemId = taskId,
-                        isPaused = paused
-                    )
-                }
-            },
-                                            onCancel = {
-                    DownloadControlRegistry.unregister(taskId)
-                    DownloadEngine.cancel(context, taskId) {}
-                    DownloadManagerCore.cancel(context, taskId) {}
-                    val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                    manager.cancel(notifId)
-                    if (DownloadControlRegistry.tasksIsEmpty()) {
-                        context.stopService(Intent(context, DownloadForegroundService::class.java))
-                    }
-                    android.os.Handler(android.os.Looper.getMainLooper()).post {
-                        android.widget.Toast.makeText(
-                            context,
-                            "تم إلغاء التحميل : ${mediaItem.title}",
-                            android.widget.Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
-        )
-
-                HlsDownloadEngine.downloadHls(
-    context = context,
-    title = mediaItem.title,
-    playlistUrl = mediaItem.url,
-    referer = referer,
-    onProgress = { pct ->
-        lastPct = pct.coerceIn(1, 100)
-        android.os.Handler(android.os.Looper.getMainLooper()).post {
-            AppSettingsStore.showDownloadProgressNotification(
-                context = context,
-                notifId = notifId,
-                title = mediaItem.title,
-                progress = lastPct,
-                isArabic = AppSettingsStore.isArabic(context),
-                itemId = taskId,
-                isPaused = DownloadControlRegistry.isPaused(taskId)
-            )
-        }
-    },
-    onComplete = { outFile ->
-        DownloadControlRegistry.unregister(taskId)
-        if (DownloadControlRegistry.tasksIsEmpty()) {
-            context.stopService(Intent(context, DownloadForegroundService::class.java))
-        }
-        android.os.Handler(android.os.Looper.getMainLooper()).post {
-            val savedItem = mediaItem.copy(localUri = outFile.absolutePath)
-val updated = currentDownloads.filterNot { it.id == mediaItem.id } + savedItem
-            AppSettingsStore.saveDownloads(context, updated)
-            onUpdated(updated)
-            AppSettingsStore.showDownloadCompletedNotification(
-                context = context,
-                notifId = notifId,
-                title = mediaItem.title,
-                isArabic = AppSettingsStore.isArabic(context)
-            )
-        }
-    },
-    onError = { err ->
-        DownloadControlRegistry.unregister(taskId)
-        if (DownloadControlRegistry.tasksIsEmpty()) {
-            context.stopService(Intent(context, DownloadForegroundService::class.java))
-        }
-        android.os.Handler(android.os.Looper.getMainLooper()).post {
-            android.widget.Toast.makeText(
-                context,
-                err,
-                android.widget.Toast.LENGTH_SHORT
-            ).show()
-        }
-    }
-)
-        return
-    }
-
-    val taskId = mediaItem.id
-val notifId = taskId.hashCode()
-var lastPct = 1
-
-AppSettingsStore.showDownloadStartedNotification(
-    context = context,
-    notifId = notifId,
-    title = mediaItem.title,
-    isArabic = AppSettingsStore.isArabic(context)
-)
-
-DownloadForegroundService.start(context, notifId, mediaItem.title)
-DownloadControlRegistry.register(
-    id = taskId,
-    notifId = notifId,
-    onPauseToggle = { paused ->
-        android.os.Handler(android.os.Looper.getMainLooper()).post {
-            AppSettingsStore.showDownloadProgressNotification(
-                context = context,
-                notifId = notifId,
-                title = mediaItem.title,
-                progress = lastPct,
-                isArabic = AppSettingsStore.isArabic(context),
-                itemId = taskId,
-                isPaused = paused
-            )
-        }
-    },
-    onCancel = {
-        DownloadControlRegistry.unregister(taskId)
-        DownloadEngine.cancel(context, taskId) {}
-        DownloadManagerCore.cancel(context, taskId) {}
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.cancel(notifId)
-        if (DownloadControlRegistry.tasksIsEmpty()) {
-            context.stopService(Intent(context, DownloadForegroundService::class.java))
-        }
-        android.os.Handler(android.os.Looper.getMainLooper()).post {
-            android.widget.Toast.makeText(
-                context,
-                "تم إلغاء التحميل : ${mediaItem.title}",
-                android.widget.Toast.LENGTH_SHORT
-            ).show()
-        }
-    }
-)
-
-DownloadManagerCore.start(context, mediaItem) { updatedList ->
-    onUpdated(updatedList)
-}
     
+    val initialList = listOf(mediaItem) + currentDownloads.filterNot { it.id == mediaItem.id }
+    AppSettingsStore.saveDownloads(context, initialList)
+    onUpdated(initialList)
+
     android.widget.Toast.makeText(
         context,
-        "بدأ التنزيل : ${mediaItem.title}",
+        "بدأ التنزيل: ${mediaItem.title}",
         android.widget.Toast.LENGTH_SHORT
     ).show()
+    
+    DownloadManagerCore.start(context, mediaItem, onUpdated)
 }
+    
 enum class DownloadStatus {
     QUEUED, DOWNLOADING, PAUSED, COMPLETED, CANCELLED, FAILED
 }
