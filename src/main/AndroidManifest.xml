@@ -33,8 +33,8 @@
             android:foregroundServiceType="dataSync" />
 
         <receiver
-            android:name=".DownloadActionReceiver"
-            android:exported="false" />
+    android:name=".MainActivity$DownloadActionReceiver"
+    android:exported="false" />
 
     </application>
 
