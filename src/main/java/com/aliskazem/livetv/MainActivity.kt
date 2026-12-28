@@ -1104,189 +1104,8 @@ object AppSettingsStore {
         }
         prefs(context).edit().putString(KEY_DOWNLOADS, arr.toString()).apply()
     }
-
-    fun startDownload(
-    context: Context,
-    item: DownloadedMediaItem,
-    current: List<DownloadedMediaItem>,
-    onProgressUpdated: ((List<DownloadedMediaItem>) -> Unit)? = null
-): List<DownloadedMediaItem> {
-    val safeId = item.id.replace(Regex("[^A-Za-z0-9_-]"), "_")
-    val dir = java.io.File(context.filesDir, "offline_media").apply { mkdirs() }
-    val targetFile = java.io.File(dir, "$safeId.mp4")
-    val tempFile = java.io.File(dir, "$safeId.mp4.part")
-
-    val initialEntry = item.copy(
-        downloadId = -1L,
-        localUri = item.localUri?.takeIf { java.io.File(it).exists() },
-        addedAt = System.currentTimeMillis()
-    )
-    val initialList = listOf(initialEntry) + current.filterNot { it.id == item.id }
-    saveDownloads(context, initialList)
-
-    if (item.url.isNotBlank()) {
-                    val notifId = item.id.hashCode()
-            val isArabic = isArabic(context)
-            showDownloadProgressNotification(context, notifId, item.title, 1, isArabic)
-
-            Thread {
-                try {
-                    val conn = (java.net.URL(item.url).openConnection() as java.net.HttpURLConnection).apply {
-                        connectTimeout = 15_000
-                        readTimeout = 30_000
-                        instanceFollowRedirects = true
-                    }
-                    val totalBytes = conn.contentLengthLong.takeIf { it > 0L } ?: -1L
-                    var downloadedBytes = 0L
-                    var lastReportedPercent = 1
-
-                    conn.inputStream.use { input ->
-                        java.io.FileOutputStream(tempFile).use { output ->
-                            val buffer = ByteArray(16 * 1024)
-                            while (true) {
-                                val read = input.read(buffer)
-                                if (read == -1) break
-                                output.write(buffer, 0, read)
-                                downloadedBytes += read
-
-                                val percent = if (totalBytes > 0L) {
-                                    ((downloadedBytes * 100L) / totalBytes).toInt().coerceIn(1, 99)
-                                } else {
-                                    (lastReportedPercent + 3).coerceIn(1, 95)
-                                }
-
-                                if (percent != lastReportedPercent) {
-                                    lastReportedPercent = percent
-                                    showDownloadProgressNotification(context, notifId, item.title, percent, isArabic)
-                                }
-                            }
-                            output.flush()
-                        }
-                    }
-                    conn.disconnect()
-
-                    if (targetFile.exists()) targetFile.delete()
-                    if (tempFile.renameTo(targetFile)) {
-                        val latest = loadDownloads(context)
-                        val completedEntry = initialEntry.copy(localUri = targetFile.absolutePath)
-                        val finalList = listOf(completedEntry) + latest.filterNot { it.id == item.id }
-                        saveDownloads(context, finalList)
-
-                        showDownloadCompletedNotification(context, notifId, item.title, isArabic)
-
-                        android.os.Handler(android.os.Looper.getMainLooper()).post {
-                            android.widget.Toast.makeText(
-                                context,
-                                if (isArabic) "اكتمل التحميل: ${item.title}" else "Download complete: ${item.title}",
-                                android.widget.Toast.LENGTH_SHORT
-                            ).show()
-                            onProgressUpdated?.invoke(finalList)
-                        }
-                    }
-                } catch (_: Exception) {
-    tempFile.delete()
-    android.os.Handler(android.os.Looper.getMainLooper()).post {
-        android.widget.Toast.makeText(
-            context,
-            if (isArabic) "فشل التحميل: ${item.title}" else "Download failed: ${item.title}",
-            android.widget.Toast.LENGTH_SHORT
-        ).show()
-    }
 }
-            }.start()
-    }
-
-    return initialList
-}
-        private const val DOWNLOAD_CHANNEL_ID = "alikazem_downloads_channel"
-
-    private fun ensureDownloadNotificationChannel(context: Context, isArabic: Boolean) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val existing = manager.getNotificationChannel(DOWNLOAD_CHANNEL_ID)
-            if (existing == null) {
-                val channel = NotificationChannel(
-                    DOWNLOAD_CHANNEL_ID,
-                    if (isArabic) "تنزيلات الوسائط" else "Media Downloads",
-                    NotificationManager.IMPORTANCE_DEFAULT
-                )
-                manager.createNotificationChannel(channel)
-            }
-        }
-    }
-
-    private fun canPostNotifications(context: Context): Boolean {
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-    }
-
-    private fun showDownloadStartedNotification(
-        context: Context,
-        notifId: Int,
-        title: String,
-        isArabic: Boolean
-    ) {
-        if (!canPostNotifications(context)) return
-        ensureDownloadNotificationChannel(context, isArabic)
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val notification = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle(if (isArabic) "بدأ التنزيل: $title" else "Download started: $title")
-            .setContentText("0%")
-            .setProgress(100, 0, false)
-            .setOngoing(true)
-            .setOnlyAlertOnce(false)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .build()
-        manager.notify(notifId, notification)
-    }
-
-    private fun showDownloadProgressNotification(
-        context: Context,
-        notifId: Int,
-        title: String,
-        progress: Int,
-        isArabic: Boolean
-    ) {
-        if (!canPostNotifications(context)) return
-        ensureDownloadNotificationChannel(context, isArabic)
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val safeProgress = progress.coerceIn(1, 100)
-        val notification = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle(title)
-            .setContentText("$safeProgress%")
-            .setProgress(100, safeProgress, false)
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .build()
-        manager.notify(notifId, notification)
-    }
-
-    private fun showDownloadCompletedNotification(
-        context: Context,
-        notifId: Int,
-        title: String,
-        isArabic: Boolean
-    ) {
-        if (!canPostNotifications(context)) return
-        ensureDownloadNotificationChannel(context, isArabic)
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val notification = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_download_done)
-            .setContentTitle(if (isArabic) "اكتمل التحميل: $title" else "Download complete: $title")
-            .setContentText("100%")
-            .setProgress(0, 0, false)
-            .setOngoing(false)
-            .setOnlyAlertOnce(false)
-            .setAutoCancel(true)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .build()
-        manager.notify(notifId, notification)
-    }
-}
-private fun triggerMediaDownload(
+    private fun triggerMediaDownload(
     context: Context,
     item: RemoteMediaEntry,
     typeLabel: String,
@@ -1303,19 +1122,15 @@ private fun triggerMediaDownload(
         url = targetUrl,
         image = item.image
     )
-    val updated = AppSettingsStore.startDownload(
+
+    UnifiedDownloadHub.startOrResume(
         context = context,
         item = mediaItem,
-        current = currentDownloads,
-        onProgressUpdated = onUpdated
+        currentDownloads = currentDownloads,
+        onUpdated = onUpdated
     )
-    onUpdated(updated)
-    android.widget.Toast.makeText(
-        context,
-        "بدأ التنزيل : ${mediaItem.title}",
-        android.widget.Toast.LENGTH_SHORT
-    ).show()
 }
+    
 private data class DayOption(
     val key: String,
     val dayTitleAr: String,
