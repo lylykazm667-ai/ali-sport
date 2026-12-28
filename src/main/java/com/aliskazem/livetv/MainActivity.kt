@@ -6555,10 +6555,10 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
     }
 }
     LaunchedEffect(sharedExoPlayer, isMuted) {
-        shareExoPlayer.volume = if (isMuted) 0f else 1f
-    }
+    sharedExoPlayer.volume = if (isMuted) 0f else 1f
+}
 
-        LaunchedEffect(activeStreamUrl, reloadNonce) {
+LaunchedEffect(activeStreamUrl, reloadNonce) {
     val currentUrl = activeStreamUrl
     if (!currentUrl.isNullOrBlank()) {
         val isLocalFile = currentUrl.startsWith("file://", ignoreCase = true) ||
@@ -6572,13 +6572,13 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                 else -> {
                     val file = java.io.File(currentUrl)
                     if (!file.exists() || file.length() <= 0L) {
-                        shareExoPlayer.stop()
+                        sharedExoPlayer.stop()
                         return@LaunchedEffect
                     }
                     android.net.Uri.fromFile(file)
                 }
             }
-            shareExoPlayer.setMediaItem(androidx.media3.common.MediaItem.fromUri(localUri))
+            sharedExoPlayer.setMediaItem(androidx.media3.common.MediaItem.fromUri(localUri))
         } else {
             val customSource = buildCustomMediaSourceForNewFormats(
                 context = context,
@@ -6589,16 +6589,16 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
                 remoteOrigin = remoteConfig.customStreamOrigin
             )
             if (customSource != null) {
-                shareExoPlayer.setMediaSource(customSource)
+                sharedExoPlayer.setMediaSource(customSource)
             } else {
-                shareExoPlayer.setMediaItem(androidx.media3.common.MediaItem.fromUri(currentUrl))
+                sharedExoPlayer.setMediaItem(androidx.media3.common.MediaItem.fromUri(currentUrl))
             }
         }
-        shareExoPlayer.volume = if (isMuted) 0f else 1f
-        shareExoPlayer.prepare()
-        shareExoPlayer.playWhenReady = true
+        sharedExoPlayer.volume = if (isMuted) 0f else 1f
+        sharedExoPlayer.prepare()
+        sharedExoPlayer.playWhenReady = true
     } else {
-        shareExoPlayer.stop()
+        sharedExoPlayer.stop()
     }
 }
     DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUrl) {
