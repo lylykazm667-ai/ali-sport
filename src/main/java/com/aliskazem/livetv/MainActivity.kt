@@ -7544,9 +7544,7 @@ private fun DownloadsScreenContent(
     }
 }
     }
-            }
-        }
-    }
+       }
 @Composable
     private fun SettingsTabContent(
         isArabic: Boolean,
