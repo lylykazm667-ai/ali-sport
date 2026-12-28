@@ -1,5 +1,6 @@
 package com.aliskazem.livetv
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -44,10 +45,12 @@ data class DownloadUiState(
 
 object UnifiedDownloadHub {
     private const val CHANNEL_ID = "downloads_channel"
-    private const val SERVICE_NOTIF_ID = 9999
     const val ACTION_TOGGLE_PAUSE = "ACTION_TOGGLE_PAUSE"
     const val ACTION_CANCEL = "ACTION_CANCEL"
     const val EXTRA_ITEM_ID = "extra_item_id"
+    const val EXTRA_TITLE = "extra_title"
+    const val EXTRA_PROGRESS = "extra_progress"
+    const val EXTRA_IS_PAUSED = "extra_is_paused"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val jobs = ConcurrentHashMap<String, Job>()
@@ -86,9 +89,16 @@ object UnifiedDownloadHub {
         pausedIds.remove(item.id)
         cancelledIds.remove(item.id)
         ensureChannel(appCtx)
-        startForegroundHubService(appCtx, item.title)
 
         val initialProgress = _states.value[item.id]?.progress ?: 0
+        startForegroundHubService(
+            context = appCtx,
+            itemId = item.id,
+            title = item.title,
+            progress = initialProgress,
+            isPaused = false
+        )
+
         updateState(
             id = item.id,
             title = item.title,
@@ -306,7 +316,7 @@ object UnifiedDownloadHub {
         }
     }
 
-    private fun ensureChannel(context: Context) {
+    internal fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (mgr.getNotificationChannel(CHANNEL_ID) == null) {
@@ -321,9 +331,18 @@ object UnifiedDownloadHub {
         }
     }
 
-    private fun startForegroundHubService(context: Context, title: String) {
+    private fun startForegroundHubService(
+        context: Context,
+        itemId: String,
+        title: String,
+        progress: Int,
+        isPaused: Boolean
+    ) {
         val intent = Intent(context, DownloadForegroundService::class.java).apply {
-            putExtra("title", title)
+            putExtra(EXTRA_ITEM_ID, itemId)
+            putExtra(EXTRA_TITLE, title)
+            putExtra(EXTRA_PROGRESS, progress)
+            putExtra(EXTRA_IS_PAUSED, isPaused)
         }
         ContextCompat.startForegroundService(context, intent)
     }
@@ -332,21 +351,22 @@ object UnifiedDownloadHub {
         context.stopService(Intent(context, DownloadForegroundService::class.java))
     }
 
-    private fun notifIdFor(id: String): Int = 10_000 + (id.hashCode() and 0x7FFF)
+    internal fun notifIdFor(id: String): Int = 10_000 + (id.hashCode() and 0x7FFF)
 
-    private fun pushNotification(
+    internal fun buildProgressNotification(
         context: Context,
-        item: DownloadedMediaItem,
+        itemId: String,
+        title: String,
         progress: Int,
         isPaused: Boolean
-    ) {
+    ): Notification {
         ensureChannel(context)
         val isAr = AppSettingsStore.isArabic(context)
-        val notifId = notifIdFor(item.id)
+        val notifId = notifIdFor(itemId)
 
         val toggleIntent = Intent(context, DownloadActionReceiver::class.java).apply {
             action = ACTION_TOGGLE_PAUSE
-            putExtra(EXTRA_ITEM_ID, item.id)
+            putExtra(EXTRA_ITEM_ID, itemId)
         }
         val togglePending = PendingIntent.getBroadcast(
             context,
@@ -357,7 +377,7 @@ object UnifiedDownloadHub {
 
         val cancelIntent = Intent(context, DownloadActionReceiver::class.java).apply {
             action = ACTION_CANCEL
-            putExtra(EXTRA_ITEM_ID, item.id)
+            putExtra(EXTRA_ITEM_ID, itemId)
         }
         val cancelPending = PendingIntent.getBroadcast(
             context,
@@ -372,9 +392,9 @@ object UnifiedDownloadHub {
             if (isAr) "جاري التنزيل ($progress%)" else "Downloading ($progress%)"
         }
 
-        val notif = NotificationCompat.Builder(context, CHANNEL_ID)
+        return NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle(item.title)
+            .setContentTitle(title)
             .setContentText(statusText)
             .setProgress(100, progress, progress <= 0 && !isPaused)
             .setOngoing(!isPaused)
@@ -386,9 +406,23 @@ object UnifiedDownloadHub {
             )
             .addAction(0, if (isAr) "إلغاء" else "Cancel", cancelPending)
             .build()
+    }
 
+    private fun pushNotification(
+        context: Context,
+        item: DownloadedMediaItem,
+        progress: Int,
+        isPaused: Boolean
+    ) {
+        val notif = buildProgressNotification(
+            context = context,
+            itemId = item.id,
+            title = item.title,
+            progress = progress,
+            isPaused = isPaused
+        )
         val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        mgr.notify(notifId, notif)
+        mgr.notify(notifIdFor(item.id), notif)
     }
 
     private fun showCompletedNotification(context: Context, item: DownloadedMediaItem) {
@@ -417,26 +451,21 @@ class DownloadForegroundService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val title = intent?.getStringExtra("title").orEmpty().ifBlank { "Downloads" }
-        val mgr = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            if (mgr.getNotificationChannel("downloads_channel") == null) {
-                mgr.createNotificationChannel(
-                    NotificationChannel("downloads_channel", "Media Downloads", NotificationManager.IMPORTANCE_LOW)
-                )
-            }
-        }
-        val notif = NotificationCompat.Builder(this, "downloads_channel")
-            .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle(title)
-            .setOngoing(true)
-            .build()
-        startForeground(SERVICE_NOTIF_ID, notif)
-        return START_NOT_STICKY
-    }
+        val itemId = intent?.getStringExtra(UnifiedDownloadHub.EXTRA_ITEM_ID).orEmpty()
+        val title = intent?.getStringExtra(UnifiedDownloadHub.EXTRA_TITLE).orEmpty().ifBlank { "Downloads" }
+        val progress = intent?.getIntExtra(UnifiedDownloadHub.EXTRA_PROGRESS, 0) ?: 0
+        val isPaused = intent?.getBooleanExtra(UnifiedDownloadHub.EXTRA_IS_PAUSED, false) ?: false
 
-    private companion object {
-        private const val SERVICE_NOTIF_ID = 9999
+        val notifId = if (itemId.isNotBlank()) UnifiedDownloadHub.notifIdFor(itemId) else 10_000
+        val notif = UnifiedDownloadHub.buildProgressNotification(
+            context = this,
+            itemId = itemId.ifBlank { "default" },
+            title = title,
+            progress = progress,
+            isPaused = isPaused
+        )
+        startForeground(notifId, notif)
+        return START_NOT_STICKY
     }
 }
 
