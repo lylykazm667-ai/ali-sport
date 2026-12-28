@@ -57,7 +57,7 @@ object UnifiedDownloadHub {
     private val listListeners = ConcurrentHashMap<String, (List<DownloadedMediaItem>) -> Unit>()
 
     private val _states = MutableStateFlow(emptyMap<String, DownloadUiState>())
-    val states: StateFlow> = _states.asStateFlow()
+   val states = _states.asStateFlow()
 
     fun startOrResume(
         context: Context,
