@@ -7364,6 +7364,7 @@ private fun DownloadsScreenContent(
     onPlayDownload: (DownloadedMediaItem) -> Unit,
     onDeleteDownload: (DownloadedMediaItem) -> Unit
 ) {
+ val downloadStates by UnifiedDownloadHub.states.collectAsState()
     Column(
         modifier = Modifier
             .fillMaxSize()
