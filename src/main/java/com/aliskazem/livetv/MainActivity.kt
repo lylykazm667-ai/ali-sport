@@ -7219,43 +7219,49 @@ onSelectCategory = { selectedGamesCategoryId = it },
         }
                                                     6 -> {
             val playDownload: (DownloadedMediaItem) -> Unit = { item ->
-                val localFile = item.localUri
-                    ?.takeIf { it.isNotBlank() }
-                    ?.let { raw ->
-                        val cleaned = raw.removePrefix("file://")
-                        java.io.File(cleaned)
-                    }
-                val hasLocalFile = localFile != null && localFile.exists() && localFile.length() > 0L
-                val targetUrl = when {
-                    hasLocalFile -> android.net.Uri.fromFile(localFile).toString()
-                    item.url.isNotBlank() -> item.url
-                    else -> ""
-                }
-                if (targetUrl.isNotBlank()) {
-                    selectedChannelId = null
-                    selectedServerIndex = 0
-                    isMiniWindow = false
-                    isMediaMiniWindow = false
-                    activeMediaChannel = ChannelItem(
-                        id = item.id,
-                        name = item.title,
-                        url = targetUrl,
-                        backupUrl = if (hasLocalFile) null else item.url.takeIf { it.isNotBlank() && it != targetUrl },
-                        logoAssetName = "",
-                        logoUrl = item.image.ifBlank { null },
-                        badgeText = item.type,
-                        badgeBg = selectedTheme.accent
-                    )
-                    applyScreenOrientationForMode(activity, isLandscapeStream = true)
-                } else {
-                    android.widget.Toast.makeText(
-                        context,
-                        if (isArabic) "الملف غير موجود على الجهاز" else "Local file not found",
-                        android.widget.Toast.LENGTH_SHORT
-                    ).show()
-                }
-            }
+    val rawLocal = item.localUri?.trim().orEmpty()
+    val cleanedPath = rawLocal.removePrefix("file://")
+    val localFile = if (cleanedPath.startsWith("/")) java.io.File(cleanedPath) else null
+    val isLocalM3u8 = cleanedPath.endsWith(".m3u8", ignoreCase = true) ||
+        item.url.contains(".m3u8", ignoreCase = true)
 
+    val hasValidLocalFile = localFile != null &&
+        localFile.exists() &&
+        localFile.isFile &&
+        localFile.length() > 100_000L &&
+        !isLocalM3u8
+
+    val targetUrl = when {
+        hasValidLocalFile -> android.net.Uri.fromFile(localFile!!).toString()
+        item.url.isNotBlank() -> item.url.trim()
+        rawLocal.startsWith("content://") -> rawLocal
+        else -> ""
+    }
+
+    if (targetUrl.isNotBlank()) {
+        selectedChannelId = null
+        selectedServerIndex = 0
+        isMiniWindow = false
+        isMediaMiniWindow = false
+        activeMediaChannel = ChannelItem(
+            id = item.id,
+            name = item.title,
+            url = targetUrl,
+            backupUrl = if (hasValidLocalFile && item.url.isNotBlank()) item.url.trim() else null,
+            logoAssetName = "",
+            logoUrl = item.image.ifBlank { null },
+            badgeText = item.type,
+            badgeBg = selectedTheme.accent
+        )
+        applyScreenOrientationForMode(activity, isLandscapeStream = true)
+    } else {
+        android.widget.Toast.makeText(
+            context,
+            if (isArabic) "الملف غير موجود أو غير مكتمل" else "File missing or incomplete",
+            android.widget.Toast.LENGTH_SHORT
+        ).show()
+    }
+}
             val deleteDownload: (DownloadedMediaItem) -> Unit = { item ->
     UnifiedDownloadHub.deleteDownload(context, item.id, item.localUri)
     downloads = downloads.filterNot { it.id == item.id }
