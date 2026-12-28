@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
@@ -126,7 +127,7 @@ object UnifiedDownloadHub {
                 )
             } catch (ce: CancellationException) {
                 if (cancelledIds.contains(item.id)) {
-                    cleanupPartFile(appCtx, item.id)
+                    cleanupTempArtifacts(appCtx, item.id)
                 }
                 throw ce
             }
@@ -135,7 +136,7 @@ object UnifiedDownloadHub {
 
             when {
                 cancelledIds.contains(item.id) -> {
-                    cleanupPartFile(appCtx, item.id)
+                    cleanupTempArtifacts(appCtx, item.id)
                     removeFromStates(item.id)
                     cancelNotification(appCtx, item.id)
                 }
@@ -149,6 +150,7 @@ object UnifiedDownloadHub {
                     val savedItem = latestList.firstOrNull { it.id == item.id }
                     val validFile = resolveLocalFile(savedItem?.localUri)?.takeIf { isValidMediaFile(it) }
                     if (validFile != null) {
+                        cleanupHlsCacheDir(appCtx, item.id)
                         updateState(item.id, item.title, 100, DownloadStatus.COMPLETED, validFile.absolutePath)
                         notifyListUpdated(item.id, latestList)
                         showCompletedNotification(appCtx, item)
@@ -193,7 +195,7 @@ object UnifiedDownloadHub {
         cancelledIds.add(itemId)
         pausedIds.remove(itemId)
         jobs.remove(itemId)?.cancel()
-        cleanupPartFile(appCtx, itemId)
+        cleanupTempArtifacts(appCtx, itemId)
         removeFromStates(itemId)
         cancelNotification(appCtx, itemId)
 
@@ -233,7 +235,9 @@ object UnifiedDownloadHub {
         val partFile = partFileFor(context, item.id)
 
         val savedOk = if (isHlsPlaylistUrl(trimmedUrl)) {
-            downloadHlsAsMergedFile(
+            downloadHlsResumable(
+                context = context,
+                id = item.id,
                 url = trimmedUrl,
                 targetFile = targetFile,
                 partFile = partFile,
@@ -241,7 +245,7 @@ object UnifiedDownloadHub {
                 onProgress = onProgress
             )
         } else {
-            downloadDirectFile(
+            downloadDirectResumable(
                 url = trimmedUrl,
                 targetFile = targetFile,
                 partFile = partFile,
@@ -251,7 +255,9 @@ object UnifiedDownloadHub {
         }
 
         if (!savedOk) {
-            cleanupPartFile(context, item.id)
+            if (cancelledIds.contains(item.id)) {
+                cleanupTempArtifacts(context, item.id)
+            }
             return@withContext false
         }
 
@@ -263,7 +269,7 @@ object UnifiedDownloadHub {
         true
     }
 
-    private suspend fun downloadDirectFile(
+    private suspend fun downloadDirectResumable(
         url: String,
         targetFile: File,
         partFile: File,
@@ -291,10 +297,11 @@ object UnifiedDownloadHub {
             }
 
             val append = (code == HttpURLConnection.HTTP_PARTIAL && existingBytes > 0L)
+            val effectiveExisting = if (append) existingBytes else 0L
             val contentLen = conn.contentLengthLong.takeIf { it > 0L } ?: -1L
-            val totalBytes = if (append && contentLen > 0L) existingBytes + contentLen else contentLen
+            val totalBytes = if (contentLen > 0L) effectiveExisting + contentLen else -1L
 
-            var downloaded = if (append) existingBytes else 0L
+            var downloaded = effectiveExisting
             var lastPct = if (totalBytes > 0L) {
                 ((downloaded * 100L) / totalBytes).toInt().coerceIn(1, 99)
             } else {
@@ -350,7 +357,9 @@ object UnifiedDownloadHub {
     private fun isHlsPlaylistUrl(url: String): Boolean =
         url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
 
-    private suspend fun downloadHlsAsMergedFile(
+    private suspend fun downloadHlsResumable(
+        context: Context,
+        id: String,
         url: String,
         targetFile: File,
         partFile: File,
@@ -408,32 +417,71 @@ object UnifiedDownloadHub {
 
             if (segments.isEmpty()) return@withContext false
 
-            if (partFile.exists()) partFile.delete()
-            FileOutputStream(partFile, false).use { out ->
-                val buffer = ByteArray(16 * 1024)
-                segments.forEachIndexed { index, segUrl ->
-                    if (shouldStop()) return@withContext false
-                    val conn = openConnection(segUrl, 0L)
-                    try {
-                        if (conn.responseCode !in 200..299) return@withContext false
-                        conn.inputStream.use { input ->
+            val cacheDir = hlsCacheDirFor(context, id).apply { mkdirs() }
+            val segmentFiles = segments.mapIndexed { index, _ ->
+                File(cacheDir, "seg_${index.toString().padStart(5, '0')}.bin")
+            }
+
+            var completedCount = segmentFiles.count { it.exists() && it.length() > 0L }
+            onProgress(((completedCount * 95L) / segments.size).toInt().coerceIn(1, 95))
+
+            segments.forEachIndexed { index, segUrl ->
+                if (shouldStop()) return@withContext false
+                val segFile = segmentFiles[index]
+                if (segFile.exists() && segFile.length() > 0L) {
+                    return@forEachIndexed
+                }
+
+                val tmpSeg = File(cacheDir, "${segFile.name}.tmp")
+                var conn: HttpURLConnection? = null
+                try {
+                    conn = openConnection(segUrl, 0L)
+                    if (conn.responseCode !in 200..299) return@withContext false
+                    conn.inputStream.use { input ->
+                        FileOutputStream(tmpSeg, false).use { out ->
+                            val buffer = ByteArray(16 * 1024)
                             while (true) {
                                 if (shouldStop()) return@withContext false
                                 val read = input.read(buffer)
                                 if (read == -1) break
                                 out.write(buffer, 0, read)
                             }
+                            out.flush()
                         }
-                    } finally {
-                        conn.disconnect()
                     }
-                    val pct = (((index + 1) * 99L) / segments.size).toInt().coerceIn(1, 99)
-                    onProgress(pct)
+                    if (!tmpSeg.exists() || tmpSeg.length() == 0L) return@withContext false
+                    if (segFile.exists()) segFile.delete()
+                    if (!tmpSeg.renameTo(segFile)) return@withContext false
+                } finally {
+                    tmpSeg.delete()
+                    conn?.disconnect()
+                }
+
+                completedCount++
+                val pct = ((completedCount * 95L) / segments.size).toInt().coerceIn(1, 95)
+                onProgress(pct)
+            }
+
+            if (shouldStop()) return@withContext false
+            if (partFile.exists()) partFile.delete()
+
+            FileOutputStream(partFile, false).use { out ->
+                val buffer = ByteArray(16 * 1024)
+                segmentFiles.forEach { segFile ->
+                    if (shouldStop()) return@withContext false
+                    FileInputStream(segFile).use { input ->
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read == -1) break
+                            out.write(buffer, 0, read)
+                        }
+                    }
                 }
                 out.flush()
             }
 
-            if (shouldStop()) return@withContext false
+            onProgress(99)
+
             if (!isValidMediaFile(partFile)) {
                 partFile.delete()
                 return@withContext false
@@ -499,9 +547,18 @@ object UnifiedDownloadHub {
     private fun partFileFor(context: Context, id: String): File =
         File(File(context.filesDir, "offline_media"), "${safeId(id)}.mp4.part")
 
-    private fun cleanupPartFile(context: Context, id: String) {
+    private fun hlsCacheDirFor(context: Context, id: String): File =
+        File(File(context.filesDir, "offline_media"), "${safeId(id)}_hls")
+
+    private fun cleanupHlsCacheDir(context: Context, id: String) {
+        val dir = hlsCacheDirFor(context, id)
+        if (dir.exists()) dir.deleteRecursively()
+    }
+
+    private fun cleanupTempArtifacts(context: Context, id: String) {
         val part = partFileFor(context, id)
         if (part.exists()) part.delete()
+        cleanupHlsCacheDir(context, id)
     }
 
     private fun cleanupTargetFile(context: Context, id: String) {
