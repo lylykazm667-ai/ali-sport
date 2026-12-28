@@ -7226,10 +7226,8 @@ onSelectCategory = { selectedGamesCategoryId = it },
         item.url.contains(".m3u8", ignoreCase = true)
 
     val hasValidLocalFile = localFile != null &&
-        localFile.exists() &&
-        localFile.isFile &&
-        localFile.length() > 100_000L &&
-        !isLocalM3u8
+        !isLocalM3u8 &&
+        UnifiedDownloadHub.isValidMediaFile(localFile)
 
     val targetUrl = when {
         hasValidLocalFile -> android.net.Uri.fromFile(localFile!!).toString()
