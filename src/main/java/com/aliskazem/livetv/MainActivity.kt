@@ -7355,8 +7355,7 @@ private fun normalizeSearchText(text: String): String {
         .replace('\u0624', '\u0648')
         .replace('\u0626', '\u064A')
         .trim()
-}
-@Composable
+}@Composable
 private fun DownloadsScreenContent(
     isArabic: Boolean,
     selectedTheme: AppThemeColor,
@@ -7365,8 +7364,8 @@ private fun DownloadsScreenContent(
     onPlayDownload: (DownloadedMediaItem) -> Unit,
     onDeleteDownload: (DownloadedMediaItem) -> Unit
 ) {
- val context = LocalContext.current
- val downloadStates by UnifiedDownloadHub.states.collectAsState()
+    val context = LocalContext.current
+    val downloadStates by UnifiedDownloadHub.states.collectAsState()
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -7400,7 +7399,6 @@ private fun DownloadsScreenContent(
                     fontSize = 14.sp
                 )
             }
-
             Text(
                 text = if (isArabic) "التنزيلات (${downloads.size})" else "Downloads (${downloads.size})",
                 color = Color.White,
@@ -7426,81 +7424,55 @@ private fun DownloadsScreenContent(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(bottom = 24.dp)
             ) {
-                            items(downloads, key = { it.id }) { item ->
-                val localFile = item.localUri
-                    ?.takeIf { it.isNotBlank() }
-                    ?.let { java.io.File(it.removePrefix("file://")) }
-                val isReady = localFile != null && localFile.exists() && localFile.length() > 0L
-                val liveState = downloadStates[item.id]
-                val progress = liveState?.progress ?: if (isReady) 100 else 0
-                val status = liveState?.status
-                Surface(
+                items(downloads, key = { it.id }) { item ->
+                    val localFile = item.localUri
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { java.io.File(it.removePrefix("file://")) }
+                    val isReady = localFile != null && localFile.exists() && localFile.length() > 0L
+                    val liveState = downloadStates[item.id]
+                    val progress = liveState?.progress ?: if (isReady) 100 else 0
+                    val status = liveState?.status
+
+                    Surface(
                         modifier = Modifier.fillMaxWidth(),
                         color = selectedTheme.panel,
                         shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(1.dp, selectedTheme.border)
                     ) {
-                        Row(
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = item.title,
-                                    color = Color.White,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 14.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Spacer(modifier = Modifier.height(3.dp))
-                                Text(
-                                    text = if (isReady) {
-                                        if (isArabic) "${item.type} • جاهز للتشغيل" else "${item.type} • Ready"
-                                    } else {
-                                        if (isArabic) "${item.type} • قيد التحميل أو غير مكتمل" else "${item.type} • Downloading / Incomplete"
-                                    },
-                                    color = if (isReady) selectedTheme.accent else TextMuted,
-                                    fontSize = 12.sp
-                                )
-                            }
-if (status == DownloadStatus.RUNNING || status == DownloadStatus.PAUSED || status == DownloadStatus.QUEUED || !isReady) {
-    Spacer(modifier = Modifier.height(6.dp))
-    Text(
-        text = if (isArabic) "التقدم: $progress%" else "Progress: $progress%",
-        style = MaterialTheme.typography.labelSmall,
-        color = TextMuted
-    )
-    LinearProgressIndicator(
-        progress = { (progress.coerceIn(0, 100)) / 100f },
-        modifier = Modifier.fillMaxWidth()
-    )
-}
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
-                        onClick = { onPlayDownload(item) },
-                        colors = ButtonDefaults.buttonColors(containerColor = selectedTheme.accent),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                    ) {
-                        Text(
-                            text = if (isArabic) "تشغيل" else "Play",
-                            color = Color.White,
-                            fontSize = 12.sp
-                        )
-                    }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = item.title,
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 14.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Spacer(modifier = Modifier.height(3.dp))
+                                    Text(
+                                        text = if (isReady) {
+                                            if (isArabic) "${item.type} • جاهز للتشغيل" else "${item.type} • Ready"
+                                        } else {
+                                            if (isArabic) "${item.type} • قيد التحميل أو غير مكتمل" else "${item.type} • Downloading"
+                                        },
+                                        color = if (isReady) selectedTheme.accent else TextMuted,
+                                        fontSize = 12.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
 
-                    if (status == DownloadStatus.RUNNING || status == DownloadStatus.QUEUED) {
-                        TextButton(onClick = { UnifiedDownloadHub.togglePause(context, item.id) }) {
-                            Text(if (isArabic) "إيقاف مؤقت" else "Pause", fontSize = 12.sp)
-                        }
-                    } else if (status == DownloadStatus.PAUSED || status == DownloadStatus.FAILED || !isReady) {
-                        TextButton(onClick = { UnifiedDownloadHub.startOrResume(context, item, autoResume = false) }) {
-                            Text(if (isArabic) "استئناف" else "Resume", fontSize = 12.sp)
-                        }
-                    }
                                 IconButton(onClick = { onDeleteDownload(item) }) {
                                     Icon(
                                         imageVector = Icons.Default.Close,
@@ -7509,13 +7481,72 @@ if (status == DownloadStatus.RUNNING || status == DownloadStatus.PAUSED || statu
                                     )
                                 }
                             }
+
+                            if (status == DownloadStatus.RUNNING || status == DownloadStatus.PAUSED || status == DownloadStatus.QUEUED || !isReady) {
+                                Text(
+                                    text = if (isArabic) "التقدم: $progress%" else "Progress: $progress%",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = TextMuted
+                                )
+                                LinearProgressIndicator(
+                                    progress = { (progress.coerceIn(0, 100)) / 100f },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Button(
+                                    onClick = { onPlayDownload(item) },
+                                    colors = ButtonDefaults.buttonColors(containerColor = selectedTheme.accent),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
+                                    Text(
+                                        text = if (isArabic) "تشغيل" else "Play",
+                                        color = Color.White,
+                                        fontSize = 12.sp
+                                    )
+                                }
+
+                                if (status == DownloadStatus.RUNNING || status == DownloadStatus.QUEUED) {
+                                    TextButton(
+                                        onClick = { UnifiedDownloadHub.togglePause(context, item.id) },
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                    ) {
+                                        Text(if (isArabic) "إيقاف مؤقت" else "Pause", fontSize = 12.sp)
+                                    }
+                                } else if (status == DownloadStatus.PAUSED || status == DownloadStatus.FAILED || !isReady) {
+                                    TextButton(
+                                        onClick = { UnifiedDownloadHub.startOrResume(context, item, autoResume = false) },
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                    ) {
+                                        Text(if (isArabic) "استئناف" else "Resume", fontSize = 12.sp)
+                                    }
+                                }
+
+                                if (status == DownloadStatus.RUNNING || status == DownloadStatus.QUEUED || status == DownloadStatus.PAUSED || status == DownloadStatus.FAILED) {
+                                    TextButton(
+                                        onClick = { UnifiedDownloadHub.cancel(context, item.id) },
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                    ) {
+                                        Text(
+                                            text = if (isArabic) "إلغاء" else "Cancel",
+                                            color = LiveRed,
+                                            fontSize = 12.sp
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
         }
     }
-}
+}            
 @Composable
     private fun SettingsTabContent(
         isArabic: Boolean,
