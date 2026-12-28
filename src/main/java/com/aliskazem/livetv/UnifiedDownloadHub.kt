@@ -16,7 +16,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -57,7 +56,7 @@ object UnifiedDownloadHub {
     private val listListeners = ConcurrentHashMap<String, (List<DownloadedMediaItem>) -> Unit>()
 
     private val _states = MutableStateFlow(emptyMap<String, DownloadUiState>())
-    val states: StateFlow> = _states.asStateFlow()
+    val states = _states.asStateFlow()
 
     fun startOrResume(
         context: Context,
