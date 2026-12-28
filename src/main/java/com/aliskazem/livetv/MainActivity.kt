@@ -6559,19 +6559,32 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
     }
 
         LaunchedEffect(activeStreamUrl, reloadNonce) {
-    if (!activeStreamUrl.isNullOrBlank()) {
-        val customSource = buildCustomMediaSourceForNewFormats(
-            context = context,
-            streamUrl = activeStreamUrl,
-            baseHttpFactory = httpDataSourceFactory,
-            remoteExtraPatterns = remoteConfig.extraStreamPatterns,
-            remoteReferer = remoteConfig.customStreamReferer,
-            remoteOrigin = remoteConfig.customStreamOrigin
-        )
-        if (customSource != null) {
-            sharedExoPlayer.setMediaSource(customSource)
+        if (!activeStreamUrl.isNullOrBlank()) {
+        val isLocalFile = activeStreamUrl.startsWith("file://", ignoreCase = true) ||
+            activeStreamUrl.startsWith("content://", ignoreCase = true) ||
+            activeStreamUrl.startsWith("/", ignoreCase = true)
+
+        if (isLocalFile) {
+            val localUri = if (activeStreamUrl.startsWith("/")) {
+                android.net.Uri.fromFile(java.io.File(activeStreamUrl))
+            } else {
+                android.net.Uri.parse(activeStreamUrl)
+            }
+            sharedExoPlayer.setMediaItem(androidx.media3.common.MediaItem.fromUri(localUri))
         } else {
-            sharedExoPlayer.setMediaItem(MediaItem.fromUri(activeStreamUrl))
+            val customSource = buildCustomMediaSourceForNewFormats(
+                context = context,
+                streamUrl = activeStreamUrl,
+                baseHttpFactory = httpDataSourceFactory,
+                remoteExtraPatterns = remoteConfig.extraStreamPatterns,
+                remoteReferer = remoteConfig.customStreamReferer,
+                remoteOrigin = remoteConfig.customStreamOrigin
+            )
+            if (customSource != null) {
+                sharedExoPlayer.setMediaSource(customSource)
+            } else {
+                sharedExoPlayer.setMediaItem(androidx.media3.common.MediaItem.fromUri(activeStreamUrl))
+            }
         }
         sharedExoPlayer.volume = if (isMuted) 0f else 1f
         sharedExoPlayer.prepare()
