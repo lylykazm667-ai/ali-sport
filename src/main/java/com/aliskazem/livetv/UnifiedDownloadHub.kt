@@ -48,6 +48,7 @@ data class DownloadUiState(
 object UnifiedDownloadHub {
     private const val CHANNEL_ID = "downloads_channel"
     private const val MIN_VALID_MEDIA_BYTES = 1024L
+    private const val HTTP_RANGE_NOT_SATISFIABLE = 416
     const val ACTION_TOGGLE_PAUSE = "ACTION_TOGGLE_PAUSE"
     const val ACTION_CANCEL = "ACTION_CANCEL"
     const val EXTRA_ITEM_ID = "extra_item_id"
@@ -275,7 +276,7 @@ object UnifiedDownloadHub {
         try {
             conn = openConnection(url, existingBytes)
             var code = conn.responseCode
-            if (code == HttpURLConnection.HTTP_REQ_RANGE_NOT_SATISFIABLE && existingBytes > 0L) {
+            if (code == HTTP_RANGE_NOT_SATISFIABLE && existingBytes > 0L) {
                 partFile.delete()
                 conn.disconnect()
                 conn = openConnection(url, 0L)
