@@ -4689,18 +4689,20 @@ private class MediaOverlayPipManager(
     layoutParams = params
 
                 view.post {
-                overlayPlayerView?.let { pv ->
-                    pv.setKeepContentOnPlayerReset(true)
-                    if (pv.player !== exoPlayer) {
-                        pv.player = exoPlayer
-                    }
-                }
-                exoPlayer.playWhenReady = true
-                if (exoPlayer.playbackState == Player.STATE_IDLE && exoPlayer.currentMediaItem != null) {
-                    exoPlayer.prepare()
-                }
-                exoPlayer.play()
+    if (overlayView === view) {
+        overlayPlayerView?.let { pv ->
+            pv.setKeepContentOnPlayerReset(true)
+            if (pv.player !== exoPlayer) {
+                pv.player = exoPlayer
             }
+        }
+        exoPlayer.playWhenReady = true
+        if (exoPlayer.playbackState == Player.STATE_IDLE && exoPlayer.currentMediaItem != null) {
+            exoPlayer.prepare()
+        }
+        exoPlayer.play()
+    }
+}
 } catch (_: Exception) {
             }
     }
