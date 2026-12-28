@@ -7365,6 +7365,7 @@ private fun DownloadsScreenContent(
     onPlayDownload: (DownloadedMediaItem) -> Unit,
     onDeleteDownload: (DownloadedMediaItem) -> Unit
 ) {
+ val context = LocalContext.current
  val downloadStates by UnifiedDownloadHub.states.collectAsState()
     Column(
         modifier = Modifier
