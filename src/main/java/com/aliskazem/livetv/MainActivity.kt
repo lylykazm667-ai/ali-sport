@@ -6365,8 +6365,8 @@ fun AliKazemSportApp(
     }
 
     val updateConfig by produceState<RemoteUpdateConfig?>(initialValue = null) {
-        value = fetchRemoteConfig(REMOTE_UPDATE_URL)
-    }
+    value = null
+}
 val currentVersionCode = remember(context) {
     try {
         val pInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
