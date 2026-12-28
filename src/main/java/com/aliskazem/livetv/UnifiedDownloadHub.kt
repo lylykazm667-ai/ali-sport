@@ -8,10 +8,12 @@ import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -45,6 +47,7 @@ data class DownloadUiState(
 
 object UnifiedDownloadHub {
     private const val CHANNEL_ID = "downloads_channel"
+    private const val MIN_VALID_MEDIA_BYTES = 1024L
     const val ACTION_TOGGLE_PAUSE = "ACTION_TOGGLE_PAUSE"
     const val ACTION_CANCEL = "ACTION_CANCEL"
     const val EXTRA_ITEM_ID = "extra_item_id"
@@ -53,6 +56,7 @@ object UnifiedDownloadHub {
     const val EXTRA_IS_PAUSED = "extra_is_paused"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val jobs = ConcurrentHashMap<String, Job>()
     private val pausedIds = ConcurrentHashMap.newKeySet<String>()
     private val cancelledIds = ConcurrentHashMap.newKeySet<String>()
@@ -72,14 +76,14 @@ object UnifiedDownloadHub {
             listListeners[item.id] = onListUpdated
         }
 
-        val existingPath = item.localUri
-        if (!existingPath.isNullOrBlank() && File(existingPath).exists()) {
+        val existingFile = resolveLocalFile(item.localUri)
+        if (existingFile != null && isValidMediaFile(existingFile)) {
             updateState(
                 id = item.id,
                 title = item.title,
                 progress = 100,
                 status = DownloadStatus.COMPLETED,
-                localUri = existingPath
+                localUri = existingFile.absolutePath
             )
             return
         }
@@ -109,15 +113,22 @@ object UnifiedDownloadHub {
         pushNotification(appCtx, item, progress = initialProgress, isPaused = false)
 
         val job = scope.launch {
-            val ok = runEngine(
-                context = appCtx,
-                item = item,
-                shouldStop = { pausedIds.contains(item.id) || cancelledIds.contains(item.id) },
-                onProgress = { pct ->
-                    updateState(item.id, item.title, pct, DownloadStatus.RUNNING, null)
-                    pushNotification(appCtx, item, progress = pct, isPaused = false)
+            val ok = try {
+                runEngine(
+                    context = appCtx,
+                    item = item,
+                    shouldStop = { pausedIds.contains(item.id) || cancelledIds.contains(item.id) },
+                    onProgress = { pct ->
+                        updateState(item.id, item.title, pct, DownloadStatus.RUNNING, null)
+                        pushNotification(appCtx, item, progress = pct, isPaused = false)
+                    }
+                )
+            } catch (ce: CancellationException) {
+                if (cancelledIds.contains(item.id)) {
+                    cleanupPartFile(appCtx, item.id)
                 }
-            )
+                throw ce
+            }
 
             jobs.remove(item.id)
 
@@ -135,10 +146,16 @@ object UnifiedDownloadHub {
                 ok -> {
                     val latestList = AppSettingsStore.loadDownloads(appCtx)
                     val savedItem = latestList.firstOrNull { it.id == item.id }
-                    val localPath = savedItem?.localUri
-                    updateState(item.id, item.title, 100, DownloadStatus.COMPLETED, localPath)
-                    notifyListUpdated(item.id, latestList)
-                    showCompletedNotification(appCtx, item)
+                    val validFile = resolveLocalFile(savedItem?.localUri)?.takeIf { isValidMediaFile(it) }
+                    if (validFile != null) {
+                        updateState(item.id, item.title, 100, DownloadStatus.COMPLETED, validFile.absolutePath)
+                        notifyListUpdated(item.id, latestList)
+                        showCompletedNotification(appCtx, item)
+                    } else {
+                        cleanupTargetFile(appCtx, item.id)
+                        updateState(item.id, item.title, 0, DownloadStatus.FAILED, null)
+                        pushNotification(appCtx, item, progress = 0, isPaused = true)
+                    }
                 }
                 else -> {
                     val curPct = _states.value[item.id]?.progress ?: 0
@@ -190,12 +207,9 @@ object UnifiedDownloadHub {
 
     fun deleteDownload(context: Context, id: String, localUri: String?) {
         cancel(context, id)
-        localUri?.let { uriString ->
-            runCatching {
-                val path = android.net.Uri.parse(uriString).path ?: uriString
-                val file = File(path)
-                if (file.exists()) file.delete()
-            }
+        cleanupTargetFile(context.applicationContext, id)
+        resolveLocalFile(localUri)?.let { file ->
+            runCatching { if (file.exists()) file.delete() }
         }
     }
 
@@ -205,26 +219,48 @@ object UnifiedDownloadHub {
         shouldStop: () -> Boolean,
         onProgress: (Int) -> Unit
     ): Boolean = withContext(Dispatchers.IO) {
-        if (item.url.isBlank()) return@withContext false
+        val trimmedUrl = item.url.trim()
+        if (trimmedUrl.isBlank() || (!trimmedUrl.startsWith("http://", true) && !trimmedUrl.startsWith("https://", true))) {
+            return@withContext false
+        }
 
-        File(context.filesDir, "offline_media").mkdirs()
+        val dir = File(context.filesDir, "offline_media").apply { mkdirs() }
         val targetFile = targetFileFor(context, item.id)
         val partFile = partFileFor(context, item.id)
 
         val existingBytes = if (partFile.exists()) partFile.length() else 0L
-        val conn = (URL(item.url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 15_000
-            readTimeout = 30_000
-            instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "Mozilla/5.0")
-            if (existingBytes > 0L) {
-                setRequestProperty("Range", "bytes=$existingBytes-")
-            }
-        }
+        var conn: HttpURLConnection? = null
 
         try {
-            val code = conn.responseCode
+            conn = (URL(trimmedUrl).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 15_000
+                readTimeout = 30_000
+                instanceFollowRedirects = true
+                setRequestProperty("User-Agent", "Mozilla/5.0")
+                if (existingBytes > 0L) {
+                    setRequestProperty("Range", "bytes=$existingBytes-")
+                }
+            }
+
+            var code = conn.responseCode
+            if (code == HttpURLConnection.HTTP_REQ_RANGE_NOT_SATISFIABLE && existingBytes > 0L) {
+                partFile.delete()
+                conn.disconnect()
+                conn = (URL(trimmedUrl).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15_000
+                    readTimeout = 30_000
+                    instanceFollowRedirects = true
+                    setRequestProperty("User-Agent", "Mozilla/5.0")
+                }
+                code = conn.responseCode
+            }
+
             if (code !in 200..299) return@withContext false
+
+            val contentType = conn.contentType?.lowercase().orEmpty()
+            if (contentType.contains("text/html") || contentType.contains("application/xhtml")) {
+                return@withContext false
+            }
 
             val append = (code == HttpURLConnection.HTTP_PARTIAL && existingBytes > 0L)
             val contentLen = conn.contentLengthLong.takeIf { it > 0L } ?: -1L
@@ -263,8 +299,16 @@ object UnifiedDownloadHub {
             }
 
             if (shouldStop()) return@withContext false
+            if (!isValidMediaFile(partFile)) {
+                partFile.delete()
+                return@withContext false
+            }
+
             if (targetFile.exists()) targetFile.delete()
-            if (!partFile.renameTo(targetFile)) return@withContext false
+            if (!partFile.renameTo(targetFile) || !isValidMediaFile(targetFile)) {
+                targetFile.delete()
+                return@withContext false
+            }
 
             val current = AppSettingsStore.loadDownloads(context)
             val updatedEntry = (current.firstOrNull { it.id == item.id } ?: item)
@@ -272,11 +316,30 @@ object UnifiedDownloadHub {
             val newList = listOf(updatedEntry) + current.filterNot { it.id == item.id }
             AppSettingsStore.saveDownloads(context, newList)
             true
+        } catch (ce: CancellationException) {
+            throw ce
         } catch (_: Exception) {
             false
         } finally {
-            conn.disconnect()
+            conn?.disconnect()
         }
+    }
+
+    private fun isValidMediaFile(file: File): Boolean =
+        file.exists() && file.isFile && file.length() >= MIN_VALID_MEDIA_BYTES
+
+    private fun resolveLocalFile(uriOrPath: String?): File? {
+        if (uriOrPath.isNullOrBlank()) return null
+        return runCatching {
+            val path = if (uriOrPath.startsWith("file://", ignoreCase = true)) {
+                Uri.parse(uriOrPath).path
+            } else if (!uriOrPath.contains("://")) {
+                uriOrPath
+            } else {
+                null
+            }
+            path?.let(::File)
+        }.getOrNull()
     }
 
     private fun safeId(id: String): String = id.replace(Regex("[^A-Za-z0-9_-]"), "_")
@@ -290,6 +353,11 @@ object UnifiedDownloadHub {
     private fun cleanupPartFile(context: Context, id: String) {
         val part = partFileFor(context, id)
         if (part.exists()) part.delete()
+    }
+
+    private fun cleanupTargetFile(context: Context, id: String) {
+        val target = targetFileFor(context, id)
+        if (target.exists()) target.delete()
     }
 
     private fun updateState(
@@ -312,7 +380,7 @@ object UnifiedDownloadHub {
 
     private fun notifyListUpdated(id: String, list: List<DownloadedMediaItem>) {
         listListeners[id]?.let { cb ->
-            CoroutineScope(Dispatchers.Main).launch { cb(list) }
+            mainScope.launch { cb(list) }
         }
     }
 
