@@ -6343,13 +6343,29 @@ fun AliKazemSportApp(
         )
     }
 
-    LaunchedEffect(Unit) {
+        LaunchedEffect(Unit) {
         remoteConfig = fetchRemoteConfig(context, REMOTE_CHANNELS_JSON_URL, remoteConfig.categories)
     }
-    val updateConfig by produceState<RemoteUpdateConfig?>(initialValue = null) {
-    value = fetchRemoteUpdateConfig(REMOTE_UPDATE_URL)
-}
 
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { }
+
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    val updateConfig by produceState<RemoteUpdateConfig?>(initialValue = null) {
+        value = fetchRemoteConfig(REMOTE_UPDATE_URL)
+    }
 val currentVersionCode = remember(context) {
     try {
         val pInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
