@@ -1,4 +1,4 @@
-package com.example.yourapp
+package com.aliskazem.livetv
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -90,14 +90,15 @@ object UnifiedDownloadHub {
         ensureChannel(appCtx)
         startForegroundHubService(appCtx, item.title)
 
+        val initialProgress = _states.value[item.id]?.progress ?: 0
         updateState(
             id = item.id,
             title = item.title,
-            progress = _states.value[item.id]?.progress ?: 0,
+            progress = initialProgress,
             status = DownloadStatus.RUNNING,
             localUri = null
         )
-        pushNotification(appCtx, item, progress = _states.value[item.id]?.progress ?: 0, isPaused = false)
+        pushNotification(appCtx, item, progress = initialProgress, isPaused = false)
 
         val job = scope.launch {
             val ok = runEngine(
@@ -187,7 +188,7 @@ object UnifiedDownloadHub {
     ): Boolean = withContext(Dispatchers.IO) {
         if (item.url.isBlank()) return@withContext false
 
-        val dir = File(context.filesDir, "offline_media").apply { mkdirs() }
+        File(context.filesDir, "offline_media").mkdirs()
         val targetFile = targetFileFor(context, item.id)
         val partFile = partFileFor(context, item.id)
 
