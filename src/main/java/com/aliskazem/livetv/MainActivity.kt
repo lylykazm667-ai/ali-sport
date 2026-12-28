@@ -10122,7 +10122,8 @@ private fun FullScreenStreamPlayer(
     onReload: () -> Unit,
     onEnterMiniWindow: () -> Unit,
     onSelectServer: (Int) -> Unit,
-    onBackToChannels: () -> Unit
+    onBackToChannels: () -> Unit,
+    onFallbackToOnline: (() -> Unit)? = null
 ) {
     var controlsVisible by remember { mutableStateOf(true) }
     var isBuffering by remember { mutableStateOf(true) }
