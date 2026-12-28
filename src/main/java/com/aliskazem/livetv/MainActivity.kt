@@ -6578,27 +6578,50 @@ LaunchedEffect(activeStreamUrl, reloadNonce) {
             currentUrl.startsWith("/", ignoreCase = true)
 
         if (isLocalFile) {
-            val localUri = when {
-                currentUrl.startsWith("content://", ignoreCase = true) -> android.net.Uri.parse(currentUrl)
-                currentUrl.startsWith("file://", ignoreCase = true) -> android.net.Uri.parse(currentUrl)
-                                else -> {
-                    val file = java.io.File(currentUrl)
-                    if (!file.exists() || !file.isFile || file.length() <= 0L) {
-                        sharedExoPlayer.stop()
-                        val fallbackUrl = activeMediaChannel?.backupUrl?.trim().orEmpty()
-                        if (fallbackUrl.isNotBlank() && fallbackUrl != currentUrl) {
-                            activeMediaChannel = activeMediaChannel?.copy(
-                                url = fallbackUrl,
-                                backupUrl = null
-                            )
-                            reloadNonce++
-                        }
-                        return@LaunchedEffect
-                    }
-                    android.net.Uri.fromFile(file)
+    val localUri = when {
+        currentUrl.startsWith("content://", ignoreCase = true) -> android.net.Uri.parse(currentUrl)
+        currentUrl.startsWith("file://", ignoreCase = true) -> android.net.Uri.parse(currentUrl)
+        else -> {
+            val file = java.io.File(currentUrl)
+            if (!file.exists() || !file.isFile || file.length() <= 0L) {
+                sharedExoPlayer.stop()
+                val fallbackUrl = activeMediaChannel?.backupUrl?.trim().orEmpty()
+                if (fallbackUrl.isNotBlank() && fallbackUrl != currentUrl) {
+                    activeMediaChannel = activeMediaChannel?.copy(
+                        url = fallbackUrl,
+                        backupUrl = null
+                    )
+                    reloadNonce++
                 }
+                return@LaunchedEffect
             }
-            sharedExoPlayer.setMediaItem(androidx.media3.common.MediaItem.fromUri(localUri))
+            android.net.Uri.fromFile(file)
+        }
+    }
+
+    val isLocalHls = currentUrl.substringBefore("?").endsWith(".m3u8", ignoreCase = true)
+    val localMediaItem = MediaItem.Builder()
+        .setUri(localUri)
+        .apply {
+            if (isLocalHls) {
+                setMimeType(MimeTypes.APPLICATION_M3U8)
+            }
+        }
+        .build()
+
+    val localDataSourceFactory = androidx.media3.datasource.DefaultDataSource.Factory(context)
+    val localSource = if (isLocalHls) {
+        HlsMediaSource.Factory(localDataSourceFactory)
+            .setAllowChunklessPreparation(true)
+            .createMediaSource(localMediaItem)
+    } else {
+        DefaultMediaSourceFactory(context)
+            .setDataSourceFactory(localDataSourceFactory)
+            .createMediaSource(localMediaItem)
+    }
+
+    sharedExoPlayer.setMediaSource(localSource)
+}
         } else {
             val customSource = buildCustomMediaSourceForNewFormats(
                 context = context,
