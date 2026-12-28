@@ -8,6 +8,8 @@ import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
@@ -60,6 +62,9 @@ object UnifiedDownloadHub {
 
     private val _states = MutableStateFlow(emptyMap<String, DownloadUiState>())
     val states = _states.asStateFlow()
+
+    @Volatile
+    private var cachedBrandIcon: Bitmap? = null
 
     fun startOrResume(
         context: Context,
@@ -331,6 +336,24 @@ object UnifiedDownloadHub {
         }
     }
 
+    private fun loadBrandBitmap(context: Context): Bitmap? {
+        cachedBrandIcon?.let { return it }
+        return runCatching {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeResource(context.resources, R.drawable.img_1793667103213, bounds)
+
+            val maxDim = 256
+            var sample = 1
+            while ((bounds.outWidth / sample) > maxDim || (bounds.outHeight / sample) > maxDim) {
+                sample *= 2
+            }
+
+            val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+            BitmapFactory.decodeResource(context.resources, R.drawable.img_1793667103213, opts)
+                ?.also { cachedBrandIcon = it }
+        }.getOrNull()
+    }
+
     private fun startForegroundHubService(
         context: Context,
         itemId: String,
@@ -363,6 +386,7 @@ object UnifiedDownloadHub {
         ensureChannel(context)
         val isAr = AppSettingsStore.isArabic(context)
         val notifId = notifIdFor(itemId)
+        val brandIcon = loadBrandBitmap(context)
 
         val toggleIntent = Intent(context, DownloadActionReceiver::class.java).apply {
             action = ACTION_TOGGLE_PAUSE
@@ -394,6 +418,7 @@ object UnifiedDownloadHub {
 
         return NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setLargeIcon(brandIcon)
             .setContentTitle(title)
             .setContentText(statusText)
             .setProgress(100, progress, progress <= 0 && !isPaused)
@@ -430,6 +455,7 @@ object UnifiedDownloadHub {
         val isAr = AppSettingsStore.isArabic(context)
         val notif = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setLargeIcon(loadBrandBitmap(context))
             .setContentTitle(item.title)
             .setContentText(if (isAr) "اكتمل التنزيل" else "Download complete")
             .setProgress(0, 0, false)
