@@ -56,7 +56,7 @@ object UnifiedDownloadHub {
     private val cancelledIds = ConcurrentHashMap.newKeySet<String>()
     private val listListeners = ConcurrentHashMap<String, (List<DownloadedMediaItem>) -> Unit>()
 
-    private val _states = MutableStateFlow>(emptyMap())
+    private val _states = MutableStateFlow(emptyMap<String, DownloadUiState>())
     val states: StateFlow> = _states.asStateFlow()
 
     fun startOrResume(
@@ -70,7 +70,6 @@ object UnifiedDownloadHub {
             listListeners[item.id] = onListUpdated
         }
 
-        // إذا كان الملف مكتملاً مسبقاً فلا نعيد تنزيله
         val existingPath = item.localUri
         if (!existingPath.isNullOrBlank() && File(existingPath).exists()) {
             updateState(
@@ -149,7 +148,7 @@ object UnifiedDownloadHub {
 
     fun togglePause(context: Context, itemId: String) {
         val appCtx = context.applicationContext
-        val current = _states.value[itemId] ?: return
+        val current: DownloadUiState = _states.value[itemId] ?: return
         val savedItem = AppSettingsStore.loadDownloads(appCtx).firstOrNull { it.id == itemId } ?: return
 
         if (current.status == DownloadStatus.RUNNING || current.status == DownloadStatus.QUEUED) {
@@ -422,8 +421,12 @@ class DownloadForegroundService : Service() {
             .setContentTitle(title)
             .setOngoing(true)
             .build()
-        startForeground(9999, notif)
+        startForeground(SERVICE_NOTIF_ID, notif)
         return START_NOT_STICKY
+    }
+
+    private companion object {
+        private const val SERVICE_NOTIF_ID = 9999
     }
 }
 
