@@ -5516,8 +5516,9 @@ private fun StandardMediaPlayerOverlay(
     title: String,
     exoPlayer: androidx.media3.exoplayer.ExoPlayer,
     onBack: () -> Unit,
-        modifier: Modifier = Modifier,
-    onEnterPip: (() -> Unit)? = null
+    modifier: Modifier = Modifier,
+    onEnterPip: (() -> Unit)? = null,
+    onFallbackToOnline: (() -> Unit)? = null
 ) {
     var showControls by remember { mutableStateOf(true) }
     var isPlaying by remember { mutableStateOf(exoPlayer.isPlaying) }
