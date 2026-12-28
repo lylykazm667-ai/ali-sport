@@ -6559,38 +6559,46 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
     }
 
         LaunchedEffect(activeStreamUrl, reloadNonce) {
-        if (!activeStreamUrl.isNullOrBlank()) {
-        val isLocalFile = activeStreamUrl.startsWith("file://", ignoreCase = true) ||
-            activeStreamUrl.startsWith("content://", ignoreCase = true) ||
-            activeStreamUrl.startsWith("/", ignoreCase = true)
+    val currentUrl = activeStreamUrl
+    if (!currentUrl.isNullOrBlank()) {
+        val isLocalFile = currentUrl.startsWith("file://", ignoreCase = true) ||
+            currentUrl.startsWith("content://", ignoreCase = true) ||
+            currentUrl.startsWith("/", ignoreCase = true)
 
         if (isLocalFile) {
-            val localUri = if (activeStreamUrl.startsWith("/")) {
-                android.net.Uri.fromFile(java.io.File(activeStreamUrl))
-            } else {
-                android.net.Uri.parse(activeStreamUrl)
+            val localUri = when {
+                currentUrl.startsWith("content://", ignoreCase = true) -> android.net.Uri.parse(currentUrl)
+                currentUrl.startsWith("file://", ignoreCase = true) -> android.net.Uri.parse(currentUrl)
+                else -> {
+                    val file = java.io.File(currentUrl)
+                    if (!file.exists() || file.length() <= 0L) {
+                        shareExoPlayer.stop()
+                        return@LaunchedEffect
+                    }
+                    android.net.Uri.fromFile(file)
+                }
             }
-            sharedExoPlayer.setMediaItem(androidx.media3.common.MediaItem.fromUri(localUri))
+            shareExoPlayer.setMediaItem(androidx.media3.common.MediaItem.fromUri(localUri))
         } else {
             val customSource = buildCustomMediaSourceForNewFormats(
                 context = context,
-                streamUrl = activeStreamUrl,
+                streamUrl = currentUrl,
                 baseHttpFactory = httpDataSourceFactory,
                 remoteExtraPatterns = remoteConfig.extraStreamPatterns,
                 remoteReferer = remoteConfig.customStreamReferer,
                 remoteOrigin = remoteConfig.customStreamOrigin
             )
             if (customSource != null) {
-                sharedExoPlayer.setMediaSource(customSource)
+                shareExoPlayer.setMediaSource(customSource)
             } else {
-                sharedExoPlayer.setMediaItem(androidx.media3.common.MediaItem.fromUri(activeStreamUrl))
+                shareExoPlayer.setMediaItem(androidx.media3.common.MediaItem.fromUri(currentUrl))
             }
         }
-        sharedExoPlayer.volume = if (isMuted) 0f else 1f
-        sharedExoPlayer.prepare()
-        sharedExoPlayer.playWhenReady = true
+        shareExoPlayer.volume = if (isMuted) 0f else 1f
+        shareExoPlayer.prepare()
+        shareExoPlayer.playWhenReady = true
     } else {
-        sharedExoPlayer.stop()
+        shareExoPlayer.stop()
     }
 }
     DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUrl) {
