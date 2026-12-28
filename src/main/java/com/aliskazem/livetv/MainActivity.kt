@@ -6598,9 +6598,13 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
 
         val listener = object : Player.Listener {
                         override fun onPlayerError(error: PlaybackException) {
-                val url = activeStreamUrl ?: return
+    val url = activeStreamUrl ?: return
+    val isLocalFile = url.startsWith("file://", ignoreCase = true) ||
+        url.startsWith("content://", ignoreCase = true) ||
+        url.startsWith("/", ignoreCase = true)
+    if (isLocalFile) return
 
-                if (sameServerRetryCount < 1) {
+    if (sameServerRetryCount < 1) {
                     sameServerRetryCount++
                     val retrySource = buildCustomMediaSourceForNewFormats(
                         context = context,
