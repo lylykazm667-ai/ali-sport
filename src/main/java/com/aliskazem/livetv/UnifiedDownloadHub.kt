@@ -69,7 +69,7 @@ object UnifiedDownloadHub {
     private val cancelledIds = ConcurrentHashMap.newKeySet<String>()
     private val listListeners = ConcurrentHashMap<String, (List<DownloadedMediaItem>) -> Unit>()
 
-    private val _states = MutableStateFlow>(emptyMap())
+    private val _states = MutableStateFlow(emptyMap<String, DownloadUiState>())
     val states = _states.asStateFlow()
 
     fun startOrResume(
@@ -83,9 +83,10 @@ object UnifiedDownloadHub {
             listListeners[item.id] = onListUpdated
         }
 
-        val existingFile = resolveLocalFile(item.localUri) ?: targetFileFor(appCtx, item.id).takeIf { it.exists() }
+        val existingFile = resolveLocalFile(item.localUri)
+            ?: targetFileFor(appCtx, item.id).takeIf { it.exists() }
         if (existingFile != null && isValidMediaFile(existingFile)) {
-            syncCompletedItemInStore(appCtx, item, existingFile)
+            val updatedList = syncCompletedItemInStore(appCtx, item, existingFile)
             updateState(
                 id = item.id,
                 title = item.title,
@@ -93,6 +94,7 @@ object UnifiedDownloadHub {
                 status = DownloadStatus.COMPLETED,
                 localUri = existingFile.absolutePath
             )
+            notifyListUpdated(item.id, updatedList)
             return
         }
 
@@ -200,7 +202,7 @@ object UnifiedDownloadHub {
 
     fun togglePause(context: Context, itemId: String) {
         val appCtx = context.applicationContext
-        val current = _states.value[itemId] ?: return
+        val current: DownloadUiState = _states.value[itemId] ?: return
         val savedItem = AppSettingsStore.loadDownloads(appCtx).firstOrNull { it.id == itemId } ?: return
 
         when (current.status) {
@@ -260,7 +262,11 @@ object UnifiedDownloadHub {
             downloadId = -1L
         )
         val newList = listOf(updatedEntry) + current.filterNot { it.id == item.id }
-        if (base.localUri != validFile.absolutePath || base.downloadId != -1L || current.none { it.id == item.id }) {
+        if (
+            base.localUri != validFile.absolutePath ||
+            base.downloadId != -1L ||
+            current.none { it.id == item.id }
+        ) {
             AppSettingsStore.saveDownloads(context, newList)
         }
         return newList
