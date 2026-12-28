@@ -1112,21 +1112,32 @@ object AppSettingsStore {
     val targetUrl = item.url.ifBlank { item.episodes.firstOrNull()?.url.orEmpty() }
     if (targetUrl.isBlank()) return
 
+    val existing = currentDownloads.firstOrNull {
+        it.id == item.id || (it.url.isNotBlank() && it.url == targetUrl)
+    }
+
     val mediaItem = DownloadedMediaItem(
-        id = item.id.ifBlank { "${typeLabel}_${item.title.hashCode()}" },
+        id = existing?.id ?: item.id.ifBlank { "${typeLabel}_${item.title.hashCode()}" },
         title = item.title.ifBlank { item.subtitle.ifBlank { typeLabel } },
         type = typeLabel,
         url = targetUrl,
-        image = item.image
+        image = item.image,
+        downloadId = existing?.downloadId ?: -1L,
+        localUri = existing?.localUri
     )
+
+    val mergedList = listOf(mediaItem) + currentDownloads.filterNot { it.id == mediaItem.id }
+    AppSettingsStore.saveDownloads(context, mergedList)
+    onUpdated(mergedList)
 
     UnifiedDownloadHub.startOrResume(
         context = context,
         item = mediaItem,
-        currentDownloads = currentDownloads,
-        onUpdated = onUpdated
+        autoResume = false,
+        onListUpdated = onUpdated
     )
 }
+
     
 private data class DayOption(
     val key: String,
