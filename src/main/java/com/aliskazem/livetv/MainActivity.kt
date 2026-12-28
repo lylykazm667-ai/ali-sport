@@ -7253,17 +7253,13 @@ onSelectCategory = { selectedGamesCategoryId = it },
     val rawLocal = item.localUri?.trim().orEmpty()
     val cleanedPath = rawLocal.removePrefix("file://")
     val localFile = if (cleanedPath.startsWith("/")) java.io.File(cleanedPath) else null
-    val isLocalM3u8 = cleanedPath.endsWith(".m3u8", ignoreCase = true) ||
-        item.url.contains(".m3u8", ignoreCase = true)
 
-    val hasValidLocalFile = localFile != null &&
-        !isLocalM3u8 &&
-        UnifiedDownloadHub.isValidMediaFile(localFile)
+    val hasValidLocalFile = localFile != null && UnifiedDownloadHub.isValidMediaFile(localFile)
 
     val targetUrl = when {
         hasValidLocalFile -> android.net.Uri.fromFile(localFile!!).toString()
-        item.url.isNotBlank() -> item.url.trim()
         rawLocal.startsWith("content://") -> rawLocal
+        item.url.isNotBlank() -> item.url.trim()
         else -> ""
     }
 
