@@ -7505,9 +7505,9 @@ private fun DownloadsScreenContent(
             ) {
                 items(downloads, key = { it.id }) { item ->
                     val localFile = item.localUri
-                        ?.takeIf { it.isNotBlank() }
-                        ?.let { java.io.File(it.removePrefix("file://")) }
-                    val isReady = localFile != null && localFile.exists() && localFile.length() > 0L
+    ?.takeIf { it.isNotBlank() }
+    ?.let { java.io.File(it.removePrefix("file://")) }
+val isReady = localFile != null && UnifiedDownloadHub.isValidMediaFile(localFile)
                     val liveState = downloadStates[item.id]
                     val progress = liveState?.progress ?: if (isReady) 100 else 0
                     val status = liveState?.status
