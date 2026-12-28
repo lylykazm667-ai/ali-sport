@@ -7424,13 +7424,15 @@ private fun DownloadsScreenContent(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(bottom = 24.dp)
             ) {
-                items(downloads, key = { it.id }) { item ->
-                    val localFile = item.localUri
-                        ?.takeIf { it.isNotBlank() }
-                        ?.let { java.io.File(it.removePrefix("file://")) }
-                    val isReady = localFile != null && localFile.exists() && localFile.length() > 0L
-
-                    Surface(
+                            items(downloads, key = { it.id }) { item ->
+                val localFile = item.localUri
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { java.io.File(it.removePrefix("file://")) }
+                val isReady = localFile != null && localFile.exists() && localFile.length() > 0L
+                val liveState = downloadStates[item.id]
+                val progress = liveState?.progress ?: if (isReady) 100 else 0
+                val status = liveState?.status
+                Surface(
                         modifier = Modifier.fillMaxWidth(),
                         color = selectedTheme.panel,
                         shape = RoundedCornerShape(14.dp),
@@ -7463,20 +7465,40 @@ private fun DownloadsScreenContent(
                                     fontSize = 12.sp
                                 )
                             }
+if (status == DownloadStatus.RUNNING || status == DownloadStatus.PAUSED || status == DownloadStatus.QUEUED || !isReady) {
+    Spacer(modifier = Modifier.height(6.dp))
+    Text(
+        text = if (isArabic) "التقدم: $progress%" else "Progress: $progress%",
+        style = MaterialTheme.typography.labelSmall,
+        color = TextMuted
+    )
+    LinearProgressIndicator(
+        progress = { (progress.coerceIn(0, 100)) / 100f },
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = { onPlayDownload(item) },
+                        colors = ButtonDefaults.buttonColors(containerColor = selectedTheme.accent),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = if (isArabic) "تشغيل" else "Play",
+                            color = Color.White,
+                            fontSize = 12.sp
+                        )
+                    }
 
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(
-                                    onClick = { onPlayDownload(item) },
-                                    colors = ButtonDefaults.buttonColors(containerColor = selectedTheme.accent),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                                ) {
-                                    Text(
-                                        text = if (isArabic) "تشغيل" else "Play",
-                                        color = Color.White,
-                                        fontSize = 12.sp
-                                    )
-                                }
-
+                    if (status == DownloadStatus.RUNNING || status == DownloadStatus.QUEUED) {
+                        TextButton(onClick = { UnifiedDownloadHub.togglePause(context, item.id) }) {
+                            Text(if (isArabic) "إيقاف مؤقت" else "Pause", fontSize = 12.sp)
+                        }
+                    } else if (status == DownloadStatus.PAUSED || status == DownloadStatus.FAILED || !isReady) {
+                        TextButton(onClick = { UnifiedDownloadHub.startOrResume(context, item, autoResume = false) }) {
+                            Text(if (isArabic) "استئناف" else "Resume", fontSize = 12.sp)
+                        }
+                    }
                                 IconButton(onClick = { onDeleteDownload(item) }) {
                                     Icon(
                                         imageVector = Icons.Default.Close,
