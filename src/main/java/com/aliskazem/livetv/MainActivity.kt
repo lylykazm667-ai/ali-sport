@@ -10153,23 +10153,26 @@ private fun FullScreenStreamPlayer(
         if (activeServerIndices.isNotEmpty()) activeServerIndices else serverOptions.indices.toList()
     }
 
-    LaunchedEffect(exoPlayer) {
-        isBuffering = exoPlayer.playbackState == Player.STATE_BUFFERING
-        hasError = exoPlayer.playerError != null
-        val listener = object : Player.Listener {
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                isBuffering = playbackState == Player.STATE_BUFFERING
-                if (playbackState == Player.STATE_READY) {
-                    hasError = false
-                }
-            }
-
-            override fun onPlayerError(error: PlaybackException) {
-                hasError = true
-                isBuffering = false
-            }
+        DisposableEffect(exoPlayer) {
+      isBuffering = exoPlayer.playbackState == Player.STATE_BUFFERING
+      hasError = exoPlayer.playerError != null
+      val listener = object : Player.Listener {
+        override fun onPlaybackStateChanged(playbackState: Int) {
+          isBuffering = playbackState == Player.STATE_BUFFERING
+          if (playbackState == Player.STATE_READY) {
+            hasError = false
+          }
         }
-        exoPlayer.addListener(listener)
+
+        override fun onPlayerError(error: PlaybackException) {
+          hasError = true
+          isBuffering = false
+        }
+      }
+      exoPlayer.addListener(listener)
+      onDispose {
+        exoPlayer.removeListener(listener)
+      }
     }
 
     LaunchedEffect(controlsVisible, isBuffering, hasError) {
