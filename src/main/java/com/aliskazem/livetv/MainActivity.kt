@@ -4600,11 +4600,16 @@ private class MediaOverlayPipManager(
             player = exoPlayer
             useController = false
             resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
+            setKeepContentOnPlayerReset(true)
+            overlayPlayerView = this
         }
     },
     update = { pv ->
-        pv.player = exoPlayer
+        if (pv.player !== exoPlayer) {
+            pv.player = exoPlayer
+        }
         pv.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
+        overlayPlayerView = pv
     },
     modifier = Modifier.fillMaxSize()
 )
