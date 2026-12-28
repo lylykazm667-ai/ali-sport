@@ -7231,9 +7231,10 @@ onSelectCategory = { selectedGamesCategoryId = it },
             }
 
             val deleteDownload: (DownloadedMediaItem) -> Unit = { item ->
-                downloads = downloads.filterNot { it.id == item.id }
-                AppSettingsStore.saveDownloads(context, downloads)
-            }
+    UnifiedDownloadHub.deleteDownload(context, item.id, item.localUri)
+    downloads = downloads.filterNot { it.id == item.id }
+    AppSettingsStore.saveDownloads(context, downloads)
+}
 
             if (showDownloadsScreen) {
                 DownloadsScreenContent(
