@@ -51,7 +51,7 @@ data class DownloadUiState(
 
 object UnifiedDownloadHub {
     private const val CHANNEL_ID = "downloads_channel"
-    private const val MIN_VALID_MEDIA_BYTES = 1024L
+    private const val MIN_VALID_MEDIA_BYTES = 100_000L
     private const val HTTP_RANGE_NOT_SATISFIABLE = 416
 
     const val ACTION_TOGGLE_PAUSE = "com.aliskazem.livetv.ACTION_TOGGLE_PAUSE"
@@ -142,9 +142,9 @@ object UnifiedDownloadHub {
                     cleanupTempArtifacts(appCtx, item.id)
                 }
                 throw ce
+            } finally {
+                jobs.remove(item.id)
             }
-
-            jobs.remove(item.id)
 
             when {
                 cancelledIds.contains(item.id) -> {
@@ -349,7 +349,12 @@ object UnifiedDownloadHub {
             if (code !in 200..299) return@withContext false
 
             val contentType = conn.contentType?.lowercase().orEmpty()
-            if (contentType.contains("text/html") || contentType.contains("application/xhtml")) {
+            if (
+                contentType.contains("text/html") ||
+                contentType.contains("application/xhtml") ||
+                contentType.contains("application/json") ||
+                contentType.contains("mpegurl")
+            ) {
                 return@withContext false
             }
 
@@ -604,8 +609,22 @@ object UnifiedDownloadHub {
         }
     }
 
-    private fun isValidMediaFile(file: File): Boolean =
-        file.exists() && file.isFile && file.length() >= MIN_VALID_MEDIA_BYTES
+    internal fun isValidMediaFile(file: File): Boolean {
+        if (!file.exists() || !file.isFile || file.length() < MIN_VALID_MEDIA_BYTES) return false
+        return runCatching {
+            FileInputStream(file).use { input ->
+                val header = ByteArray(64)
+                val read = input.read(header)
+                if (read <= 0) return@use false
+                val textPrefix = String(header, 0, read, Charsets.UTF_8).trimStart()
+                !textPrefix.startsWith("<!DOCTYPE", ignoreCase = true) &&
+                    !textPrefix.startsWith("<html", ignoreCase = true) &&
+                    !textPrefix.startsWith("#EXTM3U") &&
+                    !textPrefix.startsWith("{") &&
+                    !textPrefix.startsWith("[")
+            }
+        }.getOrDefault(false)
+    }
 
     private fun resolveLocalFile(uriOrPath: String?): File? {
         if (uriOrPath.isNullOrBlank()) return null
