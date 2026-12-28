@@ -6555,7 +6555,7 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
     }
 }
     LaunchedEffect(sharedExoPlayer, isMuted) {
-        sharedExoPlayer.volume = if (isMuted) 0f else 1f
+        shareExoPlayer.volume = if (isMuted) 0f else 1f
     }
 
         LaunchedEffect(activeStreamUrl, reloadNonce) {
