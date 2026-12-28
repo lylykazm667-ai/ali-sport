@@ -220,38 +220,65 @@ object UnifiedDownloadHub {
         onProgress: (Int) -> Unit
     ): Boolean = withContext(Dispatchers.IO) {
         val trimmedUrl = item.url.trim()
-        if (trimmedUrl.isBlank() || (!trimmedUrl.startsWith("http://", true) && !trimmedUrl.startsWith("https://", true))) {
+        if (
+            trimmedUrl.isBlank() ||
+            (!trimmedUrl.startsWith("http://", true) && !trimmedUrl.startsWith("https://", true))
+        ) {
             return@withContext false
         }
 
-        val dir = File(context.filesDir, "offline_media").apply { mkdirs() }
+        File(context.filesDir, "offline_media").mkdirs()
         val targetFile = targetFileFor(context, item.id)
         val partFile = partFileFor(context, item.id)
 
+        val savedOk = if (isHlsPlaylistUrl(trimmedUrl)) {
+            downloadHlsAsMergedFile(
+                url = trimmedUrl,
+                targetFile = targetFile,
+                partFile = partFile,
+                shouldStop = shouldStop,
+                onProgress = onProgress
+            )
+        } else {
+            downloadDirectFile(
+                url = trimmedUrl,
+                targetFile = targetFile,
+                partFile = partFile,
+                shouldStop = shouldStop,
+                onProgress = onProgress
+            )
+        }
+
+        if (!savedOk) {
+            cleanupPartFile(context, item.id)
+            return@withContext false
+        }
+
+        val current = AppSettingsStore.loadDownloads(context)
+        val updatedEntry = (current.firstOrNull { it.id == item.id } ?: item)
+            .copy(localUri = targetFile.absolutePath, downloadId = -1L)
+        val newList = listOf(updatedEntry) + current.filterNot { it.id == item.id }
+        AppSettingsStore.saveDownloads(context, newList)
+        true
+    }
+
+    private suspend fun downloadDirectFile(
+        url: String,
+        targetFile: File,
+        partFile: File,
+        shouldStop: () -> Boolean,
+        onProgress: (Int) -> Unit
+    ): Boolean = withContext(Dispatchers.IO) {
         val existingBytes = if (partFile.exists()) partFile.length() else 0L
         var conn: HttpURLConnection? = null
 
         try {
-            conn = (URL(trimmedUrl).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 15_000
-                readTimeout = 30_000
-                instanceFollowRedirects = true
-                setRequestProperty("User-Agent", "Mozilla/5.0")
-                if (existingBytes > 0L) {
-                    setRequestProperty("Range", "bytes=$existingBytes-")
-                }
-            }
-
+            conn = openConnection(url, existingBytes)
             var code = conn.responseCode
             if (code == HttpURLConnection.HTTP_REQ_RANGE_NOT_SATISFIABLE && existingBytes > 0L) {
                 partFile.delete()
                 conn.disconnect()
-                conn = (URL(trimmedUrl).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 15_000
-                    readTimeout = 30_000
-                    instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", "Mozilla/5.0")
-                }
+                conn = openConnection(url, 0L)
                 code = conn.responseCode
             }
 
@@ -309,12 +336,6 @@ object UnifiedDownloadHub {
                 targetFile.delete()
                 return@withContext false
             }
-
-            val current = AppSettingsStore.loadDownloads(context)
-            val updatedEntry = (current.firstOrNull { it.id == item.id } ?: item)
-                .copy(localUri = targetFile.absolutePath, downloadId = -1L)
-            val newList = listOf(updatedEntry) + current.filterNot { it.id == item.id }
-            AppSettingsStore.saveDownloads(context, newList)
             true
         } catch (ce: CancellationException) {
             throw ce
@@ -322,6 +343,133 @@ object UnifiedDownloadHub {
             false
         } finally {
             conn?.disconnect()
+        }
+    }
+
+    private fun isHlsPlaylistUrl(url: String): Boolean =
+        url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
+
+    private suspend fun downloadHlsAsMergedFile(
+        url: String,
+        targetFile: File,
+        partFile: File,
+        shouldStop: () -> Boolean,
+        onProgress: (Int) -> Unit
+    ): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val rootPlaylist = fetchText(url) ?: return@withContext false
+            val baseUri = URL(url)
+
+            val variantUrl = if (rootPlaylist.contains("#EXT-X-STREAM-INF")) {
+                var bestBandwidth = -1L
+                var bestUri: String? = null
+                val lines = rootPlaylist.lines()
+                for (i in lines.indices) {
+                    val line = lines[i].trim()
+                    if (line.startsWith("#EXT-X-STREAM-INF")) {
+                        val bw = Regex("""BANDWIDTH=(\d+)""").find(line)
+                            ?.groupValues?.getOrNull(1)?.toLongOrNull() ?: 0L
+                        val next = lines.getOrNull(i + 1)?.trim().orEmpty()
+                        if (next.isNotEmpty() && !next.startsWith("#") && bw >= bestBandwidth) {
+                            bestBandwidth = bw
+                            bestUri = next
+                        }
+                    }
+                }
+                bestUri?.let { URL(baseUri, it).toString() } ?: return@withContext false
+            } else {
+                url
+            }
+
+            val mediaPlaylist = if (variantUrl == url) {
+                rootPlaylist
+            } else {
+                fetchText(variantUrl) ?: return@withContext false
+            }
+
+            if (mediaPlaylist.contains("#EXT-X-KEY") && !mediaPlaylist.contains("METHOD=NONE")) {
+                return@withContext false
+            }
+
+            val mediaBase = URL(variantUrl)
+            val initSegmentUrl = Regex("""#EXT-X-MAP:[^>]*URI="([^"]+)"""")
+                .find(mediaPlaylist)
+                ?.groupValues?.getOrNull(1)
+                ?.let { URL(mediaBase, it).toString() }
+
+            val segments = buildList {
+                if (initSegmentUrl != null) add(initSegmentUrl)
+                mediaPlaylist.lines()
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() && !it.startsWith("#") }
+                    .mapTo(this) { URL(mediaBase, it).toString() }
+            }
+
+            if (segments.isEmpty()) return@withContext false
+
+            if (partFile.exists()) partFile.delete()
+            FileOutputStream(partFile, false).use { out ->
+                val buffer = ByteArray(16 * 1024)
+                segments.forEachIndexed { index, segUrl ->
+                    if (shouldStop()) return@withContext false
+                    val conn = openConnection(segUrl, 0L)
+                    try {
+                        if (conn.responseCode !in 200..299) return@withContext false
+                        conn.inputStream.use { input ->
+                            while (true) {
+                                if (shouldStop()) return@withContext false
+                                val read = input.read(buffer)
+                                if (read == -1) break
+                                out.write(buffer, 0, read)
+                            }
+                        }
+                    } finally {
+                        conn.disconnect()
+                    }
+                    val pct = (((index + 1) * 99L) / segments.size).toInt().coerceIn(1, 99)
+                    onProgress(pct)
+                }
+                out.flush()
+            }
+
+            if (shouldStop()) return@withContext false
+            if (!isValidMediaFile(partFile)) {
+                partFile.delete()
+                return@withContext false
+            }
+            if (targetFile.exists()) targetFile.delete()
+            if (!partFile.renameTo(targetFile) || !isValidMediaFile(targetFile)) {
+                targetFile.delete()
+                return@withContext false
+            }
+            true
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun openConnection(url: String, rangeStart: Long): HttpURLConnection =
+        (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15_000
+            readTimeout = 30_000
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "Mozilla/5.0")
+            if (rangeStart > 0L) {
+                setRequestProperty("Range", "bytes=$rangeStart-")
+            }
+        }
+
+    private fun fetchText(targetUrl: String): String? {
+        val conn = openConnection(targetUrl, 0L)
+        return try {
+            if (conn.responseCode !in 200..299) null
+            else conn.inputStream.bufferedReader().use { it.readText() }
+        } catch (_: Exception) {
+            null
+        } finally {
+            conn.disconnect()
         }
     }
 
