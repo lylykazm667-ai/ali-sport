@@ -6574,10 +6574,18 @@ LaunchedEffect(activeStreamUrl, reloadNonce) {
             val localUri = when {
                 currentUrl.startsWith("content://", ignoreCase = true) -> android.net.Uri.parse(currentUrl)
                 currentUrl.startsWith("file://", ignoreCase = true) -> android.net.Uri.parse(currentUrl)
-                else -> {
+                                else -> {
                     val file = java.io.File(currentUrl)
-                    if (!file.exists() || file.length() <= 0L) {
+                    if (!file.exists() || !file.isFile || file.length() <= 0L) {
                         sharedExoPlayer.stop()
+                        val fallbackUrl = activeMediaChannel?.backupUrl?.trim().orEmpty()
+                        if (fallbackUrl.isNotBlank() && fallbackUrl != currentUrl) {
+                            activeMediaChannel = activeMediaChannel?.copy(
+                                url = fallbackUrl,
+                                backupUrl = null
+                            )
+                            reloadNonce++
+                        }
                         return@LaunchedEffect
                     }
                     android.net.Uri.fromFile(file)
