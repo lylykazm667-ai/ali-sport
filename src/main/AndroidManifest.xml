@@ -33,10 +33,14 @@
             android:foregroundServiceType="dataSync" />
 
         <receiver
-    android:name=".MainActivity$DownloadActionReceiver"
-    android:exported="false" />
+            android:name=".DownloadActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="ACTION_TOGGLE_PAUSE" />
+                <action android:name="ACTION_CANCEL" />
+            </intent-filter>
+        </receiver>
 
     </application>
 
 </manifest>
- 
