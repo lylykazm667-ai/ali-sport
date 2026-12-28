@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.media.MediaExtractor
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
@@ -51,7 +52,7 @@ data class DownloadUiState(
 
 object UnifiedDownloadHub {
     private const val CHANNEL_ID = "downloads_channel"
-    private const val MIN_VALID_MEDIA_BYTES = 100_000L
+    private const val MIN_VALID_MEDIA_BYTES = 10_240L
     private const val HTTP_RANGE_NOT_SATISFIABLE = 416
 
     const val ACTION_TOGGLE_PAUSE = "com.aliskazem.livetv.ACTION_TOGGLE_PAUSE"
@@ -84,15 +85,17 @@ object UnifiedDownloadHub {
         }
 
         val existingFile = resolveLocalFile(item.localUri)
-            ?: targetFileFor(appCtx, item.id).takeIf { it.exists() }
-        if (existingFile != null && isValidMediaFile(existingFile)) {
-            val updatedList = syncCompletedItemInStore(appCtx, item, existingFile)
+            ?: findExistingMediaFile(appCtx, item.id, item.url)
+
+        if (existingFile != null && isValidPlaybackTarget(existingFile)) {
+            val playbackUri = toPlaybackUri(existingFile)
+            val updatedList = syncCompletedItemInStore(appCtx, item, playbackUri)
             updateState(
                 id = item.id,
                 title = item.title,
                 progress = 100,
                 status = DownloadStatus.COMPLETED,
-                localUri = existingFile.absolutePath
+                localUri = playbackUri
             )
             notifyListUpdated(item.id, updatedList)
             return
@@ -162,24 +165,24 @@ object UnifiedDownloadHub {
                 ok -> {
                     val latestList = AppSettingsStore.loadDownloads(appCtx)
                     val savedItem = latestList.firstOrNull { it.id == item.id }
-                    val validFile = resolveLocalFile(savedItem?.localUri)?.takeIf { isValidMediaFile(it) }
-                        ?: completedFile?.takeIf { isValidMediaFile(it) }
-                        ?: targetFileFor(appCtx, item.id).takeIf { isValidMediaFile(it) }
+                    val validFile = resolveLocalFile(savedItem?.localUri)?.takeIf { isValidPlaybackTarget(it) }
+                        ?: completedFile?.takeIf { isValidPlaybackTarget(it) }
+                        ?: findExistingMediaFile(appCtx, item.id, item.url)?.takeIf { isValidPlaybackTarget(it) }
 
                     if (validFile != null) {
-                        val updatedList = syncCompletedItemInStore(appCtx, savedItem ?: item, validFile)
-                        cleanupHlsCacheDir(appCtx, item.id)
+                        val playbackUri = toPlaybackUri(validFile)
+                        val updatedList = syncCompletedItemInStore(appCtx, savedItem ?: item, playbackUri)
                         updateState(
                             id = item.id,
                             title = item.title,
                             progress = 100,
                             status = DownloadStatus.COMPLETED,
-                            localUri = validFile.absolutePath
+                            localUri = playbackUri
                         )
                         notifyListUpdated(item.id, updatedList)
                         showCompletedNotification(appCtx, item)
                     } else {
-                        cleanupTargetFile(appCtx, item.id)
+                        cleanupTargetFiles(appCtx, item.id)
                         updateState(item.id, item.title, 0, DownloadStatus.FAILED, null)
                         pushNotification(appCtx, item.id, item.title, progress = 0, isPaused = true)
                     }
@@ -244,26 +247,31 @@ object UnifiedDownloadHub {
     fun deleteDownload(context: Context, id: String, localUri: String?) {
         val appCtx = context.applicationContext
         cancel(appCtx, id)
-        cleanupTargetFile(appCtx, id)
+        cleanupTargetFiles(appCtx, id)
         resolveLocalFile(localUri)?.let { file ->
-            runCatching { if (file.exists()) file.delete() }
+            runCatching {
+                val target = if (file.name.equals("index.m3u8", ignoreCase = true)) file.parentFile else file
+                if (target != null && target.exists()) {
+                    if (target.isDirectory) target.deleteRecursively() else target.delete()
+                }
+            }
         }
     }
 
     private fun syncCompletedItemInStore(
         context: Context,
         item: DownloadedMediaItem,
-        validFile: File
+        playbackUri: String
     ): List<DownloadedMediaItem> {
         val current = AppSettingsStore.loadDownloads(context)
         val base = current.firstOrNull { it.id == item.id } ?: item
         val updatedEntry = base.copy(
-            localUri = validFile.absolutePath,
+            localUri = playbackUri,
             downloadId = -1L
         )
         val newList = listOf(updatedEntry) + current.filterNot { it.id == item.id }
         if (
-            base.localUri != validFile.absolutePath ||
+            base.localUri != playbackUri ||
             base.downloadId != -1L ||
             current.none { it.id == item.id }
         ) {
@@ -291,38 +299,42 @@ object UnifiedDownloadHub {
         val dir = File(context.filesDir, "offline_media").apply { mkdirs() }
         if (!dir.exists()) return@withContext false
 
-        val targetFile = targetFileFor(context, item.id)
-        val partFile = partFileFor(context, item.id)
+        val isHls = isHlsPlaylistUrl(trimmedUrl)
+        val outputFile = if (isHls) {
+            hlsPlaylistFileFor(context, item.id)
+        } else {
+            directTargetFileFor(context, item.id, trimmedUrl)
+        }
+        val partFile = partFileFor(context, item.id, outputFile.extension.ifBlank { "mp4" })
 
-        val savedOk = if (isHlsPlaylistUrl(trimmedUrl)) {
-            downloadHlsResumable(
+        val savedOk = if (isHls) {
+            downloadHlsOfflinePackage(
                 context = context,
                 id = item.id,
                 url = trimmedUrl,
-                targetFile = targetFile,
-                partFile = partFile,
+                playlistFile = outputFile,
                 shouldStop = shouldStop,
                 onProgress = onProgress
             )
         } else {
             downloadDirectResumable(
                 url = trimmedUrl,
-                targetFile = targetFile,
+                targetFile = outputFile,
                 partFile = partFile,
                 shouldStop = shouldStop,
                 onProgress = onProgress
             )
         }
 
-        if (!savedOk || shouldStop() || !isValidMediaFile(targetFile)) {
+        if (!savedOk || shouldStop() || !isValidPlaybackTarget(outputFile)) {
             if (cancelledIds.contains(item.id)) {
                 cleanupTempArtifacts(context, item.id)
             }
             return@withContext false
         }
 
-        onFileReady(targetFile)
-        syncCompletedItemInStore(context, item, targetFile)
+        onFileReady(outputFile)
+        syncCompletedItemInStore(context, item, toPlaybackUri(outputFile))
         true
     }
 
@@ -396,7 +408,7 @@ object UnifiedDownloadHub {
             }
 
             if (shouldStop()) return@withContext false
-            if (!isValidMediaFile(partFile)) {
+            if (!isValidDirectMediaFile(partFile)) {
                 partFile.delete()
                 return@withContext false
             }
@@ -407,13 +419,13 @@ object UnifiedDownloadHub {
                 partFile.copyTo(stagingFile, overwrite = true)
                 partFile.delete()
             }
-            if (!isValidMediaFile(stagingFile)) {
+            if (!isValidDirectMediaFile(stagingFile)) {
                 stagingFile.delete()
                 return@withContext false
             }
 
             if (targetFile.exists()) targetFile.delete()
-            if (!stagingFile.renameTo(targetFile) || !isValidMediaFile(targetFile)) {
+            if (!stagingFile.renameTo(targetFile) || !isValidDirectMediaFile(targetFile)) {
                 stagingFile.delete()
                 targetFile.delete()
                 return@withContext false
@@ -431,12 +443,11 @@ object UnifiedDownloadHub {
     private fun isHlsPlaylistUrl(url: String): Boolean =
         url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
 
-    private suspend fun downloadHlsResumable(
+    private suspend fun downloadHlsOfflinePackage(
         context: Context,
         id: String,
         url: String,
-        targetFile: File,
-        partFile: File,
+        playlistFile: File,
         shouldStop: () -> Boolean,
         onProgress: (Int) -> Unit
     ): Boolean = withContext(Dispatchers.IO) {
@@ -476,113 +487,137 @@ object UnifiedDownloadHub {
             }
 
             val mediaBase = URL(variantUrl)
-            val initSegmentUrl = Regex("""#EXT-X-MAP:[^>]*URI="([^"]+)"""")
-                .find(mediaPlaylist)
-                ?.groupValues?.getOrNull(1)
-                ?.let { URL(mediaBase, it).toString() }
+            val cacheDir = hlsCacheDirFor(context, id).apply { mkdirs() }
 
-            val segments = buildList {
-                if (initSegmentUrl != null) add(initSegmentUrl)
-                mediaPlaylist.lines()
-                    .map { it.trim() }
-                    .filter { it.isNotEmpty() && !it.startsWith("#") }
-                    .mapTo(this) { URL(mediaBase, it).toString() }
+            val initMapRegex = Regex("""(#EXT-X-MAP:[^>]*URI=")([^"]+)(")""")
+            val initMatch = initMapRegex.find(mediaPlaylist)
+            val initSegmentFile: File? = if (initMatch != null) {
+                val initUrl = URL(mediaBase, initMatch.groupValues[2]).toString()
+                val file = File(cacheDir, "init.mp4")
+                if (!downloadSingleSegment(initUrl, file, cacheDir, shouldStop)) return@withContext false
+                file
+            } else {
+                null
             }
 
-            if (segments.isEmpty()) return@withContext false
+            val rawLines = mediaPlaylist.lines()
+            val segmentUrls = rawLines
+                .map { it.trim() }
+                .filter { it.isNotEmpty() && !it.startsWith("#") }
+                .map { URL(mediaBase, it).toString() }
 
-            val cacheDir = hlsCacheDirFor(context, id).apply { mkdirs() }
-            val segmentFiles = segments.mapIndexed { index, _ ->
-                File(cacheDir, "seg_${index.toString().padStart(5, '0')}.bin")
+            if (segmentUrls.isEmpty()) return@withContext false
+
+            val segmentFiles = segmentUrls.mapIndexed { index, segUrl ->
+                val ext = segUrl.substringBefore('?').substringAfterLast('.', "ts")
+                    .lowercase()
+                    .replace(Regex("[^a-z0-9]"), "")
+                    .ifBlank { "ts" }
+                File(cacheDir, "seg_${index.toString().padStart(5, '0')}.$ext")
             }
 
             var completedCount = segmentFiles.count { it.exists() && it.length() > 0L }
-            onProgress(((completedCount * 95L) / segments.size).toInt().coerceIn(1, 95))
+            onProgress(((completedCount * 96L) / segmentFiles.size).toInt().coerceIn(1, 96))
 
-            segments.forEachIndexed { index, segUrl ->
+            segmentUrls.forEachIndexed { index, segUrl ->
                 if (shouldStop()) return@withContext false
                 val segFile = segmentFiles[index]
                 if (segFile.exists() && segFile.length() > 0L) {
                     return@forEachIndexed
                 }
-
-                val tmpSeg = File(cacheDir, "${segFile.name}.tmp")
-                var conn: HttpURLConnection? = null
-                try {
-                    conn = openConnection(segUrl, 0L)
-                    if (conn.responseCode !in 200..299) return@withContext false
-                    conn.inputStream.use { input ->
-                        FileOutputStream(tmpSeg, false).use { out ->
-                            val buffer = ByteArray(16 * 1024)
-                            while (true) {
-                                if (shouldStop()) return@withContext false
-                                val read = input.read(buffer)
-                                if (read == -1) break
-                                out.write(buffer, 0, read)
-                            }
-                            out.flush()
-                        }
-                    }
-                    if (!tmpSeg.exists() || tmpSeg.length() == 0L) return@withContext false
-                    if (segFile.exists()) segFile.delete()
-                    if (!tmpSeg.renameTo(segFile)) return@withContext false
-                } finally {
-                    tmpSeg.delete()
-                    conn?.disconnect()
+                if (!downloadSingleSegment(segUrl, segFile, cacheDir, shouldStop)) {
+                    return@withContext false
                 }
-
                 completedCount++
-                val pct = ((completedCount * 95L) / segments.size).toInt().coerceIn(1, 95)
+                val pct = ((completedCount * 96L) / segmentFiles.size).toInt().coerceIn(1, 96)
                 onProgress(pct)
             }
 
             if (shouldStop()) return@withContext false
-            if (partFile.exists()) partFile.delete()
 
-            FileOutputStream(partFile, false).use { out ->
-                val buffer = ByteArray(16 * 1024)
-                segmentFiles.forEach { segFile ->
-                    if (shouldStop()) return@withContext false
-                    FileInputStream(segFile).use { input ->
-                        while (true) {
-                            val read = input.read(buffer)
-                            if (read == -1) break
-                            out.write(buffer, 0, read)
+            val targetDuration = Regex("""#EXT-X-TARGETDURATION:(\d+)""")
+                .find(mediaPlaylist)?.groupValues?.getOrNull(1) ?: "10"
+
+            var segCursor = 0
+            val rewrittenLines = buildList {
+                add("#EXTM3U")
+                add("#EXT-X-VERSION:3")
+                add("#EXT-X-TARGETDURATION:$targetDuration")
+                add("#EXT-X-MEDIA-SEQUENCE:0")
+                add("#EXT-X-PLAYLIST-TYPE:VOD")
+                if (initSegmentFile != null) {
+                    add("#EXT-X-MAP:URI=\"${initSegmentFile.name}\"")
+                }
+                var i = 0
+                while (i < rawLines.size) {
+                    val trimmed = rawLines[i].trim()
+                    if (trimmed.startsWith("#EXTINF:")) {
+                        val nextNonEmptyIdx = (i + 1 until rawLines.size)
+                            .firstOrNull { rawLines[it].trim().isNotEmpty() }
+                        val nextLine = nextNonEmptyIdx?.let { rawLines[it].trim() }.orEmpty()
+                        if (nextNonEmptyIdx != null && !nextLine.startsWith("#") && segCursor < segmentFiles.size) {
+                            add(trimmed)
+                            add(segmentFiles[segCursor].name)
+                            segCursor++
+                            i = nextNonEmptyIdx + 1
+                            continue
                         }
                     }
+                    i++
                 }
-                out.flush()
+                add("#EXT-X-ENDLIST")
+            }
+
+            if (segCursor == 0) return@withContext false
+
+            val tmpPlaylist = File(cacheDir, "index.m3u8.tmp")
+            tmpPlaylist.writeText(rewrittenLines.joinToString("\n") + "\n", Charsets.UTF_8)
+            if (playlistFile.exists()) playlistFile.delete()
+            if (!tmpPlaylist.renameTo(playlistFile)) {
+                tmpPlaylist.copyTo(playlistFile, overwrite = true)
+                tmpPlaylist.delete()
             }
 
             onProgress(99)
-
-            if (!isValidMediaFile(partFile)) {
-                partFile.delete()
-                return@withContext false
-            }
-
-            val stagingFile = File(targetFile.parentFile, "${targetFile.name}.tmp")
-            if (stagingFile.exists()) stagingFile.delete()
-            if (!partFile.renameTo(stagingFile)) {
-                partFile.copyTo(stagingFile, overwrite = true)
-                partFile.delete()
-            }
-            if (!isValidMediaFile(stagingFile)) {
-                stagingFile.delete()
-                return@withContext false
-            }
-
-            if (targetFile.exists()) targetFile.delete()
-            if (!stagingFile.renameTo(targetFile) || !isValidMediaFile(targetFile)) {
-                stagingFile.delete()
-                targetFile.delete()
-                return@withContext false
-            }
-            true
+            isValidHlsPackage(playlistFile)
         } catch (ce: CancellationException) {
             throw ce
         } catch (_: Exception) {
             false
+        }
+    }
+
+    private fun downloadSingleSegment(
+        segUrl: String,
+        segFile: File,
+        cacheDir: File,
+        shouldStop: () -> Boolean
+    ): Boolean {
+        val tmpSeg = File(cacheDir, "${segFile.name}.tmp")
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = openConnection(segUrl, 0L)
+            if (conn.responseCode !in 200..299) return false
+            conn.inputStream.use { input ->
+                FileOutputStream(tmpSeg, false).use { out ->
+                    val buffer = ByteArray(16 * 1024)
+                    while (true) {
+                        if (shouldStop()) return false
+                        val read = input.read(buffer)
+                        if (read == -1) break
+                        out.write(buffer, 0, read)
+                    }
+                    out.flush()
+                }
+            }
+            if (!tmpSeg.exists() || tmpSeg.length() == 0L) return false
+            if (segFile.exists()) segFile.delete()
+            tmpSeg.renameTo(segFile)
+        } catch (_: Exception) {
+            false
+        } finally {
+            tmpSeg.delete()
+            conn?.disconnect()
         }
     }
 
@@ -609,9 +644,36 @@ object UnifiedDownloadHub {
         }
     }
 
-    internal fun isValidMediaFile(file: File): Boolean {
+    internal fun isValidPlaybackTarget(file: File): Boolean {
+        if (!file.exists() || !file.isFile) return false
+        return if (file.name.equals("index.m3u8", ignoreCase = true)) {
+            isValidHlsPackage(file)
+        } else {
+            isValidDirectMediaFile(file)
+        }
+    }
+
+    private fun isValidHlsPackage(playlistFile: File): Boolean {
+        if (!playlistFile.exists() || !playlistFile.isFile || playlistFile.length() < 32L) return false
+        val dir = playlistFile.parentFile ?: return false
+        val content = runCatching { playlistFile.readText(Charsets.UTF_8) }.getOrNull() ?: return false
+        if (!content.contains("#EXTM3U")) return false
+        val segNames = content.lines()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("#") }
+        if (segNames.isEmpty()) return false
+        val totalBytes = segNames.sumOf { name ->
+            val f = File(dir, name)
+            if (f.exists() && f.isFile) f.length() else 0L
+        }
+        return totalBytes >= MIN_VALID_MEDIA_BYTES
+    }
+
+    internal fun isValidMediaFile(file: File): Boolean = isValidPlaybackTarget(file)
+
+    private fun isValidDirectMediaFile(file: File): Boolean {
         if (!file.exists() || !file.isFile || file.length() < MIN_VALID_MEDIA_BYTES) return false
-        return runCatching {
+        val passesHeaderCheck = runCatching {
             FileInputStream(file).use { input ->
                 val header = ByteArray(64)
                 val read = input.read(header)
@@ -624,7 +686,21 @@ object UnifiedDownloadHub {
                     !textPrefix.startsWith("[")
             }
         }.getOrDefault(false)
+        if (!passesHeaderCheck) return false
+
+        val extractor = MediaExtractor()
+        return try {
+            extractor.setDataSource(file.absolutePath)
+            extractor.trackCount > 0
+        } catch (_: Exception) {
+            // بعض ملفات TS الخام قد لا تُقرأ عبر MediaExtractor على بعض الأجهزة لكنها صالحة
+            file.extension.equals("ts", ignoreCase = true)
+        } finally {
+            runCatching { extractor.release() }
+        }
     }
+
+    private fun toPlaybackUri(file: File): String = Uri.fromFile(file).toString()
 
     private fun resolveLocalFile(uriOrPath: String?): File? {
         if (uriOrPath.isNullOrBlank()) return null
@@ -638,16 +714,41 @@ object UnifiedDownloadHub {
         }.getOrNull()
     }
 
+    private fun findExistingMediaFile(context: Context, id: String, url: String): File? {
+        val hlsPlaylist = hlsPlaylistFileFor(context, id)
+        if (hlsPlaylist.exists() && isValidHlsPackage(hlsPlaylist)) return hlsPlaylist
+
+        val direct = directTargetFileFor(context, id, url)
+        if (direct.exists() && isValidDirectMediaFile(direct)) return direct
+
+        val fallbackMp4 = File(File(context.filesDir, "offline_media"), "${safeId(id)}.mp4")
+        if (fallbackMp4.exists() && isValidDirectMediaFile(fallbackMp4)) return fallbackMp4
+
+        val fallbackTs = File(File(context.filesDir, "offline_media"), "${safeId(id)}.ts")
+        if (fallbackTs.exists() && isValidDirectMediaFile(fallbackTs)) return fallbackTs
+
+        return null
+    }
+
     private fun safeId(id: String): String = id.replace(Regex("[^A-Za-z0-9_-]"), "_")
 
-    private fun targetFileFor(context: Context, id: String): File =
-        File(File(context.filesDir, "offline_media"), "${safeId(id)}.mp4")
+    private fun directTargetFileFor(context: Context, id: String, url: String): File {
+        val ext = url.substringBefore('?').substringAfterLast('.', "mp4")
+            .lowercase()
+            .replace(Regex("[^a-z0-9]"), "")
+            .takeIf { it in setOf("mp4", "mkv", "webm", "m4v", "ts", "aac", "mp3") }
+            ?: "mp4"
+        return File(File(context.filesDir, "offline_media"), "${safeId(id)}.$ext")
+    }
 
-    private fun partFileFor(context: Context, id: String): File =
-        File(File(context.filesDir, "offline_media"), "${safeId(id)}.mp4.part")
+    private fun partFileFor(context: Context, id: String, ext: String): File =
+        File(File(context.filesDir, "offline_media"), "${safeId(id)}.$ext.part")
 
     private fun hlsCacheDirFor(context: Context, id: String): File =
         File(File(context.filesDir, "offline_media"), "${safeId(id)}_hls")
+
+    private fun hlsPlaylistFileFor(context: Context, id: String): File =
+        File(hlsCacheDirFor(context, id), "index.m3u8")
 
     private fun cleanupHlsCacheDir(context: Context, id: String) {
         val dir = hlsCacheDirFor(context, id)
@@ -655,16 +756,28 @@ object UnifiedDownloadHub {
     }
 
     private fun cleanupTempArtifacts(context: Context, id: String) {
-        val part = partFileFor(context, id)
-        if (part.exists()) part.delete()
-        val tmp = File(targetFileFor(context, id).parentFile, "${targetFileFor(context, id).name}.tmp")
-        if (tmp.exists()) tmp.delete()
-        cleanupHlsCacheDir(context, id)
+        val dir = File(context.filesDir, "offline_media")
+        val prefix = "${safeId(id)}."
+        dir.listFiles()?.forEach { file ->
+            if (file.name.startsWith(prefix) && (file.name.endsWith(".part") || file.name.endsWith(".tmp"))) {
+                file.delete()
+            }
+        }
+        val hlsDir = hlsCacheDirFor(context, id)
+        hlsDir.listFiles()?.forEach { file ->
+            if (file.name.endsWith(".tmp")) file.delete()
+        }
     }
 
-    private fun cleanupTargetFile(context: Context, id: String) {
-        val target = targetFileFor(context, id)
-        if (target.exists()) target.delete()
+    private fun cleanupTargetFiles(context: Context, id: String) {
+        cleanupHlsCacheDir(context, id)
+        val dir = File(context.filesDir, "offline_media")
+        val prefix = "${safeId(id)}."
+        dir.listFiles()?.forEach { file ->
+            if (file.name.startsWith(prefix)) {
+                file.delete()
+            }
+        }
     }
 
     private fun updateState(
