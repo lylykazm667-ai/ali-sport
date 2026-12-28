@@ -5547,31 +5547,36 @@ private fun StandardMediaPlayerOverlay(
         PlaybackProgressStore.saveProgress(context, mediaKey, pos, dur)
     }
 
-        DisposableEffect(exoPlayer, mediaKey) {
-        val listener = object : Player.Listener {
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                isBuffering = playbackState == androidx.media3.common.Player.STATE_BUFFERING
-                if (playbackState == Player.STATE_READY && !hasRestoredPosition) {
-                    val savedPos = PlaybackProgressStore.getSavedPosition(context, mediaKey)
-                    val dur = exoPlayer.duration
-                    if (savedPos > 0L && (dur <= 0L || savedPos < dur - 3_000L)) {
-                        exoPlayer.seekTo(savedPos)
-                        currentPosMs = savedPos
-                    }
-                    hasRestoredPosition = true
+        var fallbackTriggered by remember(mediaKey) { mutableStateOf(false) }
+
+DisposableEffect(exoPlayer, mediaKey) {
+    val listener = object : Player.Listener {
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            isBuffering = playbackState == androidx.media3.common.Player.STATE_BUFFERING
+            if (playbackState == androidx.media3.common.Player.STATE_READY && !hasRestoredPosition) {
+                val savedPos = PlaybackProgressStore.getSavedPosition(context, mediaKey)
+                val dur = exoPlayer.duration
+                if (savedPos > 0L && (dur <= 0L || savedPos < dur - 3_000L)) {
+                    exoPlayer.seekTo(savedPos)
+                    currentPosMs = savedPos
                 }
-            }
-            override fun onIsPlayingChanged(playing: Boolean) {
-                isPlaying = playing
-                if (playing) isBuffering = false
+                hasRestoredPosition = true
             }
         }
-        exoPlayer.addListener(listener)
-        onDispose {
-            saveCurrentProgress()
-            exoPlayer.removeListener(listener)
+
+        override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+            isBuffering = false
+            if (!fallbackTriggered && onFallbackToOnline != null) {
+                fallbackTriggered = true
+                onFallbackToOnline.invoke()
+            }
         }
     }
+    exoPlayer.addListener(listener)
+    onDispose {
+        exoPlayer.removeListener(listener)
+    }
+}
     DisposableEffect(window) {
         val insetsController = window?.let { w ->
             WindowCompat.getInsetsController(w, w.decorView)
@@ -6694,7 +6699,7 @@ LaunchedEffect(activeStreamUrl, reloadNonce) {
         LaunchedEffect(mediaKey) {
             applyScreenOrientationForMode(activity, isLandscapeStream = true)
         }
-        StandardMediaPlayerOverlay(
+                StandardMediaPlayerOverlay(
             mediaKey = mediaKey,
             title = activeMedia.name,
             exoPlayer = sharedExoPlayer,
@@ -6705,23 +6710,34 @@ LaunchedEffect(activeStreamUrl, reloadNonce) {
                 applyScreenOrientationForMode(activity, isLandscapeStream = false)
             },
             onEnterPip = {
-    val pos = sharedExoPlayer.currentPosition.coerceAtLeast(0L)
-    val dur = sharedExoPlayer.duration.coerceAtLeast(0L)
-    if (pos > 0L && dur > 0L) {
-        PlaybackProgressStore.saveProgress(
-            context = context,
-            key = mediaKey,
-            positionMs = pos,
-            durationMs = dur
-        )
-    }
-        miniMediaChannel = activeMedia
-        miniMediaKey = mediaKey
-        miniMediaTitle = activeMedia.name
-        isMiniWindow = false
-        isMediaMiniWindow = true
-        activeMediaChannel = null
-        applyScreenOrientationForMode(activity, isLandscapeStream = false)
+                val pos = sharedExoPlayer.currentPosition.coerceAtLeast(0L)
+                val dur = sharedExoPlayer.duration.coerceAtLeast(0L)
+                if (pos > 0L && dur > 0L) {
+                    PlaybackProgressStore.saveProgress(
+                        context = context,
+                        key = mediaKey,
+                        positionMs = pos,
+                        durationMs = dur
+                    )
+                }
+                miniMediaChannel = activeMedia
+                miniMediaKey = mediaKey
+                miniMediaTitle = activeMedia.name
+                isMiniWindow = false
+                isMediaMiniWindow = true
+                activeMediaChannel = null
+                applyScreenOrientationForMode(activity, isLandscapeStream = false)
+            },
+            onFallbackToOnline = {
+                val current = activeMediaChannel ?: activeMedia
+                val backup = current.backupUrl?.trim().orEmpty()
+                if (backup.isNotBlank() && backup != current.url) {
+                    activeMediaChannel = current.copy(
+                        url = backup,
+                        backupUrl = null
+                    )
+                    reloadNonce++
+                }
             }
         )
     } else {
