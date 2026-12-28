@@ -1,9 +1,6 @@
 package com.aliskazem.livetv
  
 import android.app.Activity
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import androidx.core.app.NotificationCompat
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
