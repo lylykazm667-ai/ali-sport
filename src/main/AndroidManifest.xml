@@ -36,8 +36,8 @@
             android:name=".DownloadActionReceiver"
             android:exported="false">
             <intent-filter>
-                <action android:name="ACTION_TOGGLE_PAUSE" />
-                <action android:name="ACTION_CANCEL" />
+                <action android:name="com.aliskazem.livetv.ACTION_TOGGLE_PAUSE" />
+                <action android:name="com.aliskazem.livetv.ACTION_CANCEL" />
             </intent-filter>
         </receiver>
 
