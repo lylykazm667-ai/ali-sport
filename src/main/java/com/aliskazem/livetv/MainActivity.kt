@@ -10249,23 +10249,24 @@ private fun FullScreenStreamPlayer(
                             fontSize = 12.sp
                         )
                     }
-                            if (onFallbackToOnline != null) {
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(PanelBg)
-                    .border(1.dp, appTheme.accent, RoundedCornerShape(10.dp))
-                    .clickable(onClick = onFallbackToOnline)
-                    .padding(horizontal = 14.dp, vertical = 7.dp)
-            ) {
-                Text(
-                    text = if (isArabic) "تشغيل من الرابط" else "Play Online",
-                    color = appTheme.accent,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp
-                )
-            }
-        }
+                            val fallbackAction = onFallbackToOnline
+if (fallbackAction != null) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(PanelBg)
+            .border(1.dp, appTheme.accent, RoundedCornerShape(10.dp))
+            .clickable(onClick = fallbackAction)
+            .padding(horizontal = 14.dp, vertical = 7.dp)
+    ) {
+        Text(
+            text = if (isArabic) "تشغيل من الرابط" else "Play Online",
+            color = appTheme.accent,
+            fontWeight = FontWeight.Bold,
+            fontSize = 12.sp
+        )
+    }
+}
                     if (displayServerIndices.size > 1) {
                         Box(
                             modifier = Modifier
