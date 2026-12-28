@@ -178,6 +178,22 @@ object UnifiedDownloadHub {
             stopHubService(appCtx)
         }
     }
+            if (jobs.isEmpty()) {
+                stopHubService(appCtx)
+            }
+        }
+    }
+
+    fun deleteDownload(context: Context, id: String, localUri: String?) {
+        cancel(context, id)
+        localUri?.let { uriString ->
+            runCatching {
+                val path = android.net.Uri.parse(uriString).path ?: uriString
+                val file = File(path)
+                if (file.exists()) file.delete()
+            }
+        }
+    }
 
     private suspend fun runEngine(
         context: Context,
