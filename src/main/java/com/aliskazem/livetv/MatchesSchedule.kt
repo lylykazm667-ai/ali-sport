@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
@@ -1440,11 +1439,11 @@ internal fun MatchesAndStandingsView(
                                     )
                                     if (lineupUrl != null) {
                                         Icon(
-                                            imageVector = Icons.Default.Groups,
+                                            imageVector = Icons.Default.Star,
                                             contentDescription = null,
                                             tint = appTheme.accent,
                                             modifier = Modifier
-                                                .size(16.dp)
+                                                .size(15.dp)
                                                 .clickable { lineupPreview = teamLbl to lineupUrl }
                                         )
                                     }
