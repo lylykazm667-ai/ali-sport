@@ -143,33 +143,16 @@ import android.app.PictureInPictureParams
 import android.util.Rational
 import androidx.compose.ui.graphics.compositeOver
 
-private const val FOOTBALL_DATA_API_KEY = "b11ae4a8257e485a83389f1ef51b8df8"
-private val REGIONAL_API_FOOTBALL_KEYS = listOf(
-    "8280cbf00eb190937d74e819db251d80",
-    "34b4b3a4b2ca1509fbc1a4fc3915298"
-)
-private val SEASONS_TO_TRY = listOf(2026, 2025)
 
 private const val REMOTE_CHANNELS_JSON_URL =
     "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/refs/heads/main/channels.json"
 private const val REMOTE_UPDATE_URL = "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/update.json"
-private const val MANUAL_SPORTS_URL =
-    "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/refs/heads/main/sports_manual.json"
+
 private const val CHANNELS_CACHE_PREFS = "alikazem_channels_cache"
 private const val CHANNELS_CACHE_KEY = "channels_json_v2"
-private const val MATCHES_CACHE_KEY = "matches_feed_cache_v3"
-private const val STANDINGS_CACHE_PREFIX = "standings_cache_v7_"
-private const val SCORERS_CACHE_PREFIX = "scorers_cache_v5_"
-private const val ASSISTS_CACHE_PREFIX = "assists_cache_v4_"
-private const val MATCH_DETAILS_CACHE_PREFIX = "match_details_v2_"
-private const val TEAM_SEASON_CACHE_PREFIX = "team_season_v2_"
 
 enum class CategoryId {
         BEIN, ALWAN, ALKASS, ABUDHABI, ALRABIAA, THMANYAH, SPORTS_MIX
-}
-
-enum class MatchFeedStatus {
-    SCHEDULED, LIVE, HALFTIME, FINISHED
 }
 
 enum class PlayerScaleMode(val labelAr: String, val labelEn: String) {
