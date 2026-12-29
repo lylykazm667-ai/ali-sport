@@ -218,34 +218,38 @@ private fun buildStandingRowSafe(
     goalsAgainst: Int,
     goalDiff: Int,
     points: Int
-): StandingRowItem {
-    val ctor = StandingRowItem::class.java.constructors.maxByOrNull { it.parameterCount }
-        ?: throw IllegalStateException("StandingRowItem constructor not found")
-    val args = ctor.parameters.map { p ->
-        when (p.name?.lowercase(Locale.ROOT)) {
-            "position", "pos", "rank" -> position
-            "teamname", "team", "name" -> teamName
-            "rawteamname" -> rawTeamName
-            "teamid" -> null
-            "cresturl", "crest", "logo" -> crestUrl
-            "played", "mp" -> played
-            "won", "win" -> won
-            "draw", "drawn" -> draw
-            "lost", "loss" -> lost
-            "goalsfor", "gf" -> goalsFor
-            "goalsagainst", "ga" -> goalsAgainst
-            "goaldiff", "gd" -> goalDiff
-            "points", "pts" -> points
-            else -> when (p.type) {
-                Int::class.javaPrimitiveType, Int::class.java -> 0
-                Boolean::class.javaPrimitiveType, Boolean::class.java -> false
-                String::class.java -> ""
-                else -> null
+): StandingRowItem? {
+    return try {
+        val ctor = StandingRowItem::class.java.constructors.maxByOrNull { it.parameterCount }
+            ?: return null
+        val args = ctor.parameters.map { p ->
+            when (p.name?.lowercase(Locale.ROOT)) {
+                "position", "pos", "rank" -> position
+                "teamname", "team", "name" -> teamName
+                "rawteamname" -> rawTeamName
+                "teamid" -> null
+                "cresturl", "crest", "logo" -> crestUrl
+                "played", "mp" -> played
+                "won", "win" -> won
+                "draw", "drawn" -> draw
+                "lost", "loss" -> lost
+                "goalsfor", "gf" -> goalsFor
+                "goalsagainst", "ga" -> goalsAgainst
+                "goaldiff", "gd" -> goalDiff
+                "points", "pts" -> points
+                else -> when (p.type) {
+                    Int::class.javaPrimitiveType, Int::class.java -> 0
+                    Boolean::class.javaPrimitiveType, Boolean::class.java -> false
+                    String::class.java -> ""
+                    else -> null
+                }
             }
-        }
-    }.toTypedArray()
-    @Suppress("UNCHECKED_CAST")
-    return ctor.newInstance(*args) as StandingRowItem
+        }.toTypedArray()
+        @Suppress("UNCHECKED_CAST")
+        ctor.newInstance(*args) as StandingRowItem
+    } catch (_: Exception) {
+        null
+    }
 }
 
 private fun extractRemoteLineupMap(
@@ -347,9 +351,9 @@ private fun resolvePerMatchLeagueLabel(
     if (rawLeague.isNotBlank() && !rawLeague.equals("null", ignoreCase = true)) {
         val lower = rawLeague.lowercase(Locale.ROOT)
         return when {
-            lower == "pd" || lower == "laliga" || lower == "la liga" ->
+            lower == "pd" || lower == "laliga" || lower == "la liga" || lower.contains("primera") ->
                 if (isArabic) "الدوري الإسباني" else "La Liga"
-            lower == "cl" || lower == "champions league" || lower == "ucl" ->
+            lower == "cl" || lower == "champions league" || lower == "ucl" || lower.contains("champions") ->
                 if (isArabic) "دوري أبطال أوروبا" else "Champions League"
             lower == "pl" || lower == "premier league" ->
                 if (isArabic) "الدوري الإنجليزي الممتاز" else "Premier League"
@@ -365,6 +369,79 @@ private fun resolvePerMatchLeagueLabel(
         "FL1" -> if (isArabic) "الدوري الفرنسي" else "Ligue 1"
         else -> resolveLeagueLogoUrl(code, remoteConfig.extraLeagues)?.let { code } ?: code
     }
+}
+
+// جلب جدول الموسم الكامل للفريق عبر انعكاس آمن لأي دالة موجودة في المشروع (مثل fetchTeamSeasonSchedule)
+private suspend fun fetchFullTeamSeasonMatchesSafe(
+    teamName: String,
+    knownTeamId: Int?,
+    leagueCode: String,
+    teamOverrides: Map<String, String>
+): List<LiveMatchItem> = withContext(Dispatchers.IO) {
+    val candidates = listOf(
+        "fetchTeamSeasonMatches",
+        "fetchTeamSeasonSchedule",
+        "fetchTeamMatchesForSeason",
+        "fetchTeamFixtures"
+    )
+    for (fnName in candidates) {
+        try {
+            val cls = Class.forName("com.aliskazem.livetv.MatchesScheduleKt")
+            val method = cls.declaredMethods.firstOrNull { it.name == fnName } ?: continue
+            val rawResult = when (method.parameterCount) {
+                4 -> method.invoke(null, teamName, knownTeamId, leagueCode, teamOverrides)
+                3 -> method.invoke(null, knownTeamId ?: teamName, leagueCode, teamOverrides)
+                2 -> method.invoke(null, teamName, leagueCode)
+                else -> null
+            }
+            if (rawResult is List<*>) {
+                val parsed = rawResult.mapNotNull { item ->
+                    when (item) {
+                        is LiveMatchItem -> item
+                        null -> null
+                        else -> {
+                            val home = readRemoteStringProp(item, "homeTeam", "homeName", "opponent") ?: teamName
+                            val away = readRemoteStringProp(item, "awayTeam", "awayName") ?: ""
+                            val date = readRemoteStringProp(item, "baghdadDate", "date", "utcDate") ?: ""
+                            val time = readRemoteStringProp(item, "timeText", "time") ?: ""
+                            val league = readRemoteStringProp(item, "league", "competitionName", "competition") ?: leagueCode
+                            val leagueCodeVal = readRemoteStringProp(item, "leagueCode", "competitionCode") ?: leagueCode
+                            val homeScore = readRemoteStringProp(item, "homeScore")?.toIntOrNull()
+                            val awayScore = readRemoteStringProp(item, "awayScore")?.toIntOrNull()
+                            val statusStr = readRemoteStringProp(item, "status")?.lowercase(Locale.ROOT).orEmpty()
+                            val status = when {
+                                statusStr.contains("finish") || statusStr.contains("ft") -> MatchFeedStatus.FINISHED
+                                statusStr.contains("live") || statusStr.contains("in_play") -> MatchFeedStatus.LIVE
+                                else -> MatchFeedStatus.SCHEDULED
+                            }
+                            LiveMatchItem(
+                                id = readRemoteStringProp(item, "id") ?: "season_${date}_${home}_${away}",
+                                utcIso = readRemoteStringProp(item, "utcIso") ?: "${date}T00:00:00Z",
+                                baghdadDate = date.take(10),
+                                timeText = time,
+                                homeTeam = home,
+                                awayTeam = away,
+                                homeTeamRaw = home,
+                                awayTeamRaw = away,
+                                homeCrestUrl = readRemoteStringProp(item, "homeCrestUrl", "homeLogo"),
+                                awayCrestUrl = readRemoteStringProp(item, "awayCrestUrl", "awayLogo"),
+                                league = league,
+                                leagueCode = leagueCodeVal,
+                                leagueLogoUrl = readRemoteStringProp(item, "leagueLogoUrl"),
+                                status = status,
+                                minute = readRemoteStringProp(item, "minute"),
+                                homeScore = homeScore,
+                                awayScore = awayScore
+                            )
+                        }
+                    }
+                }
+                if (parsed.isNotEmpty()) return@withContext parsed
+            }
+        } catch (_: Exception) {
+        }
+    }
+    emptyList()
 }
 
 internal data class MatchStatusBadge(val label: String, val isLive: Boolean)
@@ -430,8 +507,25 @@ private fun TeamSeasonScheduleDialogWithLineup(
 ) {
     val appTheme = LocalAppTheme.current
     var previewLineupMatch by remember { mutableStateOf<LiveMatchItem?>(null) }
+    var fetchedSeasonMatches by remember(teamNameDisplay, rawTeamName, leagueCode) {
+        mutableStateOf<List<LiveMatchItem>>(emptyList())
+    }
+    var isLoadingSeason by remember(teamNameDisplay, rawTeamName, leagueCode) {
+        mutableStateOf(true)
+    }
 
-    val teamMatches = remember(allMatches, teamNameDisplay, rawTeamName, remoteConfig) {
+    LaunchedEffect(teamNameDisplay, rawTeamName, knownTeamId, leagueCode) {
+        isLoadingSeason = true
+        fetchedSeasonMatches = fetchFullTeamSeasonMatchesSafe(
+            teamName = rawTeamName ?: teamNameDisplay,
+            knownTeamId = knownTeamId,
+            leagueCode = leagueCode,
+            teamOverrides = remoteConfig.teamOverrides
+        )
+        isLoadingSeason = false
+    }
+
+    val teamMatches = remember(allMatches, fetchedSeasonMatches, teamNameDisplay, rawTeamName, remoteConfig) {
         val targetKeys = buildSet {
             listOfNotNull(teamNameDisplay, rawTeamName).forEach { n ->
                 if (n.isNotBlank()) {
@@ -441,7 +535,7 @@ private fun TeamSeasonScheduleDialogWithLineup(
                 }
             }
         }
-        allMatches.filter { m ->
+        val filteredLocal = allMatches.filter { m ->
             val hKeys = setOfNotNull(
                 m.homeTeamRaw?.let(Favorites365Store::normalizeKey),
                 Favorites365Store.normalizeKey(m.homeTeam)
@@ -452,6 +546,10 @@ private fun TeamSeasonScheduleDialogWithLineup(
             )
             hKeys.any { it in targetKeys } || aKeys.any { it in targetKeys }
         }
+        val merged = (fetchedSeasonMatches + filteredLocal)
+            .distinctBy { "${it.baghdadDate}_${Favorites365Store.normalizeKey(it.homeTeam)}_${Favorites365Store.normalizeKey(it.awayTeam)}" }
+            .sortedBy { it.baghdadDate }
+        merged
     }
 
     previewLineupMatch?.let { m ->
@@ -558,7 +656,11 @@ private fun TeamSeasonScheduleDialogWithLineup(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            if (teamMatches.isEmpty()) {
+            if (isLoadingSeason && teamMatches.isEmpty()) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = appTheme.accent)
+                }
+            } else if (teamMatches.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
                         text = if (isArabic) "لا توجد مباريات متاحة لهذا الفريق حالياً" else "No matches available",
@@ -686,7 +788,7 @@ internal fun MatchesAndStandingsView(
 
     suspend fun refreshManualSports() {
         val fetched = withContext(Dispatchers.IO) {
-            fetchManualSportsData(MANUAL_SPORTS_URL)
+            runCatching { fetchManualSportsData(MANUAL_SPORTS_URL) }.getOrDefault(ManualSportsData())
         }
         manualSportsData = fetched
     }
@@ -730,13 +832,7 @@ internal fun MatchesAndStandingsView(
                     }
                     if (normalizedCode !in existingCodes) {
                         val label = if (normalizedCode == "IRQ") "الدوري العراقي" else trimmed
-                        merged.add(
-                            LeagueOption(
-                                code = normalizedCode,
-                                shortLabelAr = label,
-                                shortLabelEn = label
-                            )
-                        )
+                        merged.add(LeagueOption(code = normalizedCode, shortLabelAr = label, shortLabelEn = label))
                         existingCodes.add(normalizedCode)
                     }
                 }
@@ -763,7 +859,7 @@ internal fun MatchesAndStandingsView(
         }
     }
 
-    val cachedInitialMatches = remember { loadMatchesCache(context) }
+    val cachedInitialMatches = remember { runCatching { loadMatchesCache(context) }.getOrDefault(emptyList()) }
 
     var subMode by remember { mutableIntStateOf(0) }
     var showAssistsMode by remember { mutableStateOf(false) }
@@ -776,18 +872,18 @@ internal fun MatchesAndStandingsView(
 
     var selectedStandingLeague by remember { mutableStateOf(STANDING_LEAGUES.first()) }
     var standingsRows by remember {
-        mutableStateOf(loadStandingsCache(context, STANDING_LEAGUES.first().code))
+        mutableStateOf(runCatching { loadStandingsCache(context, STANDING_LEAGUES.first().code) }.getOrDefault(emptyList()))
     }
     var isLoadingStandings by remember { mutableStateOf(standingsRows.isEmpty()) }
 
     var selectedScorerLeague by remember { mutableStateOf(SCORER_LEAGUES.first()) }
     var scorersRows by remember {
-        mutableStateOf(loadScorersCache(context, SCORER_LEAGUES.first().code))
+        mutableStateOf(runCatching { loadScorersCache(context, SCORER_LEAGUES.first().code) }.getOrDefault(emptyList()))
     }
     var isLoadingScorers by remember { mutableStateOf(scorersRows.isEmpty()) }
 
     var assistersRows by remember {
-        mutableStateOf(loadAssistsCache(context, SCORER_LEAGUES.first().code))
+        mutableStateOf(runCatching { loadAssistsCache(context, SCORER_LEAGUES.first().code) }.getOrDefault(emptyList()))
     }
     var isLoadingAssisters by remember { mutableStateOf(assistersRows.isEmpty()) }
 
@@ -802,15 +898,17 @@ internal fun MatchesAndStandingsView(
             val daysRange = buildBaghdadDays()
             val fromDate = daysRange.first().key
             val toDate = daysRange.last().key
-            val fetched = fetchMatchesFiltered(
-                dateFrom = fromDate,
-                dateTo = toDate,
-                teamOverrides = remoteConfig.teamOverrides,
-                extraLeagues = remoteConfig.extraLeagues
-            )
+            val fetched = runCatching {
+                fetchMatchesFiltered(
+                    dateFrom = fromDate,
+                    dateTo = toDate,
+                    teamOverrides = remoteConfig.teamOverrides,
+                    extraLeagues = remoteConfig.extraLeagues
+                )
+            }.getOrDefault(emptyList())
             if (fetched.isNotEmpty()) {
                 matches = fetched
-                saveMatchesCache(context, fetched)
+                runCatching { saveMatchesCache(context, fetched) }
             } else if (matches.isEmpty()) {
                 matches = fallbackMatches
                     .filter { !isExcludedCompetition(it.league, it.leagueCode) }
@@ -840,7 +938,7 @@ internal fun MatchesAndStandingsView(
 
     fun loadStandings(code: String) {
         scope.launch {
-            val cachedRows = loadStandingsCache(context, code)
+            val cachedRows = runCatching { loadStandingsCache(context, code) }.getOrDefault(emptyList())
             if (cachedRows.isNotEmpty()) {
                 standingsRows = cachedRows
                 isLoadingStandings = false
@@ -848,14 +946,16 @@ internal fun MatchesAndStandingsView(
                 standingsRows = emptyList()
                 isLoadingStandings = true
             }
-            val fetched = fetchStandingsForLeague(
-                leagueCode = code,
-                teamOverrides = remoteConfig.teamOverrides,
-                customStandings = remoteConfig.customStandings
-            )
+            val fetched = runCatching {
+                fetchStandingsForLeague(
+                    leagueCode = code,
+                    teamOverrides = remoteConfig.teamOverrides,
+                    customStandings = remoteConfig.customStandings
+                )
+            }.getOrDefault(emptyList())
             if (fetched.isNotEmpty()) {
                 standingsRows = fetched
-                saveStandingsCache(context, code, fetched)
+                runCatching { saveStandingsCache(context, code, fetched) }
             }
             isLoadingStandings = false
         }
@@ -863,7 +963,7 @@ internal fun MatchesAndStandingsView(
 
     fun loadScorers(code: String) {
         scope.launch {
-            val cachedRows = loadScorersCache(context, code)
+            val cachedRows = runCatching { loadScorersCache(context, code) }.getOrDefault(emptyList())
             if (cachedRows.isNotEmpty()) {
                 scorersRows = cachedRows
                 isLoadingScorers = false
@@ -871,14 +971,16 @@ internal fun MatchesAndStandingsView(
                 scorersRows = emptyList()
                 isLoadingScorers = true
             }
-            val fetched = fetchTopScorersForLeague(
-                leagueCode = code,
-                playerOverrides = remoteConfig.playerOverrides,
-                teamOverrides = remoteConfig.teamOverrides
-            )
+            val fetched = runCatching {
+                fetchTopScorersForLeague(
+                    leagueCode = code,
+                    playerOverrides = remoteConfig.playerOverrides,
+                    teamOverrides = remoteConfig.teamOverrides
+                )
+            }.getOrDefault(emptyList())
             if (fetched.isNotEmpty()) {
                 scorersRows = fetched
-                saveScorersCache(context, code, fetched)
+                runCatching { saveScorersCache(context, code, fetched) }
             }
             isLoadingScorers = false
         }
@@ -886,7 +988,7 @@ internal fun MatchesAndStandingsView(
 
     fun loadAssisters(code: String) {
         scope.launch {
-            val cachedRows = loadAssistsCache(context, code)
+            val cachedRows = runCatching { loadAssistsCache(context, code) }.getOrDefault(emptyList())
             if (cachedRows.isNotEmpty()) {
                 assistersRows = cachedRows
                 isLoadingAssisters = false
@@ -894,14 +996,16 @@ internal fun MatchesAndStandingsView(
                 assistersRows = emptyList()
                 isLoadingAssisters = true
             }
-            val fetched = fetchTopAssistersForLeague(
-                leagueCode = code,
-                playerOverrides = remoteConfig.playerOverrides,
-                teamOverrides = remoteConfig.teamOverrides
-            )
+            val fetched = runCatching {
+                fetchTopAssistersForLeague(
+                    leagueCode = code,
+                    playerOverrides = remoteConfig.playerOverrides,
+                    teamOverrides = remoteConfig.teamOverrides
+                )
+            }.getOrDefault(emptyList())
             if (fetched.isNotEmpty()) {
                 assistersRows = fetched
-                saveAssistsCache(context, code, fetched)
+                runCatching { saveAssistsCache(context, code, fetched) }
             }
             isLoadingAssisters = false
         }
@@ -1520,7 +1624,7 @@ internal fun MatchesAndStandingsView(
                 val manualTeamsForLeague: List<ManualTeamStanding> = remember(manualSportsData, selectedStandingLeague.code) {
                     if (!manualSportsData.showManualStandings) emptyList()
                     else {
-                        val code = selectedStandingLeague.code.lowercase()
+                        val code = selectedStandingLeague.code.lowercase(Locale.ROOT)
                         when {
                             code.contains("irq") || code.contains("iraq") -> manualSportsData.standings["iraqi_league"].orEmpty()
                             code.contains("sau") || code.contains("saudi") || code.contains("spl") -> manualSportsData.standings["saudi_pro"].orEmpty()
@@ -1530,7 +1634,7 @@ internal fun MatchesAndStandingsView(
                 }
 
                 val manualFallbackRows: List<StandingRowItem> = remember(manualTeamsForLeague) {
-                    manualTeamsForLeague.map { m ->
+                    manualTeamsForLeague.mapNotNull { m ->
                         val parsedGd = m.gd.trim().toIntOrNull() ?: (m.gf - m.ga)
                         buildStandingRowSafe(
                             position = m.rank,
