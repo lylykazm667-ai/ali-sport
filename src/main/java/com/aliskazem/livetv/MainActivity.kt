@@ -10601,42 +10601,6 @@ suspend fun fetchRemoteUpdateConfig(configUrl: String): RemoteUpdateConfig? =
         }
     }
     
-    data class ManualMatch(
-    val id: String,
-    val date: String,
-    val time: String,
-    val league: String,
-    val status: String,
-    val minute: String,
-    val homeTeam: String,
-    val homeLogo: String,
-    val homeScore: Int,
-    val awayTeam: String,
-    val awayLogo: String,
-    val awayScore: Int
-)
-
-data class ManualTeamStanding(
-    val rank: Int,
-    val team: String,
-    val logo: String,
-    val played: Int,
-    val won: Int,
-    val draw: Int,
-    val loss: Int,
-    val gf: Int,
-    val ga: Int,
-    val gd: String,
-    val points: Int
-)
-
-data class ManualSportsData(
-    val matches: List<ManualMatch> = emptyList(),
-    val standings: Map<String, List<ManualTeamStanding>> = emptyMap(),
-    val showManualStandings: Boolean = false,
-    val extraLeagues: List<ExtraLeagueConfig> = emptyList()
-)
-
 fun fetchManualSportsData(rawUrl: String): ManualSportsData {
     val matchesList = mutableListOf<ManualMatch>()
     val standingsMap = mutableMapOf<String, List<ManualTeamStanding>>()
