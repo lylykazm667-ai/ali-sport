@@ -745,31 +745,6 @@ data class CategoryItem(
     val badgeTextColor: Color = Color.White,
     val channels: List<ChannelItem>
 )
-
-data class LiveMatchItem(
-    val id: String,
-    val fixtureId: Int? = null,
-    val fdMatchId: Int? = null,
-    val homeTeamId: Int? = null,
-    val awayTeamId: Int? = null,
-    val utcIso: String,
-    val baghdadDate: String,
-    val timeText: String,
-    val homeTeam: String,
-    val awayTeam: String,
-    val homeTeamRaw: String? = null,
-    val awayTeamRaw: String? = null,
-    val homeCrestUrl: String? = null,
-    val awayCrestUrl: String? = null,
-    val league: String,
-    val leagueCode: String? = null,
-    val leagueId: Int? = null,
-    val leagueLogoUrl: String? = null,
-    val status: MatchFeedStatus,
-    val minute: String? = null,
-    val homeScore: Int? = null,
-    val awayScore: Int? = null
-)
 data class EpisodeEntry(
     val episode: Int = 0,
     val title: String = "",
@@ -801,34 +776,6 @@ data class AllRemoteMediaData(
     val movies: List<RemoteMediaCategory> = emptyList(),
     val games: List<RemoteMediaCategory> = emptyList()
 )
-
-data class StandingRowItem(
-    val position: Int,
-    val teamName: String,
-    val rawTeamName: String? = null,
-    val teamId: Int? = null,
-    val crestUrl: String? = null,
-    val played: Int,
-    val won: Int,
-    val draw: Int,
-    val lost: Int,
-    val goalsFor: Int = 0,
-    val goalsAgainst: Int = 0,
-    val goalDiff: Int,
-    val points: Int
-)
-
-data class ScorerRowItem(
-    val rank: Int,
-    val playerId: Int? = null,
-    val playerName: String,
-    val rawPlayerName: String? = null,
-    val teamName: String,
-    val rawTeamName: String? = null,
-    val teamCrestUrl: String? = null,
-    val goals: Int,
-    val assists: Int = 0
-)
 data class BottomAdConfig(
     val enabled: Boolean = true,
     val title: String = "مساحة إعلانية متاحة",
@@ -837,90 +784,6 @@ data class BottomAdConfig(
     val targetUrl: String? = "https://t.me/Alikazem200",
     val placeholderTitle: String = "مساحة إعلانية متاحة",
     val placeholderSubtitle: String = "للتواصل وطلب إعلان أسبوعي داخل التطبيق"
-)
-data class MatchEventDetail(
-    val minute: String,
-    val type: String,
-    val isHome: Boolean,
-    val playerName: String,
-    val rawPlayerName: String,
-    val assistName: String? = null,
-    val rawAssistName: String? = null,
-    val detailText: String? = null
-)
-
-data class LineupPlayerItem(
-    val playerId: Int? = null,
-    val name: String,
-    val rawName: String,
-    val number: String?,
-    val pos: String?,
-    val rating: String?
-)
-
-data class TeamLineupBlock(
-    val teamName: String,
-    val formation: String?,
-    val startingXI: List<LineupPlayerItem>,
-    val substitutes: List<LineupPlayerItem>
-)
-
-data class MatchFullDetails(
-    val events: List<MatchEventDetail> = emptyList(),
-    val homeLineup: TeamLineupBlock? = null,
-    val awayLineup: TeamLineupBlock? = null
-)
-
-data class TeamSeasonFixtureItem(
-    val id: String,
-    val dateBaghdad: String,
-    val dayNameAr: String,
-    val dayNameEn: String,
-    val timeBaghdad: String,
-    val opponentName: String,
-    val rawOpponentName: String,
-    val opponentCrestUrl: String?,
-    val isHome: Boolean,
-    val competitionName: String,
-    val statusTextAr: String,
-    val statusTextEn: String,
-    val scoreText: String?
-)
-
-data class PlayerProfileStats(
-    val playerId: Int?,
-    val nameAr: String,
-    val nameEn: String,
-    val photoUrl: String?,
-    val nationalityAr: String,
-    val nationalityEn: String,
-    val age: String?,
-    val positionAr: String,
-    val positionEn: String,
-    val teamNameAr: String,
-    val teamNameEn: String,
-    val teamLogoUrl: String?,
-    val leagueName: String,
-    val appearances: Int,
-    val minutes: Int,
-    val goals: Int,
-    val assists: Int,
-    val rating: String?,
-    val yellowCards: Int,
-    val redCards: Int
-)
-
-data class SelectedPlayerQuery(
-    val playerId: Int?,
-    val rawPlayerName: String,
-    val rawTeamName: String?,
-    val leagueCode: String?
-)
-
-data class LeagueOption(
-    val code: String,
-    val shortLabelAr: String,
-    val shortLabelEn: String
 )
 
 data class ExtraLeagueConfig(
