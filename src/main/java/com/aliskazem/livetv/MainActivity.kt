@@ -7442,7 +7442,52 @@ private fun normalizeSearchText(text: String): String {
         .replace('\u0624', '\u0648')
         .replace('\u0626', '\u064A')
         .trim()
-}@Composable
+        private fun tokenizeMatchQuery(rawQuery: String): Pair<List<String>, Boolean> {
+    val normalized = normalizeSearchText(rawQuery)
+        .replace("ضد", " vs ")
+        .replace("versus", " vs ")
+        .replace(" - ", " vs ")
+        .replace("—", " vs ")
+
+    val hasVs = normalized.contains(" vs ")
+    val tokens = normalized
+        .split(Regex("[\\s\\-/|،,]+"))
+        .map { it.trim() }
+        .filter { it.isNotBlank() && it != "vs" && it.length >= 2 }
+        .distinct()
+
+    return tokens to hasVs
+}
+
+private fun matchesEntryExact(entry: RemoteMediaEntry, rawQuery: String): Boolean {
+    val trimmed = rawQuery.trim()
+    if (trimmed.isEmpty()) return true
+
+    val normQuery = normalizeSearchText(trimmed)
+    val titleNorm = normalizeSearchText(entry.title)
+    val subtitleNorm = normalizeSearchText(entry.subtitle)
+    val epTitlesNorm = entry.episodes.map { normalizeSearchText(it.title) }
+
+    val (tokens, isMatchQuery) = tokenizeMatchQuery(trimmed)
+    if (tokens.isEmpty()) return titleNorm.contains(normQuery)
+
+    val allHaystacks = buildList {
+        add(titleNorm)
+        if (subtitleNorm.isNotBlank()) add(subtitleNorm)
+        addAll(epTitlesNorm)
+    }
+    
+    if (isMatchQuery || tokens.size >= 2) {
+        return allHaystacks.any { hay -> tokens.all { token -> hay.contains(token) } }
+    }
+    
+    val single = tokens.first()
+    return titleNorm.contains(single) ||
+        subtitleNorm.contains(single) ||
+        epTitlesNorm.any { it.contains(single) }
+}
+}
+@Composable
 private fun DownloadsScreenContent(
     isArabic: Boolean,
     selectedTheme: AppThemeColor,
