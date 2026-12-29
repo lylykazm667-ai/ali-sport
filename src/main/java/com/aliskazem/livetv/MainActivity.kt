@@ -2619,7 +2619,7 @@ private fun detectLeagueCode(
     }
 }
 
-private fun resolveLeagueLogoUrl(
+internal fun resolveLeagueLogoUrl(
     code: String?,
     extraLeagues: List<ExtraLeagueConfig> = emptyList()
 ): String? {
@@ -2645,7 +2645,7 @@ private fun resolveLeagueLogoUrl(
 
     return LEAGUE_LOGO_URLS[cleanUpper] ?: LEAGUE_LOGO_URLS[raw]
 }
-private fun translateCompetitionName(
+internal fun translateCompetitionName(
     rawName: String,
     code: String? = null,
     extraLeagues: List<ExtraLeagueConfig> = emptyList(),
