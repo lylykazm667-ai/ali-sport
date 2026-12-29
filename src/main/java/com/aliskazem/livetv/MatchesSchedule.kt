@@ -13,7 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -133,9 +133,9 @@ private fun isLeagueFavorite(
     return candidates.any { it in favLeagues }
 }
 
-private data class MatchStatusBadge(val label: String, val isLive: Boolean)
+internal data class MatchStatusBadge(val label: String, val isLive: Boolean)
 
-private fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): MatchStatusBadge {
+internal fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): MatchStatusBadge {
     if (match.status == MatchFeedStatus.FINISHED) {
         return MatchStatusBadge(if (isArabic) "انتهت" else "FT", isLive = false)
     }
@@ -552,7 +552,6 @@ internal fun MatchesAndStandingsView(
         }
         val baseEntries = groupMatchesByLeagueOrdered(dayMatches, mergedExtraLeagues)
 
-        // تجميع البطولات ومبارياتها لإعادة ترتيب المفضلة في الأعلى بأسلوب 365
         val blocks = mutableListOf<Pair<MatchFeedListEntry.LeagueHeader, List<LiveMatchItem>>>()
         var currentHeader: MatchFeedListEntry.LeagueHeader? = null
         val currentMatches = mutableListOf<LiveMatchItem>()
@@ -590,14 +589,16 @@ internal fun MatchesAndStandingsView(
 
         buildList {
             sortedBlocks.forEach { (hdr, list) ->
-                add(MatchFeedListEntry.LeagueHeader(
-                    leagueKey = hdr.leagueKey,
-                    leagueNameAr = hdr.leagueNameAr,
-                    leagueNameEn = hdr.leagueNameEn,
-                    leagueCode = hdr.leagueCode,
-                    leagueLogoUrl = hdr.leagueLogoUrl,
-                    matchesCount = list.size
-                ))
+                add(
+                    MatchFeedListEntry.LeagueHeader(
+                        leagueKey = hdr.leagueKey,
+                        leagueNameAr = hdr.leagueNameAr,
+                        leagueNameEn = hdr.leagueNameEn,
+                        leagueCode = hdr.leagueCode,
+                        leagueLogoUrl = hdr.leagueLogoUrl,
+                        matchesCount = list.size
+                    )
+                )
                 list.forEach { add(MatchFeedListEntry.MatchCard(it)) }
             }
         }
@@ -751,7 +752,7 @@ internal fun MatchesAndStandingsView(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Icon(
-                                    imageVector = if (favoritesOnlyFilter) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                                    imageVector = if (favoritesOnlyFilter) Icons.Filled.Star else Icons.Outlined.StarOutline,
                                     contentDescription = null,
                                     tint = FavoriteStarGold,
                                     modifier = Modifier.size(14.dp)
@@ -863,7 +864,7 @@ internal fun MatchesAndStandingsView(
                                             modifier = Modifier.weight(1f)
                                         ) {
                                             Icon(
-                                                imageVector = if (favLeague) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                                                imageVector = if (favLeague) Icons.Filled.Star else Icons.Outlined.StarOutline,
                                                 contentDescription = null,
                                                 tint = if (favLeague) FavoriteStarGold else TextMuted,
                                                 modifier = Modifier
@@ -965,7 +966,7 @@ internal fun MatchesAndStandingsView(
                                                 modifier = Modifier.weight(1f)
                                             ) {
                                                 Icon(
-                                                    imageVector = if (homeFav) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                                                    imageVector = if (homeFav) Icons.Filled.Star else Icons.Outlined.StarOutline,
                                                     contentDescription = null,
                                                     tint = if (homeFav) FavoriteStarGold else TextMuted.copy(alpha = 0.65f),
                                                     modifier = Modifier
@@ -1021,7 +1022,7 @@ internal fun MatchesAndStandingsView(
                                                     modifier = Modifier.size(24.dp)
                                                 )
                                                 Icon(
-                                                    imageVector = if (awayFav) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                                                    imageVector = if (awayFav) Icons.Filled.Star else Icons.Outlined.StarOutline,
                                                     contentDescription = null,
                                                     tint = if (awayFav) FavoriteStarGold else TextMuted.copy(alpha = 0.65f),
                                                     modifier = Modifier
@@ -1068,7 +1069,7 @@ internal fun MatchesAndStandingsView(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = if (isCurrentLeagueFav) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                            imageVector = if (isCurrentLeagueFav) Icons.Filled.Star else Icons.Outlined.StarOutline,
                             contentDescription = null,
                             tint = if (isCurrentLeagueFav) FavoriteStarGold else TextMuted,
                             modifier = Modifier.size(18.dp)
@@ -1231,7 +1232,7 @@ internal fun MatchesAndStandingsView(
                                     modifier = Modifier.width(18.dp)
                                 )
                                 Icon(
-                                    imageVector = if (teamFav) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                                    imageVector = if (teamFav) Icons.Filled.Star else Icons.Outlined.StarOutline,
                                     contentDescription = null,
                                     tint = if (teamFav) FavoriteStarGold else TextMuted.copy(alpha = 0.65f),
                                     modifier = Modifier
