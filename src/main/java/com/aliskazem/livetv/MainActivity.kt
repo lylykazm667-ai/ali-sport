@@ -1156,7 +1156,7 @@ object AppSettingsStore {
 }
 
     
-private data class DayOption(
+internal data class DayOption(
     val key: String,
     val dayTitleAr: String,
     val dayTitleEn: String,
@@ -1164,7 +1164,7 @@ private data class DayOption(
     val dateLabelEn: String
 )
 
-private sealed class MatchFeedListEntry {
+internal sealed class MatchFeedListEntry {
     data class LeagueHeader(
         val leagueKey: String,
         val leagueNameAr: String,
