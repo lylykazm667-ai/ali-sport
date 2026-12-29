@@ -1,6 +1,9 @@
 package com.aliskazem.livetv
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,8 +12,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
@@ -21,16 +27,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.net.URL
 import java.time.Instant
 import java.util.Locale
 
@@ -51,6 +62,154 @@ private fun FavoriteStarIcon(
         tint = if (isFavorite) FavoriteStarGold else TextMuted.copy(alpha = 0.35f),
         modifier = modifier.clickable(onClick = onClick)
     )
+}
+
+private fun extractRemoteTeamLineupMap(
+    manualData: ManualSportsData,
+    remoteConfig: RemoteConfigData
+): Map<String, String> {
+    val map = mutableMapOf<String, String>()
+    fun putEntriesFrom(target: Any, vararg fieldNames: String) {
+        for (name in fieldNames) {
+            try {
+                val getter = target.javaClass.methods.firstOrNull {
+                    it.name.equals("get${name.replaceFirstChar { c -> c.uppercaseChar() }}", ignoreCase = true) &&
+                        it.parameterCount == 0
+                }
+                val raw = getter?.invoke(target) ?: run {
+                    val f = target.javaClass.declaredFields.firstOrNull { it.name.equals(name, ignoreCase = true) }
+                    f?.isAccessible = true
+                    f?.get(target)
+                }
+                if (raw is Map<*, *>) {
+                    raw.forEach { (k, v) ->
+                        val key = k?.toString()?.let(Favorites365Store::normalizeKey).orEmpty()
+                        val url = v?.toString()?.trim().orEmpty()
+                        if (key.isNotBlank() && url.startsWith("http", ignoreCase = true)) {
+                            map[key] = url
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    putEntriesFrom(manualData, "teamLineups", "lineupImages", "teamLineupImages", "lineups")
+    putEntriesFrom(remoteConfig, "teamLineups", "lineupImages", "teamLineupImages", "lineups")
+    return map
+}
+
+private fun resolveTeamLineupUrl(
+    lineupMap: Map<String, String>,
+    remoteConfig: RemoteConfigData,
+    vararg names: String?
+): String? {
+    if (lineupMap.isEmpty()) return null
+    val keys = buildList {
+        names.filterNotNull().forEach { n ->
+            if (n.isNotBlank()) {
+                add(Favorites365Store.normalizeKey(n))
+                add(Favorites365Store.normalizeKey(translateTeamName(n, remoteConfig.teamOverrides, true)))
+                add(Favorites365Store.normalizeKey(translateTeamName(n, remoteConfig.teamOverrides, false)))
+            }
+        }
+    }
+    return keys.firstNotNullOfOrNull { lineupMap[it] }
+}
+
+@Composable
+private fun TeamLineupRemoteDialog(
+    teamTitle: String,
+    imageUrl: String,
+    isArabic: Boolean,
+    onDismiss: () -> Unit
+) {
+    val appTheme = LocalAppTheme.current
+    var bitmap by remember(imageUrl) { mutableStateOf<Bitmap?>(null) }
+    var failed by remember(imageUrl) { mutableStateOf(false) }
+
+    LaunchedEffect(imageUrl) {
+        failed = false
+        bitmap = withContext(Dispatchers.IO) {
+            try {
+                URL(imageUrl).openStream().use { BitmapFactory.decodeStream(it) }
+            } catch (_: Exception) {
+                null
+            }
+        }
+        if (bitmap == null) failed = true
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth(0.94f)
+                .clip(RoundedCornerShape(18.dp))
+                .background(appTheme.panel)
+                .border(1.dp, appTheme.border, RoundedCornerShape(18.dp))
+                .padding(14.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = if (isArabic) "تشكيلة $teamTitle" else "$teamTitle Lineup",
+                    color = TextWhite,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 15.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .background(appTheme.tile)
+                        .clickable(onClick = onDismiss),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Default.Close, contentDescription = null, tint = TextWhite, modifier = Modifier.size(16.dp))
+                }
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 240.dp, max = 460.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(appTheme.tile),
+                contentAlignment = Alignment.Center
+            ) {
+                when {
+                    bitmap != null -> {
+                        Image(
+                            bitmap = bitmap!!.asImageBitmap(),
+                            contentDescription = null,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                    failed -> {
+                        Text(
+                            text = if (isArabic) "تعذر تحميل صورة التشكيلة" else "Failed to load lineup image",
+                            color = TextMuted,
+                            fontSize = 12.sp
+                        )
+                    }
+                    else -> {
+                        CircularProgressIndicator(color = appTheme.accent)
+                    }
+                }
+            }
+        }
+    }
 }
 
 private object Favorites365Store {
@@ -217,6 +376,7 @@ internal fun MatchesAndStandingsView(
     var selectedTeamForSchedule by remember { mutableStateOf<StandingRowItem?>(null) }
     var selectedPlayerQuery by remember { mutableStateOf<SelectedPlayerQuery?>(null) }
     var manualSportsData by remember { mutableStateOf(ManualSportsData()) }
+    var lineupPreview by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     fun toggleTeamFav(vararg names: String?) {
         favTeams = Favorites365Store.toggleTeam(context, names.filterNotNull().filter { it.isNotBlank() })
@@ -231,6 +391,10 @@ internal fun MatchesAndStandingsView(
             val fetched = fetchManualSportsData(MANUAL_SPORTS_URL)
             manualSportsData = fetched
         }
+    }
+
+    val teamLineupMap = remember(manualSportsData, remoteConfig) {
+        extractRemoteTeamLineupMap(manualSportsData, remoteConfig)
     }
 
     val standingLeagues = remember(remoteConfig.extraLeagues, remoteConfig.customStandings, manualSportsData, favLeagues) {
@@ -620,6 +784,15 @@ internal fun MatchesAndStandingsView(
     val selectedDayInfo = dayOptions.find { it.key == selectedDayKey }
         ?: dayOptions.find { it.key == todayKey }
         ?: dayOptions.first()
+
+    lineupPreview?.let { (teamTitle, url) ->
+        TeamLineupRemoteDialog(
+            teamTitle = teamTitle,
+            imageUrl = url,
+            isArabic = isArabic,
+            onDismiss = { lineupPreview = null }
+        )
+    }
 
     selectedMatchForDetails?.let { matchToOpen ->
         MatchDetailsDialog(
@@ -1222,6 +1395,7 @@ internal fun MatchesAndStandingsView(
                             }
                             val teamLbl = translateTeamName(row.rawTeamName ?: row.teamName, remoteConfig.teamOverrides, isArabic)
                             val teamFav = isTeamFavorite(favTeams, remoteConfig, row.rawTeamName, row.teamName, teamLbl)
+                            val lineupUrl = resolveTeamLineupUrl(teamLineupMap, remoteConfig, row.rawTeamName, row.teamName, teamLbl)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1261,8 +1435,19 @@ internal fun MatchesAndStandingsView(
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
                                     )
+                                    if (lineupUrl != null) {
+                                        Icon(
+                                            imageVector = Icons.Default.Groups,
+                                            contentDescription = null,
+                                            tint = appTheme.accent,
+                                            modifier = Modifier
+                                                .size(16.dp)
+                                                .clickable { lineupPreview = teamLbl to lineupUrl }
+                                        )
+                                    }
                                 }
                                 Text("${row.played}", color = TextMuted, fontSize = 11.sp, modifier = Modifier.width(24.dp), textAlign = TextAlign.Center)
                                 Text("${row.won}", color = TextMuted, fontSize = 11.sp, modifier = Modifier.width(20.dp), textAlign = TextAlign.Center)
