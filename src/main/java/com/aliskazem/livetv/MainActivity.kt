@@ -7978,7 +7978,7 @@ private fun LeagueFallbackMark(
 }
 
 @Composable
-private fun RemoteCrestBadge(
+internal fun RemoteCrestBadge(
     crestUrl: String?,
     fallbackLabel: String,
     modifier: Modifier = Modifier,
