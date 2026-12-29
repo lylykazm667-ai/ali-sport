@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -88,6 +89,15 @@ internal fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): Mat
     return MatchStatusBadge(if (isArabic) "لم يبدأ" else "NS", isLive = false)
 }
 
+private fun normalizeRemoteLeagueCode(rawKey: String): String {
+    val trimmed = rawKey.trim()
+    return when (trimmed.lowercase(Locale.ROOT)) {
+        "iraqi_league", "iraq_league", "iraq" -> "IRQ"
+        "saudi_pro", "saudi_league", "saudi" -> "SAU"
+        else -> trimmed.uppercase(Locale.ROOT)
+    }
+}
+
 @Composable
 internal fun MatchesAndStandingsView(
     fallbackMatches: List<LiveMatchItem>,
@@ -107,10 +117,21 @@ internal fun MatchesAndStandingsView(
     var manualSportsData by remember { mutableStateOf(ManualSportsData()) }
     var liveOnlyFilter by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        withContext(Dispatchers.IO) {
-            manualSportsData = fetchManualSportsData(MANUAL_SPORTS_URL)
+    suspend fun refreshManualSportsRemote() {
+        val fetchedManual = withContext(Dispatchers.IO) {
+            fetchManualSportsData(MANUAL_SPORTS_URL)
         }
+        if (
+            fetchedManual.matches.isNotEmpty() ||
+            fetchedManual.standings.isNotEmpty() ||
+            fetchedManual.extraLeagues.isNotEmpty()
+        ) {
+            manualSportsData = fetchedManual
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        refreshManualSportsRemote()
     }
 
     val standingLeagues = remember(remoteConfig.extraLeagues, remoteConfig.customStandings, manualSportsData) {
@@ -118,52 +139,41 @@ internal fun MatchesAndStandingsView(
         val existingCodes = merged.map { it.code.uppercase(Locale.ROOT) }.toMutableSet()
 
         remoteConfig.extraLeagues.forEach { ex ->
-            val codeUpper = ex.code.uppercase(Locale.ROOT)
-            if (!isExcludedCompetition(ex.name, codeUpper) && codeUpper !in existingCodes) {
+            val codeUpper = normalizeRemoteLeagueCode(ex.code)
+            if (codeUpper.isNotBlank() && codeUpper !in existingCodes) {
                 merged.add(LeagueOption(code = codeUpper, shortLabelAr = ex.shortLabel, shortLabelEn = ex.shortLabel))
                 existingCodes.add(codeUpper)
             }
         }
 
         remoteConfig.customStandings.keys.forEach { rawKey ->
-            val codeUpper = rawKey.trim().uppercase(Locale.ROOT)
-            if (!isExcludedCompetition(codeUpper, codeUpper) && codeUpper !in existingCodes) {
+            val codeUpper = normalizeRemoteLeagueCode(rawKey)
+            if (codeUpper.isNotBlank() && codeUpper !in existingCodes) {
                 merged.add(LeagueOption(code = codeUpper, shortLabelAr = codeUpper, shortLabelEn = codeUpper))
                 existingCodes.add(codeUpper)
             }
         }
 
-        if (manualSportsData.showManualStandings) {
-            manualSportsData.standings.keys.forEach { rawKey ->
-                val trimmed = rawKey.trim()
-                if (trimmed.isNotBlank()) {
-                    val normalizedCode = when (trimmed.lowercase(Locale.ROOT)) {
-                        "iraqi_league", "iraq_league", "iraq" -> "IRQ"
-                        "saudi_pro", "saudi_league", "saudi" -> "SAU"
-                        else -> trimmed.uppercase(Locale.ROOT)
-                    }
-                    if (normalizedCode !in existingCodes) {
-                        val label = if (normalizedCode == "IRQ") "الدوري العراقي" else trimmed
-                        merged.add(LeagueOption(code = normalizedCode, shortLabelAr = label, shortLabelEn = label))
-                        existingCodes.add(normalizedCode)
-                    }
+        manualSportsData.standings.keys.forEach { rawKey ->
+            val trimmed = rawKey.trim()
+            if (trimmed.isNotBlank()) {
+                val normalizedCode = normalizeRemoteLeagueCode(trimmed)
+                if (normalizedCode !in existingCodes) {
+                    val label = if (normalizedCode == "IRQ") "الدوري العراقي" else trimmed
+                    merged.add(LeagueOption(code = normalizedCode, shortLabelAr = label, shortLabelEn = label))
+                    existingCodes.add(normalizedCode)
                 }
             }
         }
         merged
     }
 
-    val scorerLeagues = remember(remoteConfig.extraLeagues) {
+    val scorerLeagues = remember(remoteConfig.extraLeagues, manualSportsData.extraLeagues) {
         val merged = SCORER_LEAGUES.toMutableList()
         val existingCodes = merged.map { it.code.uppercase(Locale.ROOT) }.toMutableSet()
-        remoteConfig.extraLeagues.forEach { ex ->
-            val codeUpper = ex.code.uppercase(Locale.ROOT)
-            if (
-                codeUpper != "IRQ" &&
-                !isExcludedCompetition(ex.name, codeUpper) &&
-                codeUpper !in existingCodes &&
-                codeUpper in REGIONAL_API_FOOTBALL_LEAGUE_IDS
-            ) {
+        (remoteConfig.extraLeagues + manualSportsData.extraLeagues).forEach { ex ->
+            val codeUpper = normalizeRemoteLeagueCode(ex.code)
+            if (codeUpper.isNotBlank() && codeUpper !in existingCodes) {
                 merged.add(LeagueOption(code = codeUpper, shortLabelAr = ex.shortLabel, shortLabelEn = ex.shortLabel))
                 existingCodes.add(codeUpper)
             }
@@ -193,28 +203,54 @@ internal fun MatchesAndStandingsView(
     var assistersRows by remember { mutableStateOf(loadAssistsCache(context, SCORER_LEAGUES.first().code)) }
     var isLoadingAssisters by remember { mutableStateOf(assistersRows.isEmpty()) }
 
+    fun buildManualStandingsFallback(code: String): List<StandingRowItem> {
+        val target = normalizeRemoteLeagueCode(code)
+        val matchedEntry = manualSportsData.standings.entries.firstOrNull { (k, _) ->
+            normalizeRemoteLeagueCode(k) == target
+        } ?: return emptyList()
+
+        return matchedEntry.value.mapIndexed { idx, row ->
+            StandingRowItem(
+                position = if (row.position > 0) row.position else idx + 1,
+                teamName = row.teamName,
+                rawTeamName = row.teamName,
+                teamId = null,
+                crestUrl = row.crestUrl.takeIf { it.isNotBlank() },
+                played = row.played,
+                won = row.won,
+                drawn = row.drawn,
+                lost = row.lost,
+                goalDiff = row.goalDiff,
+                points = row.points
+            )
+        }
+    }
+
     fun loadMatches(manual: Boolean = false) {
         scope.launch {
             if (manual) isRefreshing = true else if (matches.isEmpty()) isLoadingMatches = true
+            if (manual) refreshManualSportsRemote()
+
             val daysRange = buildBaghdadDays()
+            val mergedExtra = (remoteConfig.extraLeagues + manualSportsData.extraLeagues)
+                .distinctBy { it.code.trim().uppercase(Locale.ROOT) }
+
             val fetched = fetchMatchesFiltered(
                 dateFrom = daysRange.first().key,
                 dateTo = daysRange.last().key,
                 teamOverrides = remoteConfig.teamOverrides,
-                extraLeagues = remoteConfig.extraLeagues
+                extraLeagues = mergedExtra
             )
             if (fetched.isNotEmpty()) {
                 matches = fetched
                 saveMatchesCache(context, fetched)
             } else if (matches.isEmpty()) {
-                matches = fallbackMatches
-                    .filter { !isExcludedCompetition(it.league, it.leagueCode) }
-                    .map { m ->
-                        m.copy(
-                            homeTeam = translateTeamName(m.homeTeamRaw ?: m.homeTeam, remoteConfig.teamOverrides, isArabic = true),
-                            awayTeam = translateTeamName(m.awayTeamRaw ?: m.awayTeam, remoteConfig.teamOverrides, isArabic = true)
-                        )
-                    }
+                matches = fallbackMatches.map { m ->
+                    m.copy(
+                        homeTeam = translateTeamName(m.homeTeamRaw ?: m.homeTeam, remoteConfig.teamOverrides, isArabic = true),
+                        awayTeam = translateTeamName(m.awayTeamRaw ?: m.awayTeam, remoteConfig.teamOverrides, isArabic = true)
+                    )
+                }
             }
             isLoadingMatches = false
             isRefreshing = false
@@ -236,17 +272,46 @@ internal fun MatchesAndStandingsView(
     fun loadStandings(code: String) {
         scope.launch {
             val cachedRows = loadStandingsCache(context, code)
+            val remoteManualRows = buildManualStandingsFallback(code)
             if (cachedRows.isNotEmpty()) {
                 standingsRows = cachedRows
+                isLoadingStandings = false
+            } else if (remoteManualRows.isNotEmpty()) {
+                standingsRows = remoteManualRows
                 isLoadingStandings = false
             } else {
                 standingsRows = emptyList()
                 isLoadingStandings = true
             }
-            val fetched = fetchStandingsForLeague(code, remoteConfig.teamOverrides, remoteConfig.customStandings)
+
+            val mergedCustom = buildMap {
+                putAll(remoteConfig.customStandings)
+                manualSportsData.standings.forEach { (k, rows) ->
+                    val norm = normalizeRemoteLeagueCode(k)
+                    if (!containsKey(norm)) {
+                        put(norm, rows.mapIndexed { i, r ->
+                            CustomStandingRow(
+                                position = if (r.position > 0) r.position else i + 1,
+                                teamName = r.teamName,
+                                crestUrl = r.crestUrl,
+                                played = r.played,
+                                won = r.won,
+                                drawn = r.drawn,
+                                lost = r.lost,
+                                goalDiff = r.goalDiff,
+                                points = r.points
+                            )
+                        })
+                    }
+                }
+            }
+
+            val fetched = fetchStandingsForLeague(code, remoteConfig.teamOverrides, mergedCustom)
             if (fetched.isNotEmpty()) {
                 standingsRows = fetched
                 saveStandingsCache(context, code, fetched)
+            } else if (remoteManualRows.isNotEmpty()) {
+                standingsRows = remoteManualRows
             }
             isLoadingStandings = false
         }
@@ -301,6 +366,7 @@ internal fun MatchesAndStandingsView(
                 dayTick++
                 selectedDayKey = latestToday
             }
+            refreshManualSportsRemote()
             if (subMode == 0) loadMatches(manual = false)
             else if (subMode == 1) loadStandings(selectedStandingLeague.code)
         }
@@ -314,7 +380,7 @@ internal fun MatchesAndStandingsView(
         }
     }
 
-    LaunchedEffect(subMode, selectedStandingLeague) {
+    LaunchedEffect(subMode, selectedStandingLeague, manualSportsData) {
         if (subMode == 1) loadStandings(selectedStandingLeague.code)
     }
 
@@ -325,9 +391,7 @@ internal fun MatchesAndStandingsView(
     }
 
     LaunchedEffect(selectedDayKey, remoteConfig) {
-        withContext(Dispatchers.IO) {
-            manualSportsData = fetchManualSportsData(MANUAL_SPORTS_URL)
-        }
+        refreshManualSportsRemote()
     }
 
     val manualDayMatches = remember(manualSportsData.matches, selectedDayKey, isArabic) {
@@ -381,12 +445,7 @@ internal fun MatchesAndStandingsView(
     }
 
     val dayMatches = remember(matches, selectedDayKey, manualDayMatches, liveOnlyFilter) {
-        val apiMatches = matches.filter {
-            it.baghdadDate == selectedDayKey &&
-                !isExcludedCompetition(it.league, it.leagueCode) &&
-                !isExcludedCompetition(it.homeTeam) &&
-                !isExcludedCompetition(it.awayTeam)
-        }
+        val apiMatches = matches.filter { it.baghdadDate == selectedDayKey }
         val combined = manualDayMatches + apiMatches
         if (liveOnlyFilter) {
             combined.filter { it.status == MatchFeedStatus.LIVE || it.status == MatchFeedStatus.HALFTIME }
@@ -632,7 +691,7 @@ internal fun MatchesAndStandingsView(
                             text = if (liveOnlyFilter) {
                                 if (isArabic) "لا توجد مباريات مباشرة حالياً" else "No live matches right now"
                             } else {
-                                if (isArabic) "لا توجد مباريات لهذا اليوم ضمن البطولات المعتمدة" else "No matches scheduled for this day"
+                                if (isArabic) "لا توجد مباريات لهذا اليوم" else "No matches scheduled for this day"
                             },
                             color = TextMuted,
                             fontSize = 13.sp,
@@ -648,7 +707,7 @@ internal fun MatchesAndStandingsView(
                         if (liveBlocks.isNotEmpty()) {
                             item(key = "sec_live") {
                                 SectionPill365(
-                                    title = if (isArabic) "البطولات المفضلة - مباشر" else "Live Matches",
+                                    title = if (isArabic) "جميع البطولات - مباشر" else "Live Matches",
                                     pillColor = LiveRed
                                 )
                             }
@@ -671,7 +730,7 @@ internal fun MatchesAndStandingsView(
                         if (!liveOnlyFilter && upcomingOrOtherBlocks.isNotEmpty()) {
                             item(key = "sec_upcoming") {
                                 SectionPill365(
-                                    title = if (isArabic) "قريباً - البطولات المفضلة" else "Upcoming Matches",
+                                    title = if (isArabic) "قريباً - جميع البطولات" else "Upcoming Matches",
                                     pillColor = Pill365Bg
                                 )
                             }
@@ -695,7 +754,6 @@ internal fun MatchesAndStandingsView(
             }
 
             1 -> {
-                // أبقِ قسم الترتيب كما هو في كودك الأول
                 StandingsTabContent365(
                     standingLeagues = standingLeagues,
                     selectedStandingLeague = selectedStandingLeague,
@@ -710,7 +768,6 @@ internal fun MatchesAndStandingsView(
             }
 
             else -> {
-                // أبقِ قسم الهدافين والأسيست كما هو في كودك الأول
                 ScorersTabContent365(
                     scorerLeagues = scorerLeagues,
                     selectedScorerLeague = selectedScorerLeague,
@@ -847,7 +904,6 @@ private fun MatchRow365(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // صاحب الأرض
             Column(
                 modifier = Modifier.weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -869,7 +925,6 @@ private fun MatchRow365(
                 )
             }
 
-            // المنتصف: نتيجة أو وقت
             Column(
                 modifier = Modifier.padding(horizontal = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -912,7 +967,6 @@ private fun MatchRow365(
                 }
             }
 
-            // الضيف
             Column(
                 modifier = Modifier.weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally
