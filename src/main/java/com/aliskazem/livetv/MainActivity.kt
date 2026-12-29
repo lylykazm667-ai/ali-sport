@@ -2173,7 +2173,7 @@ private fun loadCachedChannelsJson(context: Context): String? {
     return loadCachedString(context, CHANNELS_CACHE_KEY)
 }
 
-private fun saveMatchesCache(context: Context, list: List<LiveMatchItem>) {
+internal fun saveMatchesCache(context: Context, list: List<LiveMatchItem>) {
     try {
         val arr = JSONArray()
         list.forEach { m ->
@@ -2209,7 +2209,7 @@ private fun saveMatchesCache(context: Context, list: List<LiveMatchItem>) {
     }
 }
 
-private fun loadMatchesCache(context: Context): List<LiveMatchItem> {
+internal fun loadMatchesCache(context: Context): List<LiveMatchItem> {
     val raw = loadCachedString(context, MATCHES_CACHE_KEY) ?: return emptyList()
     return try {
         val arr = JSONArray(raw)
@@ -2258,7 +2258,7 @@ private fun loadMatchesCache(context: Context): List<LiveMatchItem> {
     }
 }
 
-private fun saveStandingsCache(context: Context, leagueCode: String, rows: List<StandingRowItem>) {
+internal fun saveStandingsCache(context: Context, leagueCode: String, rows: List<StandingRowItem>) {
     try {
         val arr = JSONArray()
         rows.forEach { r ->
@@ -2285,7 +2285,7 @@ private fun saveStandingsCache(context: Context, leagueCode: String, rows: List<
     }
 }
 
-private fun loadStandingsCache(context: Context, leagueCode: String): List<StandingRowItem> {
+internal fun loadStandingsCache(context: Context, leagueCode: String): List<StandingRowItem> {
     val cleanCode = leagueCode.trim().uppercase(Locale.ROOT)
     if (cleanCode == "IRQ" || isExcludedCompetition(cleanCode, cleanCode)) return emptyList()
     val raw = loadCachedString(context, "$STANDINGS_CACHE_PREFIX$cleanCode")
@@ -2326,7 +2326,7 @@ private fun loadStandingsCache(context: Context, leagueCode: String): List<Stand
     }
 }
 
-private fun saveScorersCache(context: Context, leagueCode: String, rows: List<ScorerRowItem>) {
+internal fun saveScorersCache(context: Context, leagueCode: String, rows: List<ScorerRowItem>) {
     try {
         val arr = JSONArray()
         rows.forEach { r ->
@@ -2349,7 +2349,7 @@ private fun saveScorersCache(context: Context, leagueCode: String, rows: List<Sc
     }
 }
 
-private fun loadScorersCache(context: Context, leagueCode: String): List<ScorerRowItem> {
+internal fun loadScorersCache(context: Context, leagueCode: String): List<ScorerRowItem> {
     val raw = loadCachedString(context, "$SCORERS_CACHE_PREFIX${leagueCode.uppercase(Locale.ROOT)}")
         ?: return emptyList()
     return try {
@@ -2377,7 +2377,7 @@ private fun loadScorersCache(context: Context, leagueCode: String): List<ScorerR
     }
 }
 
-private fun saveAssistsCache(context: Context, leagueCode: String, rows: List<ScorerRowItem>) {
+internal fun saveAssistsCache(context: Context, leagueCode: String, rows: List<ScorerRowItem>) {
     try {
         val arr = JSONArray()
         rows.forEach { r ->
@@ -2400,7 +2400,7 @@ private fun saveAssistsCache(context: Context, leagueCode: String, rows: List<Sc
     }
 }
 
-private fun loadAssistsCache(context: Context, leagueCode: String): List<ScorerRowItem> {
+internal fun loadAssistsCache(context: Context, leagueCode: String): List<ScorerRowItem> {
     val raw = loadCachedString(context, "$ASSISTS_CACHE_PREFIX${leagueCode.uppercase(Locale.ROOT)}")
         ?: return emptyList()
     return try {
