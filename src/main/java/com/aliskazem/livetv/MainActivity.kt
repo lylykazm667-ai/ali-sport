@@ -8022,7 +8022,7 @@ internal fun RemoteCrestBadge(
 }
 
 @Composable
-private fun PlayerStatsDialog(
+internal fun PlayerStatsDialog(
     query: SelectedPlayerQuery,
     remoteConfig: RemoteConfigData,
     isArabic: Boolean,
@@ -8247,7 +8247,7 @@ val appTheme = LocalAppTheme.current
 }
 
 @Composable
-private fun MatchDetailsDialog(
+internal fun MatchDetailsDialog(
     match: LiveMatchItem,
     remoteConfig: RemoteConfigData,
     isArabic: Boolean,
@@ -8666,7 +8666,7 @@ private fun MatchDetailsDialog(
 }
 
 @Composable
-private fun TeamSeasonScheduleDialog(
+internal fun TeamSeasonScheduleDialog(
     teamNameDisplay: String,
     rawTeamName: String?,
     knownTeamId: Int?,
