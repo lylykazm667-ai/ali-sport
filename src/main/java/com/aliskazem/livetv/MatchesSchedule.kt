@@ -8,10 +8,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -27,8 +25,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -36,9 +32,9 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.util.Locale
 
-private data class MatchStatusBadge(val label: String, val isLive: Boolean)
+internal data class MatchStatusBadge(val label: String, val isLive: Boolean)
 
-private fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): MatchStatusBadge {
+internal fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): MatchStatusBadge {
     if (match.status == MatchFeedStatus.FINISHED) {
         return MatchStatusBadge(if (isArabic) "انتهت" else "FT", isLive = false)
     }
@@ -86,7 +82,7 @@ private fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): Matc
 }
 
 @Composable
-private fun MatchesAndStandingsView(
+internal fun MatchesAndStandingsView(
     fallbackMatches: List<LiveMatchItem>,
     remoteConfig: RemoteConfigData,
     isArabic: Boolean
