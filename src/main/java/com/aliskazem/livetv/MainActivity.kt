@@ -5666,8 +5666,10 @@ DisposableEffect(exoPlayer, mediaKey) {
                     }
                 },
                 update = { view ->
-                    view.player = exoPlayer
-                    view.resizeMode = selectedResize.mode
+    if (view.player !== exoPlayer) {
+        view.player = exoPlayer
+    }
+    view.resizeMode = selectedResize.mode
                 },
                 modifier = Modifier.fillMaxSize()
             )
