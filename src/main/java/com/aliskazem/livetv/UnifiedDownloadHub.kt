@@ -22,6 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -443,6 +444,27 @@ object UnifiedDownloadHub {
     private fun isHlsPlaylistUrl(url: String): Boolean =
         url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
 
+    private data class HlsVariant(
+        val bandwidth: Long,
+        val uri: String,
+        val audioGroupId: String?
+    )
+
+    private data class HlsAudioRendition(
+        val groupId: String,
+        val name: String,
+        val language: String?,
+        val isDefault: Boolean,
+        val uri: String?
+    )
+
+    private data class DownloadedMediaTrack(
+        val playlistFileName: String,
+        val targetDuration: String,
+        val initFileName: String?,
+        val segmentFileNames: List<String>
+    )
+
     private suspend fun downloadHlsOfflinePackage(
         context: Context,
         id: String,
@@ -453,125 +475,111 @@ object UnifiedDownloadHub {
     ): Boolean = withContext(Dispatchers.IO) {
         try {
             val rootPlaylist = fetchText(url) ?: return@withContext false
-            val baseUri = URL(url)
-
-            val variantUrl = if (rootPlaylist.contains("#EXT-X-STREAM-INF")) {
-                var bestBandwidth = -1L
-                var bestUri: String? = null
-                val lines = rootPlaylist.lines()
-                for (i in lines.indices) {
-                    val line = lines[i].trim()
-                    if (line.startsWith("#EXT-X-STREAM-INF")) {
-                        val bw = Regex("""BANDWIDTH=(\d+)""").find(line)
-                            ?.groupValues?.getOrNull(1)?.toLongOrNull() ?: 0L
-                        val next = lines.getOrNull(i + 1)?.trim().orEmpty()
-                        if (next.isNotEmpty() && !next.startsWith("#") && bw >= bestBandwidth) {
-                            bestBandwidth = bw
-                            bestUri = next
-                        }
-                    }
-                }
-                bestUri?.let { URL(baseUri, it).toString() } ?: return@withContext false
-            } else {
-                url
-            }
-
-            val mediaPlaylist = if (variantUrl == url) {
-                rootPlaylist
-            } else {
-                fetchText(variantUrl) ?: return@withContext false
-            }
-
-            if (mediaPlaylist.contains("#EXT-X-KEY") && !mediaPlaylist.contains("METHOD=NONE")) {
+            if (rootPlaylist.contains("#EXT-X-KEY") && !rootPlaylist.contains("METHOD=NONE")) {
                 return@withContext false
             }
 
-            val mediaBase = URL(variantUrl)
+            val rootBase = URL(url)
             val cacheDir = hlsCacheDirFor(context, id).apply { mkdirs() }
 
-            val initMapRegex = Regex("""(#EXT-X-MAP:[^>]*URI=")([^"]+)(")""")
-            val initMatch = initMapRegex.find(mediaPlaylist)
-            val initSegmentFile: File? = if (initMatch != null) {
-                val initUrl = URL(mediaBase, initMatch.groupValues[2]).toString()
-                val file = File(cacheDir, "init.mp4")
-                if (!downloadSingleSegment(initUrl, file, cacheDir, shouldStop)) return@withContext false
-                file
+            val isMaster = rootPlaylist.contains("#EXT-X-STREAM-INF")
+            val audioRenditions = parseAudioRenditions(rootPlaylist)
+
+            val selectedVariant: HlsVariant? = if (isMaster) {
+                parseVariants(rootPlaylist).maxByOrNull { variant ->
+                    val hasAudio = variant.audioGroupId?.let { gid ->
+                        audioRenditions.any { it.groupId == gid && !it.uri.isNullOrBlank() }
+                    } ?: false
+                    // نفضل النسخة ذات الصوت المتاح ثم الأعلى جودة
+                    (if (hasAudio) 1_000_000_000_000L else 0L) + variant.bandwidth
+                }
             } else {
                 null
             }
 
-            val rawLines = mediaPlaylist.lines()
-            val segmentUrls = rawLines
-                .map { it.trim() }
-                .filter { it.isNotEmpty() && !it.startsWith("#") }
-                .map { URL(mediaBase, it).toString() }
-
-            if (segmentUrls.isEmpty()) return@withContext false
-
-            val segmentFiles = segmentUrls.mapIndexed { index, segUrl ->
-                val ext = segUrl.substringBefore('?').substringAfterLast('.', "ts")
-                    .lowercase()
-                    .replace(Regex("[^a-z0-9]"), "")
-                    .ifBlank { "ts" }
-                File(cacheDir, "seg_${index.toString().padStart(5, '0')}.$ext")
+            val videoPlaylistUrl = if (isMaster) {
+                val rawUri = selectedVariant?.uri ?: return@withContext false
+                URL(rootBase, rawUri).toString()
+            } else {
+                url
             }
 
-            var completedCount = segmentFiles.count { it.exists() && it.length() > 0L }
-            onProgress(((completedCount * 96L) / segmentFiles.size).toInt().coerceIn(1, 96))
+            val videoMediaPlaylist = if (videoPlaylistUrl == url) {
+                rootPlaylist
+            } else {
+                fetchText(videoPlaylistUrl) ?: return@withContext false
+            }
+            if (videoMediaPlaylist.contains("#EXT-X-KEY") && !videoMediaPlaylist.contains("METHOD=NONE")) {
+                return@withContext false
+            }
 
-            segmentUrls.forEachIndexed { index, segUrl ->
-                if (shouldStop()) return@withContext false
-                val segFile = segmentFiles[index]
-                if (segFile.exists() && segFile.length() > 0L) {
-                    return@forEachIndexed
+            val videoTrack = downloadMediaTrack(
+                playlistUrl = videoPlaylistUrl,
+                playlistContent = videoMediaPlaylist,
+                cacheDir = cacheDir,
+                prefix = "vid",
+                playlistOutputName = "video_index.m3u8",
+                shouldStop = shouldStop,
+                onTrackProgress = { pct -> onProgress((pct * 0.72f).toInt().coerceIn(1, 72)) }
+            ) ?: return@withContext false
+
+            val audioGroupId = selectedVariant?.audioGroupId
+            val chosenAudio = if (audioGroupId != null) {
+                audioRenditions
+                    .filter { it.groupId == audioGroupId && !it.uri.isNullOrBlank() }
+                    .sortedWith(
+                        compareByDescending<HlsAudioRendition> { it.isDefault }
+                            .thenByDescending { it.language?.startsWith("ar", ignoreCase = true) == true }
+                    )
+                    .firstOrNull()
+            } else {
+                null
+            }
+
+            var audioTrack: DownloadedMediaTrack? = null
+            if (chosenAudio?.uri != null) {
+                val audioPlaylistUrl = URL(rootBase, chosenAudio.uri).toString()
+                val audioPlaylistContent = fetchText(audioPlaylistUrl)
+                if (
+                    audioPlaylistContent != null &&
+                    (!audioPlaylistContent.contains("#EXT-X-KEY") || audioPlaylistContent.contains("METHOD=NONE"))
+                ) {
+                    audioTrack = downloadMediaTrack(
+                        playlistUrl = audioPlaylistUrl,
+                        playlistContent = audioPlaylistContent,
+                        cacheDir = cacheDir,
+                        prefix = "aud",
+                        playlistOutputName = "audio_index.m3u8",
+                        shouldStop = shouldStop,
+                        onTrackProgress = { pct ->
+                            onProgress((72 + (pct * 0.25f)).toInt().coerceIn(72, 97))
+                        }
+                    )
                 }
-                if (!downloadSingleSegment(segUrl, segFile, cacheDir, shouldStop)) {
-                    return@withContext false
-                }
-                completedCount++
-                val pct = ((completedCount * 96L) / segmentFiles.size).toInt().coerceIn(1, 96)
-                onProgress(pct)
             }
 
             if (shouldStop()) return@withContext false
 
-            val targetDuration = Regex("""#EXT-X-TARGETDURATION:(\d+)""")
-                .find(mediaPlaylist)?.groupValues?.getOrNull(1) ?: "10"
-
-            var segCursor = 0
-            val rewrittenLines = buildList {
+            val finalLines = buildList {
                 add("#EXTM3U")
-                add("#EXT-X-VERSION:3")
-                add("#EXT-X-TARGETDURATION:$targetDuration")
-                add("#EXT-X-MEDIA-SEQUENCE:0")
-                add("#EXT-X-PLAYLIST-TYPE:VOD")
-                if (initSegmentFile != null) {
-                    add("#EXT-X-MAP:URI=\"${initSegmentFile.name}\"")
+                add("#EXT-X-VERSION:4")
+                if (audioTrack != null) {
+                    val langAttr = chosenAudio?.language?.let { ",LANGUAGE=\"$it\"" }.orEmpty()
+                    val nameAttr = chosenAudio?.name?.replace("\"", "")?.ifBlank { "Audio" } ?: "Audio"
+                    add(
+                        "#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",NAME=\"$nameAttr\"" +
+                            "$langAttr,DEFAULT=YES,AUTOSELECT=YES,URI=\"${audioTrack.playlistFileName}\""
+                    )
+                    add("#EXT-X-STREAM-INF:BANDWIDTH=1280000,AUDIO=\"audio\"")
+                    add(videoTrack.playlistFileName)
+                } else {
+                    // لا يوجد صوت منفصل؛ نكتب قائمة التشغيل المحلية مباشرة
+                    addAll(File(cacheDir, videoTrack.playlistFileName).readLines(Charsets.UTF_8))
                 }
-                var i = 0
-                while (i < rawLines.size) {
-                    val trimmed = rawLines[i].trim()
-                    if (trimmed.startsWith("#EXTINF:")) {
-                        val nextNonEmptyIdx = (i + 1 until rawLines.size)
-                            .firstOrNull { rawLines[it].trim().isNotEmpty() }
-                        val nextLine = nextNonEmptyIdx?.let { rawLines[it].trim() }.orEmpty()
-                        if (nextNonEmptyIdx != null && !nextLine.startsWith("#") && segCursor < segmentFiles.size) {
-                            add(trimmed)
-                            add(segmentFiles[segCursor].name)
-                            segCursor++
-                            i = nextNonEmptyIdx + 1
-                            continue
-                        }
-                    }
-                    i++
-                }
-                add("#EXT-X-ENDLIST")
             }
 
-            if (segCursor == 0) return@withContext false
-
             val tmpPlaylist = File(cacheDir, "index.m3u8.tmp")
-            tmpPlaylist.writeText(rewrittenLines.joinToString("\n") + "\n", Charsets.UTF_8)
+            tmpPlaylist.writeText(finalLines.joinToString("\n") + "\n", Charsets.UTF_8)
             if (playlistFile.exists()) playlistFile.delete()
             if (!tmpPlaylist.renameTo(playlistFile)) {
                 tmpPlaylist.copyTo(playlistFile, overwrite = true)
@@ -585,6 +593,161 @@ object UnifiedDownloadHub {
         } catch (_: Exception) {
             false
         }
+    }
+
+    private fun parseVariants(playlist: String): List<HlsVariant> {
+        val lines = playlist.lines()
+        val results = mutableListOf<HlsVariant>()
+        for (i in lines.indices) {
+            val line = lines[i].trim()
+            if (line.startsWith("#EXT-X-STREAM-INF")) {
+                val bw = Regex("""BANDWIDTH=(\d+)""").find(line)
+                    ?.groupValues?.getOrNull(1)?.toLongOrNull() ?: 0L
+                val audioGroup = Regex("""AUDIO="([^"]+)"""").find(line)
+                    ?.groupValues?.getOrNull(1)
+                val next = lines.getOrNull(i + 1)?.trim().orEmpty()
+                if (next.isNotEmpty() && !next.startsWith("#")) {
+                    results.add(HlsVariant(bw, next, audioGroup))
+                }
+            }
+        }
+        return results
+    }
+
+    private fun parseAudioRenditions(playlist: String): List<HlsAudioRendition> {
+        return playlist.lines()
+            .map { it.trim() }
+            .filter { it.startsWith("#EXT-X-MEDIA:") && it.contains("TYPE=AUDIO") }
+            .mapNotNull { line ->
+                val groupId = Regex("""GROUP-ID="([^"]+)"""").find(line)?.groupValues?.getOrNull(1)
+                    ?: return@mapNotNull null
+                val name = Regex("""NAME="([^"]+)"""").find(line)?.groupValues?.getOrNull(1) ?: "Audio"
+                val lang = Regex("""LANGUAGE="([^"]+)"""").find(line)?.groupValues?.getOrNull(1)
+                val isDefault = Regex("""DEFAULT=YES""").containsMatchIn(line)
+                val uri = Regex("""URI="([^"]+)"""").find(line)?.groupValues?.getOrNull(1)
+                HlsAudioRendition(groupId, name, lang, isDefault, uri)
+            }
+    }
+
+    private suspend fun downloadMediaTrack(
+        playlistUrl: String,
+        playlistContent: String,
+        cacheDir: File,
+        prefix: String,
+        playlistOutputName: String,
+        shouldStop: () -> Boolean,
+        onTrackProgress: (Int) -> Unit
+    ): DownloadedMediaTrack? {
+        val base = URL(playlistUrl)
+        val rawLines = playlistContent.lines()
+
+        val initMatch = Regex("""(#EXT-X-MAP:[^>]*URI=")([^"]+)(")""").find(playlistContent)
+        val initFile: File? = if (initMatch != null) {
+            val initUrl = URL(base, initMatch.groupValues[2]).toString()
+            val ext = initUrl.substringBefore('?').substringAfterLast('.', "mp4")
+                .lowercase().replace(Regex("[^a-z0-9]"), "").ifBlank { "mp4" }
+            val file = File(cacheDir, "${prefix}_init.$ext")
+            if (!downloadSingleSegmentWithRetry(initUrl, file, cacheDir, shouldStop)) return null
+            file
+        } else {
+            null
+        }
+
+        val segmentUrls = rawLines
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("#") }
+            .map { URL(base, it).toString() }
+
+        if (segmentUrls.isEmpty()) return null
+
+        val segmentFiles = segmentUrls.mapIndexed { index, segUrl ->
+            val ext = segUrl.substringBefore('?').substringAfterLast('.', "ts")
+                .lowercase()
+                .replace(Regex("[^a-z0-9]"), "")
+                .ifBlank { "ts" }
+            File(cacheDir, "${prefix}_seg_${index.toString().padStart(5, '0')}.$ext")
+        }
+
+        var completed = segmentFiles.count { it.exists() && it.length() > 0L }
+        onTrackProgress(((completed * 100L) / segmentFiles.size).toInt().coerceIn(1, 99))
+
+        segmentUrls.forEachIndexed { index, segUrl ->
+            if (shouldStop()) return null
+            val segFile = segmentFiles[index]
+            if (segFile.exists() && segFile.length() > 0L) {
+                return@forEachIndexed
+            }
+            if (!downloadSingleSegmentWithRetry(segUrl, segFile, cacheDir, shouldStop)) {
+                return null
+            }
+            completed++
+            onTrackProgress(((completed * 100L) / segmentFiles.size).toInt().coerceIn(1, 99))
+        }
+
+        val targetDuration = Regex("""#EXT-X-TARGETDURATION:(\d+)""")
+            .find(playlistContent)?.groupValues?.getOrNull(1) ?: "10"
+
+        var segCursor = 0
+        val rewritten = buildList {
+            add("#EXTM3U")
+            add("#EXT-X-VERSION:3")
+            add("#EXT-X-TARGETDURATION:$targetDuration")
+            add("#EXT-X-MEDIA-SEQUENCE:0")
+            add("#EXT-X-PLAYLIST-TYPE:VOD")
+            if (initFile != null) {
+                add("#EXT-X-MAP:URI=\"${initFile.name}\"")
+            }
+            var i = 0
+            while (i < rawLines.size) {
+                val trimmed = rawLines[i].trim()
+                if (trimmed.startsWith("#EXTINF:")) {
+                    val nextIdx = (i + 1 until rawLines.size)
+                        .firstOrNull { rawLines[it].trim().isNotEmpty() }
+                    val nextLine = nextIdx?.let { rawLines[it].trim() }.orEmpty()
+                    if (nextIdx != null && !nextLine.startsWith("#") && segCursor < segmentFiles.size) {
+                        add(trimmed)
+                        add(segmentFiles[segCursor].name)
+                        segCursor++
+                        i = nextIdx + 1
+                        continue
+                    }
+                }
+                i++
+            }
+            add("#EXT-X-ENDLIST")
+        }
+
+        if (segCursor == 0) return null
+
+        val outFile = File(cacheDir, playlistOutputName)
+        val tmpFile = File(cacheDir, "$playlistOutputName.tmp")
+        tmpFile.writeText(rewritten.joinToString("\n") + "\n", Charsets.UTF_8)
+        if (outFile.exists()) outFile.delete()
+        if (!tmpFile.renameTo(outFile)) {
+            tmpFile.copyTo(outFile, overwrite = true)
+            tmpFile.delete()
+        }
+
+        return DownloadedMediaTrack(
+            playlistFileName = outFile.name,
+            targetDuration = targetDuration,
+            initFileName = initFile?.name,
+            segmentFileNames = segmentFiles.map { it.name }
+        )
+    }
+
+    private suspend fun downloadSingleSegmentWithRetry(
+        segUrl: String,
+        segFile: File,
+        cacheDir: File,
+        shouldStop: () -> Boolean
+    ): Boolean {
+        for (attempt in 0..2) {
+            if (shouldStop()) return false
+            if (downloadSingleSegment(segUrl, segFile, cacheDir, shouldStop)) return true
+            if (attempt < 2) delay(350L * (attempt + 1))
+        }
+        return false
     }
 
     private fun downloadSingleSegment(
@@ -658,13 +821,30 @@ object UnifiedDownloadHub {
         val dir = playlistFile.parentFile ?: return false
         val content = runCatching { playlistFile.readText(Charsets.UTF_8) }.getOrNull() ?: return false
         if (!content.contains("#EXTM3U")) return false
-        val segNames = content.lines()
-            .map { it.trim() }
-            .filter { it.isNotEmpty() && !it.startsWith("#") }
+
+        val lines = content.lines().map { it.trim() }
+        val audioUri = lines.firstOrNull { it.startsWith("#EXT-X-MEDIA:") && it.contains("URI=") }
+            ?.let { Regex("""URI="([^"]+)"""").find(it)?.groupValues?.getOrNull(1) }
+
+        if (audioUri != null) {
+            val audioPlaylist = File(dir, audioUri)
+            if (!audioPlaylist.exists() || !isValidHlsPackage(audioPlaylist)) return false
+        }
+
+        val segNames = lines.filter { it.isNotEmpty() && !it.startsWith("#") }
         if (segNames.isEmpty()) return false
+
         val totalBytes = segNames.sumOf { name ->
             val f = File(dir, name)
-            if (f.exists() && f.isFile) f.length() else 0L
+            when {
+                f.exists() && f.isFile && name.endsWith(".m3u8", ignoreCase = true) -> {
+                    val subLines = runCatching { f.readLines(Charsets.UTF_8) }.getOrNull().orEmpty()
+                    subLines.filter { it.isNotEmpty() && !it.startsWith("#") }
+                        .sumOf { seg -> File(dir, seg).takeIf { it.exists() }?.length() ?: 0L }
+                }
+                f.exists() && f.isFile -> f.length()
+                else -> 0L
+            }
         }
         return totalBytes >= MIN_VALID_MEDIA_BYTES
     }
@@ -693,7 +873,6 @@ object UnifiedDownloadHub {
             extractor.setDataSource(file.absolutePath)
             extractor.trackCount > 0
         } catch (_: Exception) {
-            // بعض ملفات TS الخام قد لا تُقرأ عبر MediaExtractor على بعض الأجهزة لكنها صالحة
             file.extension.equals("ts", ignoreCase = true)
         } finally {
             runCatching { extractor.release() }
