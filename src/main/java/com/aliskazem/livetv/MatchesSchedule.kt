@@ -98,46 +98,92 @@ private fun normalizeRemoteLeagueCode(rawKey: String): String {
     }
 }
 
+private fun readAnyInt(obj: Any, vararg names: String): Int? {
+    for (name in names) {
+        try {
+            val getter = obj.javaClass.methods.firstOrNull {
+                it.name.equals("get${name.replaceFirstChar { c -> c.uppercaseChar() }}", ignoreCase = true) &&
+                    it.parameterCount == 0
+            }
+            val valObj = getter?.invoke(obj) ?: run {
+                val field = obj.javaClass.declaredFields.firstOrNull { it.name.equals(name, ignoreCase = true) }
+                field?.isAccessible = true
+                field?.get(obj)
+            }
+            when (valObj) {
+                is Int -> return valObj
+                is Number -> return valObj.toInt()
+                is String -> valObj.toIntOrNull()?.let { return it }
+            }
+        } catch (_: Exception) {
+        }
+    }
+    return null
+}
+
+private fun readAnyString(obj: Any, vararg names: String): String? {
+    for (name in names) {
+        try {
+            val getter = obj.javaClass.methods.firstOrNull {
+                it.name.equals("get${name.replaceFirstChar { c -> c.uppercaseChar() }}", ignoreCase = true) &&
+                    it.parameterCount == 0
+            }
+            val valObj = getter?.invoke(obj) ?: run {
+                val field = obj.javaClass.declaredFields.firstOrNull { it.name.equals(name, ignoreCase = true) }
+                field?.isAccessible = true
+                field?.get(obj)
+            }
+            val str = valObj?.toString()?.trim()
+            if (!str.isNullOrBlank() && str != "null") return str
+        } catch (_: Exception) {
+        }
+    }
+    return null
+}
+
 private fun manualStandingToRowItem(row: ManualTeamStanding, index: Int): StandingRowItem {
-    val pos = if (row.position > 0) row.position else index + 1
-    val crest = row.crestUrl.takeIf { it.isNotBlank() }
-    val draws = try {
-        val f = row.javaClass.getDeclaredField("drawn")
-        f.isAccessible = true
-        (f.get(row) as? Int) ?: 0
-    } catch (_: Exception) {
-        try {
-            val f = row.javaClass.getDeclaredField("draw")
-            f.isAccessible = true
-            (f.get(row) as? Int) ?: 0
-        } catch (_: Exception) {
-            0
-        }
+    val pos = (readAnyInt(row, "position", "pos", "rank") ?: 0).let { if (it > 0) it else index + 1 }
+    val teamName = readAnyString(row, "teamName", "team", "name") ?: "Team ${index + 1}"
+    val rawTeamName = readAnyString(row, "rawTeamName", "teamName", "team", "name") ?: teamName
+    val crest = readAnyString(row, "crestUrl", "crest", "logo", "teamLogo")
+    val played = readAnyInt(row, "played", "mp", "matchesPlayed") ?: 0
+    val won = readAnyInt(row, "won", "win", "wins") ?: 0
+    val drawVal = readAnyInt(row, "draw", "drawn", "draws") ?: 0
+    val lostVal = readAnyInt(row, "lost", "loss", "losses") ?: 0
+    val gf = readAnyInt(row, "goalsFor", "gf", "forGoals")
+    val ga = readAnyInt(row, "goalsAgainst", "ga", "againstGoals")
+    val gd = readAnyInt(row, "goalDiff", "gd", "goalDifference")
+        ?: if (gf != null && ga != null) gf - ga else 0
+    val points = readAnyInt(row, "points", "pts") ?: (won * 3 + drawVal)
+
+    val ctor = StandingRowItem::class.java.constructors.maxByOrNull { it.parameterCount }
+    if (ctor != null) {
+        val params = ctor.parameters
+        val args = params.map { p ->
+            when (p.name?.lowercase(Locale.ROOT)) {
+                "position", "pos", "rank" -> pos
+                "teamname", "team", "name" -> teamName
+                "rawteamname" -> rawTeamName
+                "teamid" -> null
+                "cresturl", "crest", "logo" -> crest
+                "played", "mp" -> played
+                "won", "win" -> won
+                "draw", "drawn" -> drawVal
+                "lost", "loss" -> lostVal
+                "goaldiff", "gd" -> gd
+                "points", "pts" -> points
+                else -> when (p.type) {
+                    Int::class.javaPrimitiveType, Int::class.java -> 0
+                    Boolean::class.javaPrimitiveType, Boolean::class.java -> false
+                    String::class.java -> ""
+                    else -> null
+                }
+            }
+        }.toTypedArray()
+        return ctor.newInstance(*args) as StandingRowItem
     }
-    val gd = try {
-        val f = row.javaClass.getDeclaredField("goalDiff")
-        f.isAccessible = true
-        (f.get(row) as? Int) ?: (row.goalsFor - row.goalsAgainst)
-    } catch (_: Exception) {
-        try {
-            row.goalsFor - row.goalsAgainst
-        } catch (_: Exception) {
-            0
-        }
-    }
-    return StandingRowItem(
-        position = pos,
-        teamName = row.teamName,
-        rawTeamName = row.teamName,
-        teamId = null,
-        crestUrl = crest,
-        played = row.played,
-        won = row.won,
-        drawn = draws,
-        lost = row.lost,
-        goalDiff = gd,
-        points = row.points
-    )
+
+    throw IllegalStateException("StandingRowItem constructor not found")
 }
 
 @Composable
