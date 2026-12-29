@@ -572,7 +572,7 @@ Text(
     verticalArrangement = Arrangement.spacedBy(10.dp),
     contentPadding = PaddingValues(bottom = 84.dp)
 ) {
-    items(categoryItems, key = { it.id.ifBlank { it.title + it.url } }) { item ->
+    items(visibleCategoryItems, key = { it.id.ifBlank { it.title + it.url } }) { item ->
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
