@@ -381,7 +381,8 @@ fun RemoteMediaTabScreen(
     onSelectCategory: (String?) -> Unit,
     onItemClick: (RemoteMediaEntry) -> Unit,
     onDownloadClick: (RemoteMediaEntry) -> Unit = {},
-    onDownloadEpisode: (RemoteMediaEntry) -> Unit = onDownloadClick
+    onDownloadEpisode: (RemoteMediaEntry) -> Unit = onDownloadClick,
+    searchQuery: String = "",
 ) {
     val nonEmptyCategories = remember(items) {
         items.filter { it.items.isNotEmpty() }
@@ -426,6 +427,12 @@ var selectedSeriesForEpisodes by remember { mutableStateOf<RemoteMediaEntry?>(nu
     val currentCategory = nonEmptyCategories.firstOrNull { it.id == selectedCategoryId }
     androidx.activity.compose.BackHandler(enabled = currentCategory != null) {
     onSelectCategory(null)
+}
+    val trimmedQuery = searchQuery.trim()
+val visibleCategoryItems = remember(currentCategory, trimmedQuery) {
+    val baseItems = currentCategory?.items.orEmpty()
+    if (trimmedQuery.isEmpty()) baseItems
+    else baseItems.filter { matchesEntryExact(it, trimmedQuery) }
 }
     if (currentCategory == null) {
         val appTheme = LocalAppTheme.current
