@@ -8860,14 +8860,6 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
         }
     }
 
-    val manualSportsDataState = remember { mutableStateOf(ManualSportsData()) }
-
-LaunchedEffect(selectedDayKey, remoteConfig) {
-    withContext(Dispatchers.IO) {
-        manualSportsDataState.value = fetchManualSportsData(MANUAL_SPORTS_URL)
-    }
-}
-
 val manualDayMatches = remember(manualSportsDataState.value.matches, selectedDayKey, isArabic) {
     manualSportsDataState.value.matches
         .filter { it.date.trim() == selectedDayKey.trim() }
