@@ -2553,7 +2553,7 @@ private suspend fun fetchBitmapFromUrl(urlString: String): Bitmap? {
     }
 }
 
-private fun isExcludedCompetition(text: String, code: String? = null): Boolean {
+internal fun isExcludedCompetition(text: String, code: String? = null): Boolean {
     val cleanCode = code?.trim()?.uppercase(Locale.ROOT)
     if (cleanCode == "ELC" || cleanCode == "BSA" || cleanCode == "IRQ") return true
 
