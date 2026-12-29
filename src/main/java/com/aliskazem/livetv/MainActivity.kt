@@ -2747,7 +2747,7 @@ internal fun translatePlayerName(
     return translateTeamName(clean, teamOverrides, isArabic = true)
 }
 
-private fun currentBaghdadTodayKey(): String {
+internal fun currentBaghdadTodayKey(): String {
     return try {
         LocalDate.now(ZoneId.of("Asia/Baghdad")).format(DateTimeFormatter.ISO_LOCAL_DATE)
     } catch (_: Exception) {
@@ -2755,7 +2755,7 @@ private fun currentBaghdadTodayKey(): String {
     }
 }
 
-private fun buildBaghdadDays(): List<DayOption> {
+internal fun buildBaghdadDays(): List<DayOption> {
     val baghdadZone = ZoneId.of("Asia/Baghdad")
     val today = LocalDate.now(baghdadZone)
     val arabicDays = mapOf(
