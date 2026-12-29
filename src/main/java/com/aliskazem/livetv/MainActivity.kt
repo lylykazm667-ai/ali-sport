@@ -1192,7 +1192,7 @@ internal val TextMuted = Color(0xFF93A8CC)
 private val SkyAccent = Color(0xFF0EA5E9)
 private val SkyAccentSoft = Color(0xFF38BDF8)
 
-private val STANDING_LEAGUES = listOf(
+internal val STANDING_LEAGUES = listOf(
     LeagueOption("PL", "الدوري الإنجليزي الممتاز", "Premier League"),
     LeagueOption("PD", "الدوري الإسباني", "La Liga"),
     LeagueOption("SA", "الدوري الإيطالي", "Serie A"),
@@ -1202,7 +1202,7 @@ private val STANDING_LEAGUES = listOf(
     LeagueOption("EL", "الدوري الأوروبي", "Europa League")
 )
 
-private val SCORER_LEAGUES = listOf(
+internal val SCORER_LEAGUES = listOf(
     LeagueOption("PL", "الدوري الإنجليزي", "Premier League"),
     LeagueOption("PD", "الدوري الإسباني", "La Liga"),
     LeagueOption("SA", "الدوري الإيطالي", "Serie A"),
@@ -1238,7 +1238,7 @@ private val LEAGUE_LOGO_URLS: Map<String, String> = mapOf(
     "CAFCL" to "https://media.api-sports.io/football/leagues/12.png"
 )
 
-private val REGIONAL_API_FOOTBALL_LEAGUE_IDS: Map<String, List<Int>> = mapOf(
+internal val REGIONAL_API_FOOTBALL_LEAGUE_IDS: Map<String, List<Int>> = mapOf(
     "EL" to listOf(3),
     "SAU" to listOf(307),
     "ACL" to listOf(17, 946),
