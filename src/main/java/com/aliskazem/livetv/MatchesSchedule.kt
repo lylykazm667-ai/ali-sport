@@ -40,6 +40,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
 import java.net.URL
 import java.time.Instant
 import java.util.Locale
@@ -63,7 +64,30 @@ private fun FavoriteStarIcon(
     )
 }
 
-private fun extractRemoteTeamLineupMap(
+private fun downloadBitmapSafe(urlStr: String): Bitmap? {
+    return try {
+        val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 10_000
+            readTimeout = 15_000
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "Mozilla/5.0")
+            setRequestProperty("Cache-Control", "no-cache")
+        }
+        if (conn.responseCode !in 200..299) {
+            conn.disconnect()
+            return null
+        }
+        val bytes = conn.inputStream.use { it.readBytes() }
+        conn.disconnect()
+        if (bytes.isEmpty()) return null
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    } catch (_: Exception) {
+        null
+    }
+}
+
+internal fun extractRemoteTeamLineupMap(
     manualData: ManualSportsData,
     remoteConfig: RemoteConfigData
 ): Map<String, String> {
@@ -99,7 +123,7 @@ private fun extractRemoteTeamLineupMap(
     return map
 }
 
-private fun resolveTeamLineupUrl(
+internal fun resolveTeamLineupUrl(
     lineupMap: Map<String, String>,
     remoteConfig: RemoteConfigData,
     vararg names: String?
@@ -118,7 +142,82 @@ private fun resolveTeamLineupUrl(
 }
 
 @Composable
-private fun TeamLineupRemoteDialog(
+internal fun MatchTeamLineupButtons(
+    homeTitle: String,
+    awayTitle: String,
+    homeUrl: String?,
+    awayUrl: String?,
+    isArabic: Boolean,
+    onSelectTeam: (String, String) -> Unit
+) {
+    val appTheme = LocalAppTheme.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 18.dp, horizontal = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = if (isArabic) "اختر فريقاً لعرض تشكيلته" else "Select a team to view lineup",
+            color = TextMuted,
+            fontSize = 13.sp,
+            textAlign = TextAlign.Center
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(appTheme.tile)
+                    .border(1.dp, appTheme.border, RoundedCornerShape(12.dp))
+                    .clickable(enabled = !homeUrl.isNullOrBlank()) {
+                        homeUrl?.let { onSelectTeam(homeTitle, it) }
+                    }
+                    .padding(vertical = 12.dp, horizontal = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = homeTitle,
+                    color = TextWhite,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(appTheme.tile)
+                    .border(1.dp, appTheme.border, RoundedCornerShape(12.dp))
+                    .clickable(enabled = !awayUrl.isNullOrBlank()) {
+                        awayUrl?.let { onSelectTeam(awayTitle, it) }
+                    }
+                    .padding(vertical = 12.dp, horizontal = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = awayTitle,
+                    color = TextWhite,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun TeamLineupRemoteDialog(
     teamTitle: String,
     imageUrl: String,
     isArabic: Boolean,
@@ -130,13 +229,7 @@ private fun TeamLineupRemoteDialog(
 
     LaunchedEffect(imageUrl) {
         failed = false
-        bitmap = withContext(Dispatchers.IO) {
-            try {
-                URL(imageUrl).openStream().use { BitmapFactory.decodeStream(it) }
-            } catch (_: Exception) {
-                null
-            }
-        }
+        bitmap = withContext(Dispatchers.IO) { downloadBitmapSafe(imageUrl) }
         if (bitmap == null) failed = true
     }
 
@@ -387,8 +480,7 @@ internal fun MatchesAndStandingsView(
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
-            val fetched = fetchManualSportsData(MANUAL_SPORTS_URL)
-            manualSportsData = fetched
+            manualSportsData = fetchManualSportsData(MANUAL_SPORTS_URL)
         }
     }
 
@@ -652,7 +744,9 @@ internal fun MatchesAndStandingsView(
 
     LaunchedEffect(selectedDayKey, remoteConfig) {
         withContext(Dispatchers.IO) {
-            manualSportsDataState.value = fetchManualSportsData(MANUAL_SPORTS_URL)
+            val fetched = fetchManualSportsData(MANUAL_SPORTS_URL)
+            manualSportsDataState.value = fetched
+            manualSportsData = fetched
         }
     }
 
@@ -799,7 +893,9 @@ internal fun MatchesAndStandingsView(
             remoteConfig = remoteConfig,
             isArabic = isArabic,
             onSelectPlayer = { q -> selectedPlayerQuery = q },
-            onDismiss = { selectedMatchForDetails = null }
+            onDismiss = { selectedMatchForDetails = null },
+            teamLineups = teamLineupMap,
+            onOpenLineup = { title, url -> lineupPreview = title to url }
         )
     }
 
@@ -1394,7 +1490,6 @@ internal fun MatchesAndStandingsView(
                             }
                             val teamLbl = translateTeamName(row.rawTeamName ?: row.teamName, remoteConfig.teamOverrides, isArabic)
                             val teamFav = isTeamFavorite(favTeams, remoteConfig, row.rawTeamName, row.teamName, teamLbl)
-                            val lineupUrl = resolveTeamLineupUrl(teamLineupMap, remoteConfig, row.rawTeamName, row.teamName, teamLbl)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1437,16 +1532,6 @@ internal fun MatchesAndStandingsView(
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f, fill = false)
                                     )
-                                    if (lineupUrl != null) {
-                                        Icon(
-                                            imageVector = Icons.Default.Star,
-                                            contentDescription = null,
-                                            tint = appTheme.accent,
-                                            modifier = Modifier
-                                                .size(15.dp)
-                                                .clickable { lineupPreview = teamLbl to lineupUrl }
-                                        )
-                                    }
                                 }
                                 Text("${row.played}", color = TextMuted, fontSize = 11.sp, modifier = Modifier.width(24.dp), textAlign = TextAlign.Center)
                                 Text("${row.won}", color = TextMuted, fontSize = 11.sp, modifier = Modifier.width(20.dp), textAlign = TextAlign.Center)
