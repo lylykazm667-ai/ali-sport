@@ -7478,6 +7478,7 @@ private fun normalizeSearchText(text: String): String {
         .replace('\u0624', '\u0648')
         .replace('\u0626', '\u064A')
         .trim()
+}
         private fun tokenizeMatchQuery(rawQuery: String): Pair<List<String>, Boolean> {
     val normalized = normalizeSearchText(rawQuery)
         .replace("ضد", " vs ")
