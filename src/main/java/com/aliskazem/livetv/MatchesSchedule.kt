@@ -210,18 +210,10 @@ internal fun MatchesAndStandingsView(
         } ?: return emptyList()
 
         return matchedEntry.value.mapIndexed { idx, row ->
-            StandingRowItem(
+            row.copy(
                 position = if (row.position > 0) row.position else idx + 1,
-                teamName = row.teamName,
-                rawTeamName = row.teamName,
-                teamId = null,
-                crestUrl = row.crestUrl.takeIf { it.isNotBlank() },
-                played = row.played,
-                won = row.won,
-                drawn = row.drawn,
-                lost = row.lost,
-                goalDiff = row.goalDiff,
-                points = row.points
+                rawTeamName = row.rawTeamName ?: row.teamName,
+                crestUrl = row.crestUrl?.takeIf { it.isNotBlank() }
             )
         }
     }
@@ -284,29 +276,7 @@ internal fun MatchesAndStandingsView(
                 isLoadingStandings = true
             }
 
-            val mergedCustom = buildMap {
-                putAll(remoteConfig.customStandings)
-                manualSportsData.standings.forEach { (k, rows) ->
-                    val norm = normalizeRemoteLeagueCode(k)
-                    if (!containsKey(norm)) {
-                        put(norm, rows.mapIndexed { i, r ->
-                            CustomStandingRow(
-                                position = if (r.position > 0) r.position else i + 1,
-                                teamName = r.teamName,
-                                crestUrl = r.crestUrl,
-                                played = r.played,
-                                won = r.won,
-                                drawn = r.drawn,
-                                lost = r.lost,
-                                goalDiff = r.goalDiff,
-                                points = r.points
-                            )
-                        })
-                    }
-                }
-            }
-
-            val fetched = fetchStandingsForLeague(code, remoteConfig.teamOverrides, mergedCustom)
+            val fetched = fetchStandingsForLeague(code, remoteConfig.teamOverrides, remoteConfig.customStandings)
             if (fetched.isNotEmpty()) {
                 standingsRows = fetched
                 saveStandingsCache(context, code, fetched)
