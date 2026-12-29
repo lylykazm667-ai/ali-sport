@@ -47,6 +47,103 @@
           "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​highlights_images/real_madrid_vs_arsenal.png",
           "url": "https://videotourl.com/videos/1798220244709-5f920a43-a3c2-4351-a4d2-054d67ed5e88.mp4",
           "landscape": true
+        },
+        {
+          "id": "ucl_real_madrid_roma",
+          "title": "ريال مدريد ضد روما",
+          "subtitle": "دوري أبطال أوروبا",
+          "badge": "دوري أبطال أوروبا",
+          "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​highlights_images/Real%20Madrid%20vs%20Roma.png",
+          "url": "https://videotourl.com/videos/1798582342172-28ba3001-f27a-4a14-887e-72067f2228de.mp4",
+          "landscape": true
+        },
+        {
+          "id": "ucl_barcelona_man_city",
+          "title": "برشلونة ضد مانشستر سيتي",
+          "subtitle": "دوري أبطال أوروبا",
+          "badge": "دوري أبطال أوروبا",
+          "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​highlights_images/Barcelona%20vs%20Man%20City.png",
+          "url": "https://videotourl.com/videos/1798582212941-082ff902-3232-46f7-9e81-68f2ae24ee8e.mp4",
+          "landscape": true
+        },
+        {
+          "id": "ucl_real_madrid_aek_athens",
+          "title": "ريال مدريد ضد أيك أثينا",
+          "subtitle": "دوري أبطال أوروبا",
+          "badge": "دوري أبطال أوروبا",
+          "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​highlights_images/Real%20Madrid%20vs%20Arik%20Athens.png",
+          "url": "https://videotourl.com/videos/1798582486362-1bdc5a33-a0a8-41a9-810b-555da4e2b989.mp4",
+          "landscape": true
+        },
+        {
+          "id": "ucl_barcelona_psg",
+          "title": "برشلونة ضد باريس سان جيرمان",
+          "subtitle": "دوري أبطال أوروبا",
+          "badge": "دوري أبطال أوروبا",
+          "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​highlights_images/Barcelona%20vs%20Paris.png",
+          "url": "https://videotourl.com/videos/1798582568751-f275b975-aeeb-4021-91ce-b43a8938e1bb.mp4",
+          "landscape": true
+        },
+        {
+          "id": "ucl_man_city_napoli",
+          "title": "مانشستر سيتي ضد نابولي",
+          "subtitle": "دوري أبطال أوروبا",
+          "badge": "دوري أبطال أوروبا",
+          "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​highlights_images/Man%20City%20vs%20Napoli.png",
+          "url": "https://videotourl.com/videos/1798582724061-7b97632e-54c1-40cc-a806-a65c50de8a78.mp4",
+          "landscape": true
+        },
+        {
+          "id": "ucl_man_city_psg",
+          "title": "مانشستر سيتي ضد باريس سان جيرمان",
+          "subtitle": "دوري أبطال أوروبا",
+          "badge": "دوري أبطال أوروبا",
+          "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​highlights_images/Manchester%20City%20vs%20Paris.png",
+          "url": "https://videotourl.com/videos/1798582821999-83bced50-d27b-4084-8864-872db80964c5.mp4",
+          "landscape": true
+        }
+      ]
+    },
+    {
+      "id": "la_liga",
+      "title": "الدوري الإسباني",
+      "logo": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​highlights_images/Spanish%20League.png",
+      "items": [
+        {
+          "id": "laliga_real_madrid_barcelona",
+          "title": "ريال مدريد ضد برشلونة",
+          "subtitle": "الدوري الإسباني",
+          "badge": "الدوري الإسباني",
+          "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​highlights_images/Real%20Madrid%20vs%20Barcelona.png",
+          "url": "https://videotourl.com/videos/1798582953841-365514db-7fef-4dde-ac77-a3e95f704fa6.mp4",
+          "landscape": true
+        },
+        {
+          "id": "laliga_real_madrid_atletico",
+          "title": "ريال مدريد ضد أتلتيكو مدريد",
+          "subtitle": "الدوري الإسباني",
+          "badge": "الدوري الإسباني",
+          "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​highlights_images/Real%20Madrid%20vs%20Atletico%20Madrid.png",
+          "url": "https://videotourl.com/videos/1798583064468-63c01213-fa49-46b2-b03f-958d6b29dc1b.mp4",
+          "landscape": true
+        },
+        {
+          "id": "laliga_barcelona_atletico",
+          "title": "برشلونة ضد أتلتيكو مدريد",
+          "subtitle": "الدوري الإسباني",
+          "badge": "الدوري الإسباني",
+          "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​highlights_images/Barcelona%20vs%20Atletico%20Madrid.png",
+          "url": "https://videotourl.com/videos/1798583170231-7a573f79-a4da-428a-be34-293bedea6cd9.mp4",
+          "landscape": true
+        },
+        {
+          "id": "laliga_atletico_real_betis",
+          "title": "أتلتيكو مدريد ضد ريال بيتيس",
+          "subtitle": "الدوري الإسباني",
+          "badge": "الدوري الإسباني",
+          "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/​highlights_images/Atletico%20Madrid%20vs%20Real%20Betis.png",
+          "url": "https://videotourl.com/videos/1798583305275-5a1ce4ea-1919-4c08-aafe-89c309d2e148.mp4",
+          "landscape": true
         }
       ]
     }
