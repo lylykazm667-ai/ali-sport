@@ -7060,26 +7060,37 @@ Row(
 
                             Spacer(modifier = Modifier.height(14.dp))
 
-                        var remoteMedia by remember { mutableStateOf(AllRemoteMediaData()) }
+                        val cachedMedia = remember(context) {
+    val ctx = context.applicationContext
+    AllRemoteMediaData(
+        highlights = parseRemoteMediaCategories(loadMediaCache(ctx, "highlights.json")),
+        series = parseRemoteMediaCategories(loadMediaCache(ctx, "series.json")),
+        movies = parseRemoteMediaCategories(loadMediaCache(ctx, "movies.json")),
+        games = parseRemoteMediaCategories(loadMediaCache(ctx, "games.json"))
+    )
+}
+var remoteMedia by remember { mutableStateOf(cachedMedia) }
 var mediaReloadKey by remember { mutableIntStateOf(0) }
 var isLoadingMedia by remember { mutableStateOf(false) }
 
-LaunchedEffect(selectedTab, mediaReloadKey) {
-    if (selectedTab in listOf(3, 4, 5, 7)) {
-        isLoadingMedia = true
-        try {
-            val latest = fetchAllRemoteMediaData()
-            if (
-                latest.series.isNotEmpty() ||
-                latest.movies.isNotEmpty() ||
-                latest.highlights.isNotEmpty() ||
-                latest.games.isNotEmpty()
-            ) {
-                remoteMedia = latest
-            }
-        } finally {
-            isLoadingMedia = false
+LaunchedEffect(mediaReloadKey) {
+    val hasCached = remoteMedia.highlights.isNotEmpty() ||
+        remoteMedia.series.isNotEmpty() ||
+        remoteMedia.movies.isNotEmpty() ||
+        remoteMedia.games.isNotEmpty()
+    if (!hasCached) isLoadingMedia = true
+    try {
+        val latest = fetchAllRemoteMediaData()
+        if (
+            latest.highlights.isNotEmpty() ||
+            latest.series.isNotEmpty() ||
+            latest.movies.isNotEmpty() ||
+            latest.games.isNotEmpty()
+        ) {
+            remoteMedia = latest
         }
+    } finally {
+        isLoadingMedia = false
     }
 }
     var searchQuery by remember { mutableStateOf("") }
