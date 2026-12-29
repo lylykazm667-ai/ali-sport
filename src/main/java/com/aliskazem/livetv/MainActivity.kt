@@ -1000,31 +1000,6 @@ object AppSettingsStore {
         onListUpdated = onUpdated
     )
 }
-
-    
-private data class DayOption(
-    val key: String,
-    val dayTitleAr: String,
-    val dayTitleEn: String,
-    val dateLabelAr: String,
-    val dateLabelEn: String
-)
-
-private sealed class MatchFeedListEntry {
-    data class LeagueHeader(
-        val leagueKey: String,
-        val leagueNameAr: String,
-        val leagueNameEn: String,
-        val leagueCode: String?,
-        val leagueLogoUrl: String?,
-        val matchesCount: Int
-    ) : MatchFeedListEntry()
-
-    data class MatchCard(
-        val match: LiveMatchItem
-    ) : MatchFeedListEntry()
-}
-
 private val ScreenBg = Color(0xFF050B1C)
 private val PanelBg = Color(0xFF0A1633)
 private val TileBg = Color(0xFF081229)
