@@ -7053,7 +7053,7 @@ Row(
 
                             Spacer(modifier = Modifier.height(14.dp))
 
-                            var remoteMedia by remember { mutableStateOf(loadCachedAllRemoteMedia(context)) }
+                        var remoteMedia by remember { mutableStateOf(AllRemoteMediaData()) }
 var mediaReloadKey by remember { mutableIntStateOf(0) }
 var isLoadingMedia by remember { mutableStateOf(false) }
 
