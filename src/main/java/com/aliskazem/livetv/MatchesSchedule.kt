@@ -1,6 +1,9 @@
 package com.aliskazem.livetv
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -33,11 +37,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.net.URL
 import java.time.Instant
 import java.util.Locale
 
@@ -58,6 +62,54 @@ private fun FavoriteStarIcon(
         tint = if (isFavorite) FavoriteStarGold else TextMuted.copy(alpha = 0.35f),
         modifier = modifier.clickable(onClick = onClick)
     )
+}
+
+@Composable
+private fun RemoteLineupImage(
+    url: String,
+    modifier: Modifier = Modifier
+) {
+    var bitmap by remember(url) { mutableStateOf<Bitmap?>(null) }
+    var failed by remember(url) { mutableStateOf(false) }
+
+    LaunchedEffect(url) {
+        failed = false
+        bitmap = withContext(Dispatchers.IO) {
+            try {
+                URL(url).openStream().use { stream ->
+                    BitmapFactory.decodeStream(stream)
+                }
+            } catch (_: Exception) {
+                null
+            }
+        }
+        if (bitmap == null) failed = true
+    }
+
+    when {
+        bitmap != null -> {
+            Image(
+                bitmap = bitmap!!.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = modifier
+            )
+        }
+        failed -> {
+            Box(modifier = modifier, contentAlignment = Alignment.Center) {
+                Text(
+                    text = "تعذر تحميل صورة التشكيلة",
+                    color = TextMuted,
+                    fontSize = 12.sp
+                )
+            }
+        }
+        else -> {
+            Box(modifier = modifier, contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = LocalAppTheme.current.accent)
+            }
+        }
+    }
 }
 
 private object Favorites365Store {
@@ -153,7 +205,49 @@ private fun isLeagueFavorite(
     return candidates.any { it in favLeagues }
 }
 
-// قراءة آمنة لصور التشكيلات المضافة عن بُعد في ManualSportsData أو عناصرها
+private fun buildStandingRowSafe(
+    position: Int,
+    teamName: String,
+    rawTeamName: String,
+    crestUrl: String?,
+    played: Int,
+    won: Int,
+    draw: Int,
+    lost: Int,
+    goalsFor: Int,
+    goalsAgainst: Int,
+    goalDiff: Int,
+    points: Int
+): StandingRowItem {
+    val ctor = StandingRowItem::class.java.constructors.maxByOrNull { it.parameterCount }
+        ?: throw IllegalStateException("StandingRowItem constructor not found")
+    val args = ctor.parameters.map { p ->
+        when (p.name?.lowercase(Locale.ROOT)) {
+            "position", "pos", "rank" -> position
+            "teamname", "team", "name" -> teamName
+            "rawteamname" -> rawTeamName
+            "teamid" -> null
+            "cresturl", "crest", "logo" -> crestUrl
+            "played", "mp" -> played
+            "won", "win" -> won
+            "draw", "drawn" -> draw
+            "lost", "loss" -> lost
+            "goalsfor", "gf" -> goalsFor
+            "goalsagainst", "ga" -> goalsAgainst
+            "goaldiff", "gd" -> goalDiff
+            "points", "pts" -> points
+            else -> when (p.type) {
+                Int::class.javaPrimitiveType, Int::class.java -> 0
+                Boolean::class.javaPrimitiveType, Boolean::class.java -> false
+                String::class.java -> ""
+                else -> null
+            }
+        }
+    }.toTypedArray()
+    @Suppress("UNCHECKED_CAST")
+    return ctor.newInstance(*args) as StandingRowItem
+}
+
 private fun extractRemoteLineupMap(
     manualData: ManualSportsData,
     remoteConfig: RemoteConfigData
@@ -167,7 +261,6 @@ private fun extractRemoteLineupMap(
         }
     }
 
-    // من مباريات ManualSportsData
     manualData.matches.forEach { m ->
         val lineupUrl = readRemoteStringProp(m, "lineupImage", "lineupUrl", "formationImage", "lineup_image", "lineup_url")
         putSafe(m.id, lineupUrl)
@@ -175,13 +268,8 @@ private fun extractRemoteLineupMap(
         putSafe("${m.homeTeam}_${m.awayTeam}", lineupUrl)
     }
 
-    // من خريطة اختيارية على ManualSportsData إن وُجدت في JSON البعيد
-    val mapProp = readRemoteMapProp(manualData, "lineups", "lineupImages", "matchLineups")
-    mapProp.forEach { (k, v) -> putSafe(k, v) }
-
-    // من RemoteConfigData إن وُجدت
-    val cfgMap = readRemoteMapProp(remoteConfig, "lineups", "lineupImages", "matchLineups")
-    cfgMap.forEach { (k, v) -> putSafe(k, v) }
+    readRemoteMapProp(manualData, "lineups", "lineupImages", "matchLineups").forEach { (k, v) -> putSafe(k, v) }
+    readRemoteMapProp(remoteConfig, "lineups", "lineupImages", "matchLineups").forEach { (k, v) -> putSafe(k, v) }
 
     return result
 }
@@ -244,8 +332,8 @@ private fun resolveMatchLineupUrl(
         "${match.baghdadDate}_${match.homeTeamRaw ?: match.homeTeam}_${match.awayTeamRaw ?: match.awayTeam}",
         "${match.homeTeamRaw ?: match.homeTeam}_${match.awayTeamRaw ?: match.awayTeam}",
         "${match.homeTeam}_${match.awayTeam}"
-    ).map(Favorites365Store.normalizeKey)
-    return candidates.firstNotNullOfOrNull { lineupMap[it] }
+    ).map(Favorites365Store::normalizeKey)
+    return candidates.firstNotNullOfOrNull { key -> lineupMap[key] }
 }
 
 private fun resolvePerMatchLeagueLabel(
@@ -404,10 +492,8 @@ private fun TeamSeasonScheduleDialogWithLineup(
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 if (url != null) {
-                    AsyncImage(
-                        model = url,
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
+                    RemoteLineupImage(
+                        url = url,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 240.dp, max = 460.dp)
@@ -1027,10 +1113,8 @@ internal fun MatchesAndStandingsView(
                         }
                     }
                     Spacer(modifier = Modifier.height(10.dp))
-                    AsyncImage(
-                        model = lineupUrl,
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
+                    RemoteLineupImage(
+                        url = lineupUrl,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 240.dp, max = 460.dp)
@@ -1448,7 +1532,20 @@ internal fun MatchesAndStandingsView(
                 val manualFallbackRows: List<StandingRowItem> = remember(manualTeamsForLeague) {
                     manualTeamsForLeague.map { m ->
                         val parsedGd = m.gd.trim().toIntOrNull() ?: (m.gf - m.ga)
-                        StandingRowItem(m.rank, m.team, m.team, m.logo.trim().ifBlank { null }, m.played, m.won, m.draw, m.loss, m.gf, m.ga, parsedGd, m.points)
+                        buildStandingRowSafe(
+                            position = m.rank,
+                            teamName = m.team,
+                            rawTeamName = m.team,
+                            crestUrl = m.logo.trim().ifBlank { null },
+                            played = m.played,
+                            won = m.won,
+                            draw = m.draw,
+                            lost = m.loss,
+                            goalsFor = m.gf,
+                            goalsAgainst = m.ga,
+                            goalDiff = parsedGd,
+                            points = m.points
+                        )
                     }
                 }
 
