@@ -1,15 +1,15 @@
 {
   "show_manual_standings": true,
   "teamLineups": {
-    "manchester city": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/schedule_images/Man_City.png",
-    "مانشستر سيتي": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/schedule_images/Man_City.png",
-    "everton": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/schedule_images/Everton.png",
-    "إيفرتون": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/schedule_images/Everton.png"
+    "manchester city": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/\u200bschedule_images/Man_City.png",
+    "مانشستر سيتي": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/\u200bschedule_images/Man_City.png",
+    "everton": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/\u200bschedule_images/Everton.png",
+    "إيفرتون": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/\u200bschedule_images/Everton.png"
   },
   "match_lineup_images": {
     "manchester_city_vs_everton": {
-      "home": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/schedule_images/Man_City.png",
-      "away": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/schedule_images/Everton.png"
+      "home": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/\u200bschedule_images/Man_City.png",
+      "away": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/\u200bschedule_images/Everton.png"
     }
   },
   "manual_standings": {
