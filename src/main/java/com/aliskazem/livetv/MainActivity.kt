@@ -3347,7 +3347,7 @@ internal suspend fun fetchTopScorersForLeague(
     }
 }
 
-private suspend fun fetchTopAssistersForLeague(
+internal suspend fun fetchTopAssistersForLeague(
     leagueCode: String,
     playerOverrides: Map<String, String> = emptyMap(),
     teamOverrides: Map<String, String> = emptyMap()
