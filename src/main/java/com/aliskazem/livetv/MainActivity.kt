@@ -7175,6 +7175,7 @@ RemoteMediaTabScreen(
                 emptyTitle = if (isArabic) "لا توجد ملخصات حالياً" else "No highlights yet",
                 emptySubtitle = if (isArabic) "سيتم إضافة الملخصات قريباً" else "Highlights will be added soon",
                 selectedCategoryId = selectedHighlightCategoryId,
+ isLoading = isLoadingMedia,
  searchQuery = q,
 onSelectCategory = { selectedHighlightCategoryId = it },
                 onItemClick = { item ->
@@ -7224,6 +7225,7 @@ onSelectCategory = { selectedHighlightCategoryId = it },
                 emptyTitle = if (isArabic) "لا توجد مسلسلات حالياً" else "No series yet",
                 emptySubtitle = if (isArabic) "سيتم إضافة المسلسلات قريباً" else "Series will be added soon",
                 selectedCategoryId = selectedSeriesCategoryId,
+         isLoading = isLoadingMedia,
          searchQuery = q,
 onSelectCategory = { selectedSeriesCategoryId = it },
                 onItemClick = { item ->
@@ -7285,6 +7287,7 @@ onSelectCategory = { selectedSeriesCategoryId = it },
                 emptyTitle = if (isArabic) "لا توجد أفلام حالياً" else "No movies yet",
                 emptySubtitle = if (isArabic) "سيتم إضافة الأفلام قريباً" else "Movies will be added soon",
                 selectedCategoryId = selectedMoviesCategoryId,
+         isLoading = isLoadingMedia,
          searchQuery = q,
 onSelectCategory = { selectedMoviesCategoryId = it },
                 onItemClick = { item ->
@@ -7316,6 +7319,7 @@ onSelectCategory = { selectedMoviesCategoryId = it },
                 emptyTitle = if (isArabic) "لا توجد ألعاب حالياً" else "No games yet",
                 emptySubtitle = if (isArabic) "سيتم إضافة الألعاب قريباً" else "Games will be added soon",
                 selectedCategoryId = selectedGamesCategoryId,
+             isLoading = isLoadingMedia,
 onSelectCategory = { selectedGamesCategoryId = it },
                 onItemClick = { item ->
                     if (item.url.isNotBlank()) {
