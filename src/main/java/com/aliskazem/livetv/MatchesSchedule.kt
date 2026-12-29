@@ -98,6 +98,48 @@ private fun normalizeRemoteLeagueCode(rawKey: String): String {
     }
 }
 
+private fun manualStandingToRowItem(row: ManualTeamStanding, index: Int): StandingRowItem {
+    val pos = if (row.position > 0) row.position else index + 1
+    val crest = row.crestUrl.takeIf { it.isNotBlank() }
+    val draws = try {
+        val f = row.javaClass.getDeclaredField("drawn")
+        f.isAccessible = true
+        (f.get(row) as? Int) ?: 0
+    } catch (_: Exception) {
+        try {
+            val f = row.javaClass.getDeclaredField("draw")
+            f.isAccessible = true
+            (f.get(row) as? Int) ?: 0
+        } catch (_: Exception) {
+            0
+        }
+    }
+    val gd = try {
+        val f = row.javaClass.getDeclaredField("goalDiff")
+        f.isAccessible = true
+        (f.get(row) as? Int) ?: (row.goalsFor - row.goalsAgainst)
+    } catch (_: Exception) {
+        try {
+            row.goalsFor - row.goalsAgainst
+        } catch (_: Exception) {
+            0
+        }
+    }
+    return StandingRowItem(
+        position = pos,
+        teamName = row.teamName,
+        rawTeamName = row.teamName,
+        teamId = null,
+        crestUrl = crest,
+        played = row.played,
+        won = row.won,
+        drawn = draws,
+        lost = row.lost,
+        goalDiff = gd,
+        points = row.points
+    )
+}
+
 @Composable
 internal fun MatchesAndStandingsView(
     fallbackMatches: List<LiveMatchItem>,
@@ -210,11 +252,7 @@ internal fun MatchesAndStandingsView(
         } ?: return emptyList()
 
         return matchedEntry.value.mapIndexed { idx, row ->
-            row.copy(
-                position = if (row.position > 0) row.position else idx + 1,
-                rawTeamName = row.rawTeamName ?: row.teamName,
-                crestUrl = row.crestUrl?.takeIf { it.isNotBlank() }
-            )
+            manualStandingToRowItem(row, idx)
         }
     }
 
