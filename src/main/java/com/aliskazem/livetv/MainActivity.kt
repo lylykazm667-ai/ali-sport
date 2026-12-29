@@ -8860,8 +8860,8 @@ LaunchedEffect(selectedDayKey, hasLiveMatches) {
         }
     }
 
-val manualDayMatches = remember(manualSportsDataState.value.matches, selectedDayKey, isArabic) {
-    manualSportsDataState.value.matches
+val manualDayMatches = remember(manualSportsData.matches, selectedDayKey, isArabic) {
+    manualSportsData.matches
         .filter { it.date.trim() == selectedDayKey.trim() }
         .map { m ->
             val st = m.status.trim().lowercase(Locale.ROOT)
