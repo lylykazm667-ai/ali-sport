@@ -8254,6 +8254,8 @@ internal fun MatchDetailsDialog(
     isArabic: Boolean,
     onSelectPlayer: (SelectedPlayerQuery) -> Unit,
     onDismiss: () -> Unit
+ teamLineups: Map<String, String> = emptyMap(),
+onOpenLineup: (String, String) -> Unit = { _, _ -> }
 ) {
     var details by remember(match.id) { mutableStateOf<MatchFullDetails?>(null) }
     var isLoading by remember(match.id) { mutableStateOf(true) }
@@ -8553,17 +8555,47 @@ internal fun MatchDetailsDialog(
                             }
                         }
                     } else {
-                        val blocks = listOfNotNull(d.homeLineup, d.awayLineup)
-                        if (blocks.isEmpty()) {
+                                         val blocks = listOfNotNull(d.homeLineup, d.awayLineup)
+                                            if (blocks.isEmpty()) {
+                        val homeLineupUrl = resolveTeamLineupUrl(
+                            lineupMap = teamLineups,
+                            remoteConfig = remoteConfig,
+                            match.homeTeamRaw,
+                            match.homeTeam,
+                            homeDisplay
+                        )
+
+                        val awayLineupUrl = resolveTeamLineupUrl(
+                            lineupMap = teamLineups,
+                            remoteConfig = remoteConfig,
+                            match.awayTeamRaw,
+                            match.awayTeam,
+                            awayDisplay
+                        )
+
+                        if (homeLineupUrl != null || awayLineupUrl != null) {
+                            MatchTeamLineupButtons(
+                                homeTitle = homeDisplay,
+                                awayTitle = awayDisplay,
+                                homeUrl = homeLineupUrl,
+                                awayUrl = awayLineupUrl,
+                                isArabic = isArabic,
+                                onSelectTeam = { title, url ->
+                                    onDismiss()
+                                    onOpenLineup(title, url)
+                                }
+                            )
+                        } else {
                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 Text(
-                                    text = if (isArabic) "التشكيلة غير متاحة حالياً لهذه المباراة" else "Lineups not available for this match yet",
+                                    text = if (isArabic) "التشكيلة غير متاحة حالياً لهذه المباراة" else "Lineups not available for this match",
                                     color = TextMuted,
                                     fontSize = 13.sp,
                                     textAlign = TextAlign.Center
                                 )
                             }
-                        } else {
+                        }
+                    } else {
                             LazyColumn(
                                 modifier = Modifier.fillMaxSize(),
                                 verticalArrangement = Arrangement.spacedBy(10.dp),
