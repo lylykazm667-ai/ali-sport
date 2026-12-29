@@ -383,11 +383,12 @@ fun RemoteMediaTabScreen(
     onDownloadClick: (RemoteMediaEntry) -> Unit = {},
     onDownloadEpisode: (RemoteMediaEntry) -> Unit = onDownloadClick,
     searchQuery: String = "",
+    isLoading: Boolean = false
 ) {
     val nonEmptyCategories = remember(items) {
         items.filter { it.items.isNotEmpty() }
     }
-var selectedSeriesForEpisodes by remember { mutableStateOf<RemoteMediaEntry?>(null) }
+    var selectedSeriesForEpisodes by remember { mutableStateOf<RemoteMediaEntry?>(null) }
     if (nonEmptyCategories.isEmpty()) {
         val appTheme = LocalAppTheme.current
         Box(
@@ -396,28 +397,32 @@ var selectedSeriesForEpisodes by remember { mutableStateOf<RemoteMediaEntry?>(nu
                 .padding(24.dp),
             contentAlignment = Alignment.Center
         ) {
-            Surface(
-                color = appTheme.panel,
-                shape = RoundedCornerShape(18.dp),
-                border = BorderStroke(1.dp, appTheme.border)
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+            if (isLoading) {
+                CircularProgressIndicator(color = appTheme.accent)
+            } else {
+                Surface(
+                    color = appTheme.panel,
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.dp, appTheme.border)
                 ) {
-                    Text(
-                        text = emptyTitle,
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = emptySubtitle,
-                        color = Color(0xFF9FB2D4),
-                        fontSize = 12.sp,
-                        textAlign = TextAlign.Center
-                    )
+                    Column(
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = emptyTitle,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = emptySubtitle,
+                            color = Color(0xFF9FB2D4),
+                            fontSize = 12.sp,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
         }
