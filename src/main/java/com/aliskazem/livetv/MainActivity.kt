@@ -9592,14 +9592,15 @@ data class ManualSportsData(
     val matches: List<ManualMatch> = emptyList(),
     val standings: Map<String, List<ManualTeamStanding>> = emptyMap(),
     val showManualStandings: Boolean = false,
-    val extraLeagues: List<ExtraLeagueConfig> = emptyList()
+    val extraLeagues: List<ExtraLeagueConfig> = emptyList(),
+    val teamLineups: Map<String, String> = emptyMap()
 )
-
 fun fetchManualSportsData(rawUrl: String): ManualSportsData {
     val matchesList = mutableListOf<ManualMatch>()
     val standingsMap = mutableMapOf<String, List<ManualTeamStanding>>()
 var showManualStandings = false
     val extraLeaguesList = mutableListOf<ExtraLeagueConfig>()
+    val teamLineupsMap = mutableMapOf<String, String>()
     try {
         val connection = (java.net.URL(rawUrl).openConnection() as java.net.HttpURLConnection).apply {
             requestMethod = "GET"
@@ -9612,6 +9613,18 @@ var showManualStandings = false
             val jsonText = connection.inputStream.bufferedReader().use { it.readText() }
             val root = org.json.JSONObject(jsonText)
  showManualStandings = root.optBoolean("show_manual_standings", false)
+ val lineupsObj = root.optJSONObject("teamLineups")
+            if (lineupsObj != null) {
+                val keys = lineupsObj.keys()
+                while (keys.hasNext()) {
+                    val rawKey = keys.next()
+                    val key = rawKey.trim().lowercase(java.util.Locale.ROOT)
+                    val url = lineupsObj.optString(rawKey, "").trim()
+                    if (key.isNotBlank() && url.startsWith("http", ignoreCase = true)) {
+                        teamLineupsMap[key] = url
+                    }
+                }
+            }
                 val extraLeaguesArray = root.optJSONArray("extra_leagues")
                 if (extraLeaguesArray != null) {
                     for (i in 0 until extraLeaguesArray.length()) {
@@ -9692,7 +9705,7 @@ var showManualStandings = false
     } catch (_: Exception) {
     }
 
-        return ManualSportsData(matchesList, standingsMap, showManualStandings, extraLeaguesList)
+        return ManualSportsData(matchesList, standingsMap, showManualStandings, extraLeaguesList, teamLineupsMap)
 }
 private const val RAW_BASE_URL =
     "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main"
