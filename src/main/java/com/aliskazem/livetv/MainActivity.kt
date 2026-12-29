@@ -8253,7 +8253,7 @@ internal fun MatchDetailsDialog(
     remoteConfig: RemoteConfigData,
     isArabic: Boolean,
     onSelectPlayer: (SelectedPlayerQuery) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
  teamLineups: Map<String, String> = emptyMap(),
 onOpenLineup: (String, String) -> Unit = { _, _ -> }
 ) {
