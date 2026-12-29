@@ -7053,19 +7053,25 @@ Row(
 
                             Spacer(modifier = Modifier.height(14.dp))
 
-                            var remoteMedia by remember { mutableStateOf(AllRemoteMediaData()) }
+                            var remoteMedia by remember { mutableStateOf(loadCachedAllRemoteMedia(context)) }
 var mediaReloadKey by remember { mutableIntStateOf(0) }
+var isLoadingMedia by remember { mutableStateOf(false) }
 
 LaunchedEffect(selectedTab, mediaReloadKey) {
     if (selectedTab in listOf(3, 4, 5, 7)) {
-        val latest = fetchAllRemoteMediaData()
-        if (
-            latest.series.isNotEmpty() ||
-            latest.movies.isNotEmpty() ||
-            latest.highlights.isNotEmpty() ||
-            latest.games.isNotEmpty()
-        ) {
-            remoteMedia = latest
+        isLoadingMedia = true
+        try {
+            val latest = fetchAllRemoteMediaData()
+            if (
+                latest.series.isNotEmpty() ||
+                latest.movies.isNotEmpty() ||
+                latest.highlights.isNotEmpty() ||
+                latest.games.isNotEmpty()
+            ) {
+                remoteMedia = latest
+            }
+        } finally {
+            isLoadingMedia = false
         }
     }
 }
