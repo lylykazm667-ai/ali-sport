@@ -785,7 +785,8 @@ data class LiveMatchItem(
     val status: MatchFeedStatus,
     val minute: String? = null,
     val homeScore: Int? = null,
-    val awayScore: Int? = null
+    val awayScore: Int? = null,
+    val hasRedCard: Boolean = false
 )
 data class EpisodeEntry(
     val episode: Int = 0,
