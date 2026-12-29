@@ -43,6 +43,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.net.URL
 import java.time.Instant
+import java.time.LocalDate
 import java.util.Locale
 
 private val FavoriteStarGold = Color(0xFFFFC107)
@@ -357,6 +358,8 @@ private fun resolvePerMatchLeagueLabel(
                 if (isArabic) "دوري أبطال أوروبا" else "Champions League"
             lower == "pl" || lower == "premier league" ->
                 if (isArabic) "الدوري الإنجليزي الممتاز" else "Premier League"
+            lower == "irq" || lower.contains("iraq") ->
+                if (isArabic) "الدوري العراقي" else "Iraq Stars League"
             else -> rawLeague
         }
     }
@@ -367,81 +370,52 @@ private fun resolvePerMatchLeagueLabel(
         "SA" -> if (isArabic) "الدوري الإيطالي" else "Serie A"
         "BL1" -> if (isArabic) "الدوري الألماني" else "Bundesliga"
         "FL1" -> if (isArabic) "الدوري الفرنسي" else "Ligue 1"
+        "IRQ" -> if (isArabic) "الدوري العراقي" else "Iraq Stars League"
         else -> resolveLeagueLogoUrl(code, remoteConfig.extraLeagues)?.let { code } ?: code
     }
 }
 
-// جلب جدول الموسم الكامل للفريق عبر انعكاس آمن لأي دالة موجودة في المشروع (مثل fetchTeamSeasonSchedule)
-private suspend fun fetchFullTeamSeasonMatchesSafe(
+private suspend fun fetchSeasonMatchesForTeam(
     teamName: String,
-    knownTeamId: Int?,
     leagueCode: String,
-    teamOverrides: Map<String, String>
+    remoteConfig: RemoteConfigData
 ): List<LiveMatchItem> = withContext(Dispatchers.IO) {
-    val candidates = listOf(
-        "fetchTeamSeasonMatches",
-        "fetchTeamSeasonSchedule",
-        "fetchTeamMatchesForSeason",
-        "fetchTeamFixtures"
-    )
-    for (fnName in candidates) {
-        try {
-            val cls = Class.forName("com.aliskazem.livetv.MatchesScheduleKt")
-            val method = cls.declaredMethods.firstOrNull { it.name == fnName } ?: continue
-            val rawResult = when (method.parameterCount) {
-                4 -> method.invoke(null, teamName, knownTeamId, leagueCode, teamOverrides)
-                3 -> method.invoke(null, knownTeamId ?: teamName, leagueCode, teamOverrides)
-                2 -> method.invoke(null, teamName, leagueCode)
-                else -> null
-            }
-            if (rawResult is List<*>) {
-                val parsed = rawResult.mapNotNull { item ->
-                    when (item) {
-                        is LiveMatchItem -> item
-                        null -> null
-                        else -> {
-                            val home = readRemoteStringProp(item, "homeTeam", "homeName", "opponent") ?: teamName
-                            val away = readRemoteStringProp(item, "awayTeam", "awayName") ?: ""
-                            val date = readRemoteStringProp(item, "baghdadDate", "date", "utcDate") ?: ""
-                            val time = readRemoteStringProp(item, "timeText", "time") ?: ""
-                            val league = readRemoteStringProp(item, "league", "competitionName", "competition") ?: leagueCode
-                            val leagueCodeVal = readRemoteStringProp(item, "leagueCode", "competitionCode") ?: leagueCode
-                            val homeScore = readRemoteStringProp(item, "homeScore")?.toIntOrNull()
-                            val awayScore = readRemoteStringProp(item, "awayScore")?.toIntOrNull()
-                            val statusStr = readRemoteStringProp(item, "status")?.lowercase(Locale.ROOT).orEmpty()
-                            val status = when {
-                                statusStr.contains("finish") || statusStr.contains("ft") -> MatchFeedStatus.FINISHED
-                                statusStr.contains("live") || statusStr.contains("in_play") -> MatchFeedStatus.LIVE
-                                else -> MatchFeedStatus.SCHEDULED
-                            }
-                            LiveMatchItem(
-                                id = readRemoteStringProp(item, "id") ?: "season_${date}_${home}_${away}",
-                                utcIso = readRemoteStringProp(item, "utcIso") ?: "${date}T00:00:00Z",
-                                baghdadDate = date.take(10),
-                                timeText = time,
-                                homeTeam = home,
-                                awayTeam = away,
-                                homeTeamRaw = home,
-                                awayTeamRaw = away,
-                                homeCrestUrl = readRemoteStringProp(item, "homeCrestUrl", "homeLogo"),
-                                awayCrestUrl = readRemoteStringProp(item, "awayCrestUrl", "awayLogo"),
-                                league = league,
-                                leagueCode = leagueCodeVal,
-                                leagueLogoUrl = readRemoteStringProp(item, "leagueLogoUrl"),
-                                status = status,
-                                minute = readRemoteStringProp(item, "minute"),
-                                homeScore = homeScore,
-                                awayScore = awayScore
-                            )
-                        }
-                    }
-                }
-                if (parsed.isNotEmpty()) return@withContext parsed
-            }
-        } catch (_: Exception) {
+    val codeUpper = leagueCode.trim().uppercase(Locale.ROOT)
+    if (codeUpper == "IRQ" || codeUpper.contains("IRAQ")) {
+        return@withContext emptyList()
+    }
+    val today = LocalDate.now()
+    val fromDate = today.minusMonths(5).toString()
+    val toDate = today.plusMonths(5).toString()
+
+    val fetched = runCatching {
+        fetchMatchesFiltered(
+            dateFrom = fromDate,
+            dateTo = toDate,
+            teamOverrides = remoteConfig.teamOverrides,
+            extraLeagues = remoteConfig.extraLeagues
+        )
+    }.getOrDefault(emptyList())
+
+    val targetKeys = buildSet {
+        if (teamName.isNotBlank()) {
+            add(Favorites365Store.normalizeKey(teamName))
+            add(Favorites365Store.normalizeKey(translateTeamName(teamName, remoteConfig.teamOverrides, true)))
+            add(Favorites365Store.normalizeKey(translateTeamName(teamName, remoteConfig.teamOverrides, false)))
         }
     }
-    emptyList()
+
+    fetched.filter { m ->
+        val hKeys = setOfNotNull(
+            m.homeTeamRaw?.let(Favorites365Store::normalizeKey),
+            Favorites365Store.normalizeKey(m.homeTeam)
+        )
+        val aKeys = setOfNotNull(
+            m.awayTeamRaw?.let(Favorites365Store::normalizeKey),
+            Favorites365Store.normalizeKey(m.awayTeam)
+        )
+        hKeys.any { it in targetKeys } || aKeys.any { it in targetKeys }
+    }
 }
 
 internal data class MatchStatusBadge(val label: String, val isLive: Boolean)
@@ -514,13 +488,12 @@ private fun TeamSeasonScheduleDialogWithLineup(
         mutableStateOf(true)
     }
 
-    LaunchedEffect(teamNameDisplay, rawTeamName, knownTeamId, leagueCode) {
+    LaunchedEffect(teamNameDisplay, rawTeamName, leagueCode) {
         isLoadingSeason = true
-        fetchedSeasonMatches = fetchFullTeamSeasonMatchesSafe(
+        fetchedSeasonMatches = fetchSeasonMatchesForTeam(
             teamName = rawTeamName ?: teamNameDisplay,
-            knownTeamId = knownTeamId,
             leagueCode = leagueCode,
-            teamOverrides = remoteConfig.teamOverrides
+            remoteConfig = remoteConfig
         )
         isLoadingSeason = false
     }
@@ -546,10 +519,9 @@ private fun TeamSeasonScheduleDialogWithLineup(
             )
             hKeys.any { it in targetKeys } || aKeys.any { it in targetKeys }
         }
-        val merged = (fetchedSeasonMatches + filteredLocal)
+        (fetchedSeasonMatches + filteredLocal)
             .distinctBy { "${it.baghdadDate}_${Favorites365Store.normalizeKey(it.homeTeam)}_${Favorites365Store.normalizeKey(it.awayTeam)}" }
             .sortedBy { it.baghdadDate }
-        merged
     }
 
     previewLineupMatch?.let { m ->
@@ -1242,9 +1214,9 @@ internal fun MatchesAndStandingsView(
         TeamSeasonScheduleDialogWithLineup(
             teamNameDisplay = teamRow.teamName,
             rawTeamName = teamRow.rawTeamName,
-            knownTeamId = teamRow.teamId,
+            knownTeamId = runCatching { teamRow.teamId }.getOrNull(),
             leagueCode = selectedStandingLeague.code,
-            allMatches = manualAllMatches + matches,
+            allMatches = manualAllMatches + matches + fallbackMatches,
             lineupMap = remoteLineupMap,
             remoteConfig = remoteConfig,
             isArabic = isArabic,
