@@ -7128,14 +7128,23 @@ LaunchedEffect(selectedTab, mediaReloadKey) {
                                     )
                                 }
                                         3 -> {
-            val filteredHighlights = remember(remoteMedia.highlights, q) {
-    if (q.isBlank()) remoteMedia.highlights
-    else remoteMedia.highlights.filter { cat ->
-        normalizeSearchText(cat.title).contains(q) ||
-            cat.items.any { entry ->
-                normalizeSearchText(entry.title).contains(q) ||
-                    normalizeSearchText(entry.subtitle).contains(q)
+            val filteredHighlights = remember(remoteMedia.highlights, q, selectedHighlightCategoryId) {
+    if (q.isBlank()) {
+        remoteMedia.highlights
+    } else {
+        remoteMedia.highlights.mapNotNull { cat ->
+            if (cat.id == selectedHighlightCategoryId) {
+                cat.copy(items = cat.items.filter { matchesEntryExact(it, q) })
+            } else {
+                val matchedItems = cat.items.filter { matchesEntryExact(it, q) }
+                val catMatches = normalizeSearchText(cat.title).contains(q)
+                when {
+                    matchedItems.isNotEmpty() -> cat.copy(items = matchedItems)
+                    catMatches -> cat
+                    else -> null
+                }
             }
+        }
     }
 }
 RemoteMediaTabScreen(
@@ -7143,6 +7152,7 @@ RemoteMediaTabScreen(
                 emptyTitle = if (isArabic) "لا توجد ملخصات حالياً" else "No highlights yet",
                 emptySubtitle = if (isArabic) "سيتم إضافة الملخصات قريباً" else "Highlights will be added soon",
                 selectedCategoryId = selectedHighlightCategoryId,
+ searchQuery = q,
 onSelectCategory = { selectedHighlightCategoryId = it },
                 onItemClick = { item ->
                     if (item.url.isNotBlank()) {
@@ -7167,15 +7177,23 @@ onSelectCategory = { selectedHighlightCategoryId = it },
 },
             )
         }        4 -> {
-                    val filteredSeries = remember(remoteMedia.series, q) {
-    if (q.isBlank()) remoteMedia.series
-    else remoteMedia.series.filter { cat ->
-        normalizeSearchText(cat.title).contains(q) ||
-            cat.items.any { entry ->
-                normalizeSearchText(entry.title).contains(q) ||
-                    normalizeSearchText(entry.subtitle).contains(q) ||
-                    entry.episodes.any { ep -> normalizeSearchText(ep.title).contains(q) }
+                    val filteredSeries = remember(remoteMedia.series, q, selectedSeriesCategoryId) {
+    if (q.isBlank()) {
+        remoteMedia.series
+    } else {
+        remoteMedia.series.mapNotNull { cat ->
+            if (cat.id == selectedSeriesCategoryId) {
+                cat.copy(items = cat.items.filter { matchesEntryExact(it, q) })
+            } else {
+                val matchedItems = cat.items.filter { matchesEntryExact(it, q) }
+                val catMatches = normalizeSearchText(cat.title).contains(q)
+                when {
+                    matchedItems.isNotEmpty() -> cat.copy(items = matchedItems)
+                    catMatches -> cat
+                    else -> null
+                }
             }
+        }
     }
 }
         RemoteMediaTabScreen(
@@ -7183,6 +7201,7 @@ onSelectCategory = { selectedHighlightCategoryId = it },
                 emptyTitle = if (isArabic) "لا توجد مسلسلات حالياً" else "No series yet",
                 emptySubtitle = if (isArabic) "سيتم إضافة المسلسلات قريباً" else "Series will be added soon",
                 selectedCategoryId = selectedSeriesCategoryId,
+         searchQuery = q,
 onSelectCategory = { selectedSeriesCategoryId = it },
                 onItemClick = { item ->
     val targetUrl = item.url.ifBlank { item.episodes.firstOrNull()?.url.orEmpty() }
@@ -7219,14 +7238,23 @@ onSelectCategory = { selectedSeriesCategoryId = it },
             )
         }
                                         5 -> {
-                    val filteredMovies = remember(remoteMedia.movies, q) {
-    if (q.isBlank()) remoteMedia.movies
-    else remoteMedia.movies.filter { cat ->
-        normalizeSearchText(cat.title).contains(q) ||
-            cat.items.any { entry ->
-                normalizeSearchText(entry.title).contains(q) ||
-                    normalizeSearchText(entry.subtitle).contains(q)
+                    val filteredMovies = remember(remoteMedia.movies, q, selectedMoviesCategoryId) {
+    if (q.isBlank()) {
+        remoteMedia.movies
+    } else {
+        remoteMedia.movies.mapNotNull { cat ->
+            if (cat.id == selectedMoviesCategoryId) {
+                cat.copy(items = cat.items.filter { matchesEntryExact(it, q) })
+            } else {
+                val matchedItems = cat.items.filter { matchesEntryExact(it, q) }
+                val catMatches = normalizeSearchText(cat.title).contains(q)
+                when {
+                    matchedItems.isNotEmpty() -> cat.copy(items = matchedItems)
+                    catMatches -> cat
+                    else -> null
+                }
             }
+        }
     }
 }
         RemoteMediaTabScreen(
@@ -7234,6 +7262,7 @@ onSelectCategory = { selectedSeriesCategoryId = it },
                 emptyTitle = if (isArabic) "لا توجد أفلام حالياً" else "No movies yet",
                 emptySubtitle = if (isArabic) "سيتم إضافة الأفلام قريباً" else "Movies will be added soon",
                 selectedCategoryId = selectedMoviesCategoryId,
+         searchQuery = q,
 onSelectCategory = { selectedMoviesCategoryId = it },
                 onItemClick = { item ->
                     if (item.url.isNotBlank()) {
