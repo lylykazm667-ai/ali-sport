@@ -7522,8 +7522,7 @@ private fun matchesEntryExact(entry: RemoteMediaEntry, rawQuery: String): Boolea
         subtitleNorm.contains(single) ||
         epTitlesNorm.any { it.contains(single) }
 }
-}
-@Composable
+}@Composable
 private fun DownloadsScreenContent(
     isArabic: Boolean,
     selectedTheme: AppThemeColor,
