@@ -1,9 +1,6 @@
 package com.aliskazem.livetv
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,11 +9,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
@@ -27,23 +21,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.net.URL
 import java.time.Instant
-import java.time.LocalDate
 import java.util.Locale
 
 private val FavoriteStarGold = Color(0xFFFFC107)
@@ -63,54 +51,6 @@ private fun FavoriteStarIcon(
         tint = if (isFavorite) FavoriteStarGold else TextMuted.copy(alpha = 0.35f),
         modifier = modifier.clickable(onClick = onClick)
     )
-}
-
-@Composable
-private fun RemoteLineupImage(
-    url: String,
-    modifier: Modifier = Modifier
-) {
-    var bitmap by remember(url) { mutableStateOf<Bitmap?>(null) }
-    var failed by remember(url) { mutableStateOf(false) }
-
-    LaunchedEffect(url) {
-        failed = false
-        bitmap = withContext(Dispatchers.IO) {
-            try {
-                URL(url).openStream().use { stream ->
-                    BitmapFactory.decodeStream(stream)
-                }
-            } catch (_: Exception) {
-                null
-            }
-        }
-        if (bitmap == null) failed = true
-    }
-
-    when {
-        bitmap != null -> {
-            Image(
-                bitmap = bitmap!!.asImageBitmap(),
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = modifier
-            )
-        }
-        failed -> {
-            Box(modifier = modifier, contentAlignment = Alignment.Center) {
-                Text(
-                    text = "تعذر تحميل صورة التشكيلة",
-                    color = TextMuted,
-                    fontSize = 12.sp
-                )
-            }
-        }
-        else -> {
-            Box(modifier = modifier, contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = LocalAppTheme.current.accent)
-            }
-        }
-    }
 }
 
 private object Favorites365Store {
@@ -206,218 +146,6 @@ private fun isLeagueFavorite(
     return candidates.any { it in favLeagues }
 }
 
-private fun buildStandingRowSafe(
-    position: Int,
-    teamName: String,
-    rawTeamName: String,
-    crestUrl: String?,
-    played: Int,
-    won: Int,
-    draw: Int,
-    lost: Int,
-    goalsFor: Int,
-    goalsAgainst: Int,
-    goalDiff: Int,
-    points: Int
-): StandingRowItem? {
-    return try {
-        val ctor = StandingRowItem::class.java.constructors.maxByOrNull { it.parameterCount }
-            ?: return null
-        val args = ctor.parameters.map { p ->
-            when (p.name?.lowercase(Locale.ROOT)) {
-                "position", "pos", "rank" -> position
-                "teamname", "team", "name" -> teamName
-                "rawteamname" -> rawTeamName
-                "teamid" -> null
-                "cresturl", "crest", "logo" -> crestUrl
-                "played", "mp" -> played
-                "won", "win" -> won
-                "draw", "drawn" -> draw
-                "lost", "loss" -> lost
-                "goalsfor", "gf" -> goalsFor
-                "goalsagainst", "ga" -> goalsAgainst
-                "goaldiff", "gd" -> goalDiff
-                "points", "pts" -> points
-                else -> when (p.type) {
-                    Int::class.javaPrimitiveType, Int::class.java -> 0
-                    Boolean::class.javaPrimitiveType, Boolean::class.java -> false
-                    String::class.java -> ""
-                    else -> null
-                }
-            }
-        }.toTypedArray()
-        @Suppress("UNCHECKED_CAST")
-        ctor.newInstance(*args) as StandingRowItem
-    } catch (_: Exception) {
-        null
-    }
-}
-
-private fun extractRemoteLineupMap(
-    manualData: ManualSportsData,
-    remoteConfig: RemoteConfigData
-): Map<String, String> {
-    val result = mutableMapOf<String, String>()
-    fun putSafe(key: String?, url: String?) {
-        val k = key?.trim().orEmpty()
-        val u = url?.trim().orEmpty()
-        if (k.isNotBlank() && u.startsWith("http", ignoreCase = true)) {
-            result[Favorites365Store.normalizeKey(k)] = u
-        }
-    }
-
-    manualData.matches.forEach { m ->
-        val lineupUrl = readRemoteStringProp(m, "lineupImage", "lineupUrl", "formationImage", "lineup_image", "lineup_url")
-        putSafe(m.id, lineupUrl)
-        putSafe("${m.date}_${m.homeTeam}_${m.awayTeam}", lineupUrl)
-        putSafe("${m.homeTeam}_${m.awayTeam}", lineupUrl)
-    }
-
-    readRemoteMapProp(manualData, "lineups", "lineupImages", "matchLineups").forEach { (k, v) -> putSafe(k, v) }
-    readRemoteMapProp(remoteConfig, "lineups", "lineupImages", "matchLineups").forEach { (k, v) -> putSafe(k, v) }
-
-    return result
-}
-
-private fun readRemoteStringProp(target: Any, vararg names: String): String? {
-    for (name in names) {
-        try {
-            val getter = target.javaClass.methods.firstOrNull {
-                it.name.equals("get${name.replaceFirstChar { c -> c.uppercaseChar() }}", ignoreCase = true) &&
-                    it.parameterCount == 0
-            }
-            val raw = getter?.invoke(target) ?: run {
-                val f = target.javaClass.declaredFields.firstOrNull {
-                    it.name.equals(name, ignoreCase = true) ||
-                        it.name.replace("_", "").equals(name.replace("_", ""), ignoreCase = true)
-                }
-                f?.isAccessible = true
-                f?.get(target)
-            }
-            val s = raw?.toString()?.trim()
-            if (!s.isNullOrBlank() && s != "null") return s
-        } catch (_: Exception) {
-        }
-    }
-    return null
-}
-
-private fun readRemoteMapProp(target: Any, vararg names: String): Map<String, String> {
-    for (name in names) {
-        try {
-            val getter = target.javaClass.methods.firstOrNull {
-                it.name.equals("get${name.replaceFirstChar { c -> c.uppercaseChar() }}", ignoreCase = true) &&
-                    it.parameterCount == 0
-            }
-            val raw = getter?.invoke(target) ?: run {
-                val f = target.javaClass.declaredFields.firstOrNull { it.name.equals(name, ignoreCase = true) }
-                f?.isAccessible = true
-                f?.get(target)
-            }
-            if (raw is Map<*, *>) {
-                return raw.entries.mapNotNull { (k, v) ->
-                    val ks = k?.toString()?.trim().orEmpty()
-                    val vs = v?.toString()?.trim().orEmpty()
-                    if (ks.isNotBlank() && vs.isNotBlank()) ks to vs else null
-                }.toMap()
-            }
-        } catch (_: Exception) {
-        }
-    }
-    return emptyMap()
-}
-
-private fun resolveMatchLineupUrl(
-    match: LiveMatchItem,
-    lineupMap: Map<String, String>
-): String? {
-    if (lineupMap.isEmpty()) return null
-    val candidates = listOfNotNull(
-        match.id,
-        "${match.baghdadDate}_${match.homeTeamRaw ?: match.homeTeam}_${match.awayTeamRaw ?: match.awayTeam}",
-        "${match.homeTeamRaw ?: match.homeTeam}_${match.awayTeamRaw ?: match.awayTeam}",
-        "${match.homeTeam}_${match.awayTeam}"
-    ).map(Favorites365Store::normalizeKey)
-    return candidates.firstNotNullOfOrNull { key -> lineupMap[key] }
-}
-
-private fun resolvePerMatchLeagueLabel(
-    match: LiveMatchItem,
-    fallbackLeagueCode: String,
-    remoteConfig: RemoteConfigData,
-    isArabic: Boolean
-): String {
-    val rawLeague = match.league.trim()
-    val code = (match.leagueCode ?: fallbackLeagueCode).trim().uppercase(Locale.ROOT)
-    if (rawLeague.isNotBlank() && !rawLeague.equals("null", ignoreCase = true)) {
-        val lower = rawLeague.lowercase(Locale.ROOT)
-        return when {
-            lower == "pd" || lower == "laliga" || lower == "la liga" || lower.contains("primera") ->
-                if (isArabic) "الدوري الإسباني" else "La Liga"
-            lower == "cl" || lower == "champions league" || lower == "ucl" || lower.contains("champions") ->
-                if (isArabic) "دوري أبطال أوروبا" else "Champions League"
-            lower == "pl" || lower == "premier league" ->
-                if (isArabic) "الدوري الإنجليزي الممتاز" else "Premier League"
-            lower == "irq" || lower.contains("iraq") ->
-                if (isArabic) "الدوري العراقي" else "Iraq Stars League"
-            else -> rawLeague
-        }
-    }
-    return when (code) {
-        "PD" -> if (isArabic) "الدوري الإسباني" else "La Liga"
-        "CL" -> if (isArabic) "دوري أبطال أوروبا" else "Champions League"
-        "PL" -> if (isArabic) "الدوري الإنجليزي الممتاز" else "Premier League"
-        "SA" -> if (isArabic) "الدوري الإيطالي" else "Serie A"
-        "BL1" -> if (isArabic) "الدوري الألماني" else "Bundesliga"
-        "FL1" -> if (isArabic) "الدوري الفرنسي" else "Ligue 1"
-        "IRQ" -> if (isArabic) "الدوري العراقي" else "Iraq Stars League"
-        else -> resolveLeagueLogoUrl(code, remoteConfig.extraLeagues)?.let { code } ?: code
-    }
-}
-
-private suspend fun fetchSeasonMatchesForTeam(
-    teamName: String,
-    leagueCode: String,
-    remoteConfig: RemoteConfigData
-): List<LiveMatchItem> = withContext(Dispatchers.IO) {
-    val codeUpper = leagueCode.trim().uppercase(Locale.ROOT)
-    if (codeUpper == "IRQ" || codeUpper.contains("IRAQ")) {
-        return@withContext emptyList()
-    }
-    val today = LocalDate.now()
-    val fromDate = today.minusMonths(5).toString()
-    val toDate = today.plusMonths(5).toString()
-
-    val fetched = runCatching {
-        fetchMatchesFiltered(
-            dateFrom = fromDate,
-            dateTo = toDate,
-            teamOverrides = remoteConfig.teamOverrides,
-            extraLeagues = remoteConfig.extraLeagues
-        )
-    }.getOrDefault(emptyList())
-
-    val targetKeys = buildSet {
-        if (teamName.isNotBlank()) {
-            add(Favorites365Store.normalizeKey(teamName))
-            add(Favorites365Store.normalizeKey(translateTeamName(teamName, remoteConfig.teamOverrides, true)))
-            add(Favorites365Store.normalizeKey(translateTeamName(teamName, remoteConfig.teamOverrides, false)))
-        }
-    }
-
-    fetched.filter { m ->
-        val hKeys = setOfNotNull(
-            m.homeTeamRaw?.let(Favorites365Store::normalizeKey),
-            Favorites365Store.normalizeKey(m.homeTeam)
-        )
-        val aKeys = setOfNotNull(
-            m.awayTeamRaw?.let(Favorites365Store::normalizeKey),
-            Favorites365Store.normalizeKey(m.awayTeam)
-        )
-        hKeys.any { it in targetKeys } || aKeys.any { it in targetKeys }
-    }
-}
-
 internal data class MatchStatusBadge(val label: String, val isLive: Boolean)
 
 internal fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): MatchStatusBadge {
@@ -468,266 +196,6 @@ internal fun buildMatchStatusBadge(match: LiveMatchItem, isArabic: Boolean): Mat
 }
 
 @Composable
-private fun TeamSeasonScheduleDialogWithLineup(
-    teamNameDisplay: String,
-    rawTeamName: String?,
-    knownTeamId: Int?,
-    leagueCode: String,
-    allMatches: List<LiveMatchItem>,
-    lineupMap: Map<String, String>,
-    remoteConfig: RemoteConfigData,
-    isArabic: Boolean,
-    onDismiss: () -> Unit
-) {
-    val appTheme = LocalAppTheme.current
-    var previewLineupMatch by remember { mutableStateOf<LiveMatchItem?>(null) }
-    var fetchedSeasonMatches by remember(teamNameDisplay, rawTeamName, leagueCode) {
-        mutableStateOf<List<LiveMatchItem>>(emptyList())
-    }
-    var isLoadingSeason by remember(teamNameDisplay, rawTeamName, leagueCode) {
-        mutableStateOf(true)
-    }
-
-    LaunchedEffect(teamNameDisplay, rawTeamName, leagueCode) {
-        isLoadingSeason = true
-        fetchedSeasonMatches = fetchSeasonMatchesForTeam(
-            teamName = rawTeamName ?: teamNameDisplay,
-            leagueCode = leagueCode,
-            remoteConfig = remoteConfig
-        )
-        isLoadingSeason = false
-    }
-
-    val teamMatches = remember(allMatches, fetchedSeasonMatches, teamNameDisplay, rawTeamName, remoteConfig) {
-        val targetKeys = buildSet {
-            listOfNotNull(teamNameDisplay, rawTeamName).forEach { n ->
-                if (n.isNotBlank()) {
-                    add(Favorites365Store.normalizeKey(n))
-                    add(Favorites365Store.normalizeKey(translateTeamName(n, remoteConfig.teamOverrides, true)))
-                    add(Favorites365Store.normalizeKey(translateTeamName(n, remoteConfig.teamOverrides, false)))
-                }
-            }
-        }
-        val filteredLocal = allMatches.filter { m ->
-            val hKeys = setOfNotNull(
-                m.homeTeamRaw?.let(Favorites365Store::normalizeKey),
-                Favorites365Store.normalizeKey(m.homeTeam)
-            )
-            val aKeys = setOfNotNull(
-                m.awayTeamRaw?.let(Favorites365Store::normalizeKey),
-                Favorites365Store.normalizeKey(m.awayTeam)
-            )
-            hKeys.any { it in targetKeys } || aKeys.any { it in targetKeys }
-        }
-        (fetchedSeasonMatches + filteredLocal)
-            .distinctBy { "${it.baghdadDate}_${Favorites365Store.normalizeKey(it.homeTeam)}_${Favorites365Store.normalizeKey(it.awayTeam)}" }
-            .sortedBy { it.baghdadDate }
-    }
-
-    previewLineupMatch?.let { m ->
-        val url = resolveMatchLineupUrl(m, lineupMap)
-        Dialog(
-            onDismissRequest = { previewLineupMatch = null },
-            properties = DialogProperties(usePlatformDefaultWidth = false)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth(0.94f)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(appTheme.panel)
-                    .border(1.dp, appTheme.border, RoundedCornerShape(18.dp))
-                    .padding(14.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = if (isArabic) "تشكيلة المباراة" else "Match Lineup",
-                        color = TextWhite,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 15.sp
-                    )
-                    Box(
-                        modifier = Modifier
-                            .size(30.dp)
-                            .clip(CircleShape)
-                            .background(appTheme.tile)
-                            .clickable { previewLineupMatch = null },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Default.Close, contentDescription = null, tint = TextWhite, modifier = Modifier.size(16.dp))
-                    }
-                }
-                Spacer(modifier = Modifier.height(10.dp))
-                if (url != null) {
-                    RemoteLineupImage(
-                        url = url,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 240.dp, max = 460.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(appTheme.tile)
-                    )
-                } else {
-                    Text(
-                        text = if (isArabic) "لا توجد صورة تشكيلة مضافة عن بُعد لهذه المباراة" else "No remote lineup image for this match",
-                        color = TextMuted,
-                        fontSize = 13.sp,
-                        modifier = Modifier.padding(24.dp)
-                    )
-                }
-            }
-        }
-    }
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth(0.94f)
-                .fillMaxHeight(0.84f)
-                .clip(RoundedCornerShape(20.dp))
-                .background(appTheme.panel)
-                .border(1.dp, appTheme.border, RoundedCornerShape(20.dp))
-                .padding(14.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = translateTeamName(rawTeamName ?: teamNameDisplay, remoteConfig.teamOverrides, isArabic),
-                        color = TextWhite,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 17.sp
-                    )
-                    Text(
-                        text = if (isArabic) "جدول مباريات الموسم" else "Season Schedule",
-                        color = appTheme.accent,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 12.sp
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(appTheme.tile)
-                        .clickable(onClick = onDismiss),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Default.Close, contentDescription = null, tint = TextWhite, modifier = Modifier.size(18.dp))
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            if (isLoadingSeason && teamMatches.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = appTheme.accent)
-                }
-            } else if (teamMatches.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        text = if (isArabic) "لا توجد مباريات متاحة لهذا الفريق حالياً" else "No matches available",
-                        color = TextMuted,
-                        fontSize = 13.sp
-                    )
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(teamMatches, key = { it.id }) { m ->
-                        val homeLbl = translateTeamName(m.homeTeamRaw ?: m.homeTeam, remoteConfig.teamOverrides, isArabic)
-                        val awayLbl = translateTeamName(m.awayTeamRaw ?: m.awayTeam, remoteConfig.teamOverrides, isArabic)
-                        val isHomeTeam = Favorites365Store.normalizeKey(homeLbl) == Favorites365Store.normalizeKey(teamNameDisplay) ||
-                            (rawTeamName != null && m.homeTeamRaw?.equals(rawTeamName, ignoreCase = true) == true)
-                        val opponentLbl = if (isHomeTeam) awayLbl else homeLbl
-                        val opponentCrest = if (isHomeTeam) m.awayCrestUrl else m.homeCrestUrl
-                        val matchLeagueLabel = resolvePerMatchLeagueLabel(m, leagueCode, remoteConfig, isArabic)
-                        val lineupUrl = resolveMatchLineupUrl(m, lineupMap)
-                        val scoreOrTime = if (m.homeScore != null && m.awayScore != null) {
-                            "${m.homeScore} - ${m.awayScore}"
-                        } else {
-                            m.timeText
-                        }
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(appTheme.tile)
-                                .border(1.dp, appTheme.border, RoundedCornerShape(14.dp))
-                                .clickable { previewLineupMatch = m }
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Text(
-                                        text = if (isArabic) "ضد $opponentLbl" else "vs $opponentLbl",
-                                        color = TextWhite,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 13.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    RemoteCrestBadge(
-                                        crestUrl = opponentCrest,
-                                        fallbackLabel = opponentLbl,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(3.dp))
-                                Text(
-                                    text = "${m.baghdadDate} • $matchLeagueLabel",
-                                    color = TextMuted,
-                                    fontSize = 11.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                if (lineupUrl != null) {
-                                    Text(
-                                        text = if (isArabic) "تشكيلة الفريقين متاحة (اضغط للعرض)" else "Lineup available",
-                                        color = appTheme.accent,
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
-
-                            Text(
-                                text = scoreOrTime,
-                                color = appTheme.accent,
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 13.sp,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(appTheme.panel)
-                                    .border(1.dp, appTheme.border, RoundedCornerShape(10.dp))
-                                    .padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 internal fun MatchesAndStandingsView(
     fallbackMatches: List<LiveMatchItem>,
     remoteConfig: RemoteConfigData,
@@ -758,19 +226,11 @@ internal fun MatchesAndStandingsView(
         favLeagues = Favorites365Store.toggleLeague(context, keys.filterNotNull().filter { it.isNotBlank() })
     }
 
-    suspend fun refreshManualSports() {
-        val fetched = withContext(Dispatchers.IO) {
-            runCatching { fetchManualSportsData(MANUAL_SPORTS_URL) }.getOrDefault(ManualSportsData())
-        }
-        manualSportsData = fetched
-    }
-
     LaunchedEffect(Unit) {
-        refreshManualSports()
-    }
-
-    val remoteLineupMap = remember(manualSportsData, remoteConfig) {
-        extractRemoteLineupMap(manualSportsData, remoteConfig)
+        withContext(Dispatchers.IO) {
+            val fetched = fetchManualSportsData(MANUAL_SPORTS_URL)
+            manualSportsData = fetched
+        }
     }
 
     val standingLeagues = remember(remoteConfig.extraLeagues, remoteConfig.customStandings, manualSportsData, favLeagues) {
@@ -804,7 +264,13 @@ internal fun MatchesAndStandingsView(
                     }
                     if (normalizedCode !in existingCodes) {
                         val label = if (normalizedCode == "IRQ") "الدوري العراقي" else trimmed
-                        merged.add(LeagueOption(code = normalizedCode, shortLabelAr = label, shortLabelEn = label))
+                        merged.add(
+                            LeagueOption(
+                                code = normalizedCode,
+                                shortLabelAr = label,
+                                shortLabelEn = label
+                            )
+                        )
                         existingCodes.add(normalizedCode)
                     }
                 }
@@ -831,7 +297,7 @@ internal fun MatchesAndStandingsView(
         }
     }
 
-    val cachedInitialMatches = remember { runCatching { loadMatchesCache(context) }.getOrDefault(emptyList()) }
+    val cachedInitialMatches = remember { loadMatchesCache(context) }
 
     var subMode by remember { mutableIntStateOf(0) }
     var showAssistsMode by remember { mutableStateOf(false) }
@@ -844,18 +310,18 @@ internal fun MatchesAndStandingsView(
 
     var selectedStandingLeague by remember { mutableStateOf(STANDING_LEAGUES.first()) }
     var standingsRows by remember {
-        mutableStateOf(runCatching { loadStandingsCache(context, STANDING_LEAGUES.first().code) }.getOrDefault(emptyList()))
+        mutableStateOf(loadStandingsCache(context, STANDING_LEAGUES.first().code))
     }
     var isLoadingStandings by remember { mutableStateOf(standingsRows.isEmpty()) }
 
     var selectedScorerLeague by remember { mutableStateOf(SCORER_LEAGUES.first()) }
     var scorersRows by remember {
-        mutableStateOf(runCatching { loadScorersCache(context, SCORER_LEAGUES.first().code) }.getOrDefault(emptyList()))
+        mutableStateOf(loadScorersCache(context, SCORER_LEAGUES.first().code))
     }
     var isLoadingScorers by remember { mutableStateOf(scorersRows.isEmpty()) }
 
     var assistersRows by remember {
-        mutableStateOf(runCatching { loadAssistsCache(context, SCORER_LEAGUES.first().code) }.getOrDefault(emptyList()))
+        mutableStateOf(loadAssistsCache(context, SCORER_LEAGUES.first().code))
     }
     var isLoadingAssisters by remember { mutableStateOf(assistersRows.isEmpty()) }
 
@@ -863,24 +329,21 @@ internal fun MatchesAndStandingsView(
         scope.launch {
             if (manual) {
                 isRefreshing = true
-                refreshManualSports()
             } else if (matches.isEmpty()) {
                 isLoadingMatches = true
             }
             val daysRange = buildBaghdadDays()
             val fromDate = daysRange.first().key
             val toDate = daysRange.last().key
-            val fetched = runCatching {
-                fetchMatchesFiltered(
-                    dateFrom = fromDate,
-                    dateTo = toDate,
-                    teamOverrides = remoteConfig.teamOverrides,
-                    extraLeagues = remoteConfig.extraLeagues
-                )
-            }.getOrDefault(emptyList())
+            val fetched = fetchMatchesFiltered(
+                dateFrom = fromDate,
+                dateTo = toDate,
+                teamOverrides = remoteConfig.teamOverrides,
+                extraLeagues = remoteConfig.extraLeagues
+            )
             if (fetched.isNotEmpty()) {
                 matches = fetched
-                runCatching { saveMatchesCache(context, fetched) }
+                saveMatchesCache(context, fetched)
             } else if (matches.isEmpty()) {
                 matches = fallbackMatches
                     .filter { !isExcludedCompetition(it.league, it.leagueCode) }
@@ -902,15 +365,17 @@ internal fun MatchesAndStandingsView(
 
     LaunchedEffect(selectedDayKey, hasLiveMatches) {
         loadMatches(manual = false)
+
         while (true) {
-            delay(if (hasLiveMatches) 12_000L else 60_000L)
+            val pollIntervalMs = if (hasLiveMatches) 12_000L else 60_000L
+            delay(pollIntervalMs)
             loadMatches(manual = false)
         }
     }
 
     fun loadStandings(code: String) {
         scope.launch {
-            val cachedRows = runCatching { loadStandingsCache(context, code) }.getOrDefault(emptyList())
+            val cachedRows = loadStandingsCache(context, code)
             if (cachedRows.isNotEmpty()) {
                 standingsRows = cachedRows
                 isLoadingStandings = false
@@ -918,16 +383,14 @@ internal fun MatchesAndStandingsView(
                 standingsRows = emptyList()
                 isLoadingStandings = true
             }
-            val fetched = runCatching {
-                fetchStandingsForLeague(
-                    leagueCode = code,
-                    teamOverrides = remoteConfig.teamOverrides,
-                    customStandings = remoteConfig.customStandings
-                )
-            }.getOrDefault(emptyList())
+            val fetched = fetchStandingsForLeague(
+                leagueCode = code,
+                teamOverrides = remoteConfig.teamOverrides,
+                customStandings = remoteConfig.customStandings
+            )
             if (fetched.isNotEmpty()) {
                 standingsRows = fetched
-                runCatching { saveStandingsCache(context, code, fetched) }
+                saveStandingsCache(context, code, fetched)
             }
             isLoadingStandings = false
         }
@@ -935,7 +398,7 @@ internal fun MatchesAndStandingsView(
 
     fun loadScorers(code: String) {
         scope.launch {
-            val cachedRows = runCatching { loadScorersCache(context, code) }.getOrDefault(emptyList())
+            val cachedRows = loadScorersCache(context, code)
             if (cachedRows.isNotEmpty()) {
                 scorersRows = cachedRows
                 isLoadingScorers = false
@@ -943,16 +406,14 @@ internal fun MatchesAndStandingsView(
                 scorersRows = emptyList()
                 isLoadingScorers = true
             }
-            val fetched = runCatching {
-                fetchTopScorersForLeague(
-                    leagueCode = code,
-                    playerOverrides = remoteConfig.playerOverrides,
-                    teamOverrides = remoteConfig.teamOverrides
-                )
-            }.getOrDefault(emptyList())
+            val fetched = fetchTopScorersForLeague(
+                leagueCode = code,
+                playerOverrides = remoteConfig.playerOverrides,
+                teamOverrides = remoteConfig.teamOverrides
+            )
             if (fetched.isNotEmpty()) {
                 scorersRows = fetched
-                runCatching { saveScorersCache(context, code, fetched) }
+                saveScorersCache(context, code, fetched)
             }
             isLoadingScorers = false
         }
@@ -960,7 +421,7 @@ internal fun MatchesAndStandingsView(
 
     fun loadAssisters(code: String) {
         scope.launch {
-            val cachedRows = runCatching { loadAssistsCache(context, code) }.getOrDefault(emptyList())
+            val cachedRows = loadAssistsCache(context, code)
             if (cachedRows.isNotEmpty()) {
                 assistersRows = cachedRows
                 isLoadingAssisters = false
@@ -968,16 +429,14 @@ internal fun MatchesAndStandingsView(
                 assistersRows = emptyList()
                 isLoadingAssisters = true
             }
-            val fetched = runCatching {
-                fetchTopAssistersForLeague(
-                    leagueCode = code,
-                    playerOverrides = remoteConfig.playerOverrides,
-                    teamOverrides = remoteConfig.teamOverrides
-                )
-            }.getOrDefault(emptyList())
+            val fetched = fetchTopAssistersForLeague(
+                leagueCode = code,
+                playerOverrides = remoteConfig.playerOverrides,
+                teamOverrides = remoteConfig.teamOverrides
+            )
             if (fetched.isNotEmpty()) {
                 assistersRows = fetched
-                runCatching { saveAssistsCache(context, code, fetched) }
+                saveAssistsCache(context, code, fetched)
             }
             isLoadingAssisters = false
         }
@@ -994,8 +453,11 @@ internal fun MatchesAndStandingsView(
                 dayTick++
                 selectedDayKey = latestToday
             }
-            if (subMode == 0) loadMatches(manual = false)
-            else if (subMode == 1) loadStandings(selectedStandingLeague.code)
+            if (subMode == 0) {
+                loadMatches(manual = false)
+            } else if (subMode == 1) {
+                loadStandings(selectedStandingLeague.code)
+            }
         }
     }
 
@@ -1003,66 +465,74 @@ internal fun MatchesAndStandingsView(
         loadMatches(manual = false)
         when (subMode) {
             1 -> loadStandings(selectedStandingLeague.code)
-            2 -> if (showAssistsMode) loadAssisters(selectedScorerLeague.code) else loadScorers(selectedScorerLeague.code)
+            2 -> {
+                if (showAssistsMode) loadAssisters(selectedScorerLeague.code)
+                else loadScorers(selectedScorerLeague.code)
+            }
         }
     }
 
     LaunchedEffect(subMode, selectedStandingLeague) {
-        if (subMode == 1) loadStandings(selectedStandingLeague.code)
+        if (subMode == 1) {
+            loadStandings(selectedStandingLeague.code)
+        }
     }
 
     LaunchedEffect(subMode, selectedScorerLeague, showAssistsMode) {
         if (subMode == 2) {
-            if (showAssistsMode) loadAssisters(selectedScorerLeague.code) else loadScorers(selectedScorerLeague.code)
+            if (showAssistsMode) loadAssisters(selectedScorerLeague.code)
+            else loadScorers(selectedScorerLeague.code)
         }
     }
+
+    val manualSportsDataState = remember { mutableStateOf(ManualSportsData()) }
 
     LaunchedEffect(selectedDayKey, remoteConfig) {
-        refreshManualSports()
-    }
-
-    val manualAllMatches = remember(manualSportsData.matches, isArabic) {
-        manualSportsData.matches.map { m ->
-            val st = m.status.trim().lowercase(Locale.ROOT)
-            val isLiveMatch = st == "live" || st == "مباشر"
-            val isFinishedMatch = st == "finished" || st == "انتهت"
-
-            val feedStatus = when {
-                isLiveMatch -> MatchFeedStatus.LIVE
-                isFinishedMatch -> MatchFeedStatus.FINISHED
-                else -> MatchFeedStatus.SCHEDULED
-            }
-
-            val minuteVal = when {
-                isLiveMatch -> m.minute.trim().ifBlank { if (isArabic) "مباشر" else "LIVE" }
-                isFinishedMatch -> if (isArabic) "انتهت" else "FT"
-                else -> null
-            }
-
-            LiveMatchItem(
-                id = if (m.id.isNotBlank()) m.id else "manual_${m.date}_${m.homeTeam}_${m.awayTeam}",
-                utcIso = "${m.date}T${m.time.ifBlank { "00:00" }}:00Z",
-                baghdadDate = m.date,
-                timeText = m.time.ifBlank { if (isArabic) "لم تبدأ" else "NS" },
-                homeTeam = m.homeTeam,
-                awayTeam = m.awayTeam,
-                homeTeamRaw = m.homeTeam,
-                awayTeamRaw = m.awayTeam,
-                homeCrestUrl = m.homeLogo.takeIf { it.isNotBlank() },
-                awayCrestUrl = m.awayLogo.takeIf { it.isNotBlank() },
-                league = m.league.ifBlank { if (isArabic) "مباريات متنوعة" else "Matches" },
-                leagueCode = m.league.takeIf { it.isNotBlank() },
-                leagueLogoUrl = m.homeLogo.takeIf { it.isNotBlank() },
-                status = feedStatus,
-                minute = minuteVal,
-                homeScore = if (isLiveMatch || isFinishedMatch) m.homeScore else null,
-                awayScore = if (isLiveMatch || isFinishedMatch) m.awayScore else null
-            )
+        withContext(Dispatchers.IO) {
+            manualSportsDataState.value = fetchManualSportsData(MANUAL_SPORTS_URL)
         }
     }
 
-    val manualDayMatches = remember(manualAllMatches, selectedDayKey) {
-        manualAllMatches.filter { it.baghdadDate.trim() == selectedDayKey.trim() }
+    val manualDayMatches = remember(manualSportsDataState.value.matches, selectedDayKey, isArabic) {
+        manualSportsDataState.value.matches
+            .filter { it.date.trim() == selectedDayKey.trim() }
+            .map { m ->
+                val st = m.status.trim().lowercase(Locale.ROOT)
+                val isLiveMatch = st == "live" || st == "مباشر"
+                val isFinishedMatch = st == "finished" || st == "انتهت"
+
+                val feedStatus = when {
+                    isLiveMatch -> MatchFeedStatus.LIVE
+                    isFinishedMatch -> MatchFeedStatus.FINISHED
+                    else -> MatchFeedStatus.SCHEDULED
+                }
+
+                val minuteVal = when {
+                    isLiveMatch -> m.minute.trim().ifBlank { if (isArabic) "مباشر" else "LIVE" }
+                    isFinishedMatch -> if (isArabic) "انتهت" else "FT"
+                    else -> null
+                }
+
+                LiveMatchItem(
+                    id = if (m.id.isNotBlank()) m.id else "manual_${m.date}_${m.homeTeam}_${m.awayTeam}",
+                    utcIso = "${m.date}T${m.time.ifBlank { "00:00" }}:00Z",
+                    baghdadDate = m.date,
+                    timeText = m.time.ifBlank { if (isArabic) "لم تبدأ" else "NS" },
+                    homeTeam = m.homeTeam,
+                    awayTeam = m.awayTeam,
+                    homeTeamRaw = m.homeTeam,
+                    awayTeamRaw = m.awayTeam,
+                    homeCrestUrl = m.homeLogo.takeIf { it.isNotBlank() },
+                    awayCrestUrl = m.awayLogo.takeIf { it.isNotBlank() },
+                    league = m.league.ifBlank { if (isArabic) "مباريات متنوعة" else "Matches" },
+                    leagueCode = m.league.takeIf { it.isNotBlank() },
+                    leagueLogoUrl = m.homeLogo.takeIf { it.isNotBlank() },
+                    status = feedStatus,
+                    minute = minuteVal,
+                    homeScore = if (isLiveMatch || isFinishedMatch) m.homeScore else null,
+                    awayScore = if (isLiveMatch || isFinishedMatch) m.awayScore else null
+                )
+            }
     }
 
     val dayMatches = remember(matches, selectedDayKey, manualDayMatches, favoritesOnlyFilter, favTeams, favLeagues, remoteConfig) {
@@ -1087,7 +557,9 @@ internal fun MatchesAndStandingsView(
         val mergedExtraLeagues = buildList {
             val manualCodes = manualSportsData.extraLeagues.map { it.code.trim().uppercase(Locale.ROOT) }.toSet()
             remoteConfig.extraLeagues.forEach { ex ->
-                if (ex.code.trim().uppercase(Locale.ROOT) !in manualCodes) add(ex)
+                if (ex.code.trim().uppercase(Locale.ROOT) !in manualCodes) {
+                    add(ex)
+                }
             }
             addAll(manualSportsData.extraLeagues)
         }
@@ -1150,74 +622,21 @@ internal fun MatchesAndStandingsView(
         ?: dayOptions.first()
 
     selectedMatchForDetails?.let { matchToOpen ->
-        val lineupUrl = resolveMatchLineupUrl(matchToOpen, remoteLineupMap)
-        if (lineupUrl != null) {
-            Dialog(
-                onDismissRequest = { selectedMatchForDetails = null },
-                properties = DialogProperties(usePlatformDefaultWidth = false)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth(0.94f)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(appTheme.panel)
-                        .border(1.dp, appTheme.border, RoundedCornerShape(18.dp))
-                        .verticalScroll(rememberScrollState())
-                        .padding(14.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = "${matchToOpen.homeTeam} × ${matchToOpen.awayTeam}",
-                            color = TextWhite,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 14.sp,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(30.dp)
-                                .clip(CircleShape)
-                                .background(appTheme.tile)
-                                .clickable { selectedMatchForDetails = null },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(Icons.Default.Close, contentDescription = null, tint = TextWhite, modifier = Modifier.size(16.dp))
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(10.dp))
-                    RemoteLineupImage(
-                        url = lineupUrl,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 240.dp, max = 460.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(appTheme.tile)
-                    )
-                }
-            }
-        } else {
-            MatchDetailsDialog(
-                match = matchToOpen,
-                remoteConfig = remoteConfig,
-                isArabic = isArabic,
-                onSelectPlayer = { q -> selectedPlayerQuery = q },
-                onDismiss = { selectedMatchForDetails = null }
-            )
-        }
+        MatchDetailsDialog(
+            match = matchToOpen,
+            remoteConfig = remoteConfig,
+            isArabic = isArabic,
+            onSelectPlayer = { q -> selectedPlayerQuery = q },
+            onDismiss = { selectedMatchForDetails = null }
+        )
     }
 
     selectedTeamForSchedule?.let { teamRow ->
-        TeamSeasonScheduleDialogWithLineup(
+        TeamSeasonScheduleDialog(
             teamNameDisplay = teamRow.teamName,
             rawTeamName = teamRow.rawTeamName,
-            knownTeamId = runCatching { teamRow.teamId }.getOrNull(),
+            knownTeamId = teamRow.teamId,
             leagueCode = selectedStandingLeague.code,
-            allMatches = manualAllMatches + matches + fallbackMatches,
-            lineupMap = remoteLineupMap,
             remoteConfig = remoteConfig,
             isArabic = isArabic,
             onDismiss = { selectedTeamForSchedule = null }
@@ -1392,7 +811,12 @@ internal fun MatchesAndStandingsView(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 if (isLoadingMatches || isRefreshing) {
-                    Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
                         CircularProgressIndicator(color = appTheme.accent)
                     }
                 } else if (orderedEntries.isEmpty()) {
@@ -1454,36 +878,63 @@ internal fun MatchesAndStandingsView(
                                             FavoriteStarIcon(
                                                 isFavorite = favLeague,
                                                 modifier = Modifier.size(19.dp),
-                                                onClick = { toggleLeagueFav(entry.leagueCode, entry.leagueKey, entry.leagueNameAr, entry.leagueNameEn) }
+                                                onClick = {
+                                                    toggleLeagueFav(entry.leagueCode, entry.leagueKey, entry.leagueNameAr, entry.leagueNameEn)
+                                                }
                                             )
-                                            RemoteCrestBadge(crestUrl = entry.leagueLogoUrl, fallbackLabel = hdrName, modifier = Modifier.size(22.dp), leagueCode = entry.leagueCode)
-                                            Text(text = hdrName, color = appTheme.accent, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            RemoteCrestBadge(
+                                                crestUrl = entry.leagueLogoUrl,
+                                                fallbackLabel = hdrName,
+                                                modifier = Modifier.size(22.dp),
+                                                leagueCode = entry.leagueCode
+                                            )
+                                            Text(
+                                                text = hdrName,
+                                                color = appTheme.accent,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                fontSize = 13.sp,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
                                         }
+
                                         Text(
                                             text = "${entry.matchesCount}",
                                             color = TextWhite,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 11.sp,
-                                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(appTheme.panel).padding(horizontal = 8.dp, vertical = 3.dp)
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(appTheme.panel)
+                                                .padding(horizontal = 8.dp, vertical = 3.dp)
                                         )
                                     }
                                 }
 
                                 is MatchFeedListEntry.MatchCard -> {
                                     val match = entry.match
-                                    val statusBadge = remember(match, tick, isArabic) { buildMatchStatusBadge(match, isArabic) }
+                                    val statusBadge = remember(match, tick, isArabic) {
+                                        buildMatchStatusBadge(match, isArabic)
+                                    }
                                     val isStartedOrFinished = match.status == MatchFeedStatus.LIVE ||
                                         match.status == MatchFeedStatus.HALFTIME ||
                                         match.status == MatchFeedStatus.FINISHED ||
                                         statusBadge.isLive ||
                                         statusBadge.label == "انتهت" ||
                                         statusBadge.label == "FT"
-                                    val centerDisplay = if (isStartedOrFinished) "${match.homeScore ?: 0} - ${match.awayScore ?: 0}" else match.timeText
+
+                                    val homeNum = match.homeScore ?: 0
+                                    val awayNum = match.awayScore ?: 0
+                                    val centerDisplay = if (isStartedOrFinished) {
+                                        "$homeNum - $awayNum"
+                                    } else {
+                                        match.timeText
+                                    }
+
                                     val homeLbl = translateTeamName(match.homeTeamRaw ?: match.homeTeam, remoteConfig.teamOverrides, isArabic)
                                     val awayLbl = translateTeamName(match.awayTeamRaw ?: match.awayTeam, remoteConfig.teamOverrides, isArabic)
                                     val homeFav = isTeamFavorite(favTeams, remoteConfig, match.homeTeamRaw, match.homeTeam, homeLbl)
                                     val awayFav = isTeamFavorite(favTeams, remoteConfig, match.awayTeamRaw, match.awayTeam, awayLbl)
-                                    val hasLineup = resolveMatchLineupUrl(match, remoteLineupMap) != null
 
                                     Column(
                                         modifier = Modifier
@@ -1506,17 +957,11 @@ internal fun MatchesAndStandingsView(
                                                 fontSize = 10.sp,
                                                 modifier = Modifier
                                                     .clip(RoundedCornerShape(6.dp))
-                                                    .background(if (statusBadge.isLive) LiveRed else appTheme.accent.copy(alpha = 0.16f))
+                                                    .background(
+                                                        if (statusBadge.isLive) LiveRed else appTheme.accent.copy(alpha = 0.16f)
+                                                    )
                                                     .padding(horizontal = 7.dp, vertical = 2.dp)
                                             )
-                                            if (hasLineup) {
-                                                Text(
-                                                    text = if (isArabic) "التشكيلة" else "Lineup",
-                                                    color = appTheme.accent,
-                                                    fontWeight = FontWeight.Bold,
-                                                    fontSize = 10.sp
-                                                )
-                                            }
                                         }
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Row(
@@ -1524,22 +969,69 @@ internal fun MatchesAndStandingsView(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
-                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.weight(1f)) {
-                                                FavoriteStarIcon(isFavorite = homeFav, modifier = Modifier.size(15.dp), onClick = { toggleTeamFav(match.homeTeamRaw, match.homeTeam, homeLbl) })
-                                                RemoteCrestBadge(crestUrl = match.homeCrestUrl, fallbackLabel = homeLbl, modifier = Modifier.size(24.dp))
-                                                Text(text = homeLbl, color = TextWhite, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                FavoriteStarIcon(
+                                                    isFavorite = homeFav,
+                                                    modifier = Modifier.size(15.dp),
+                                                    onClick = { toggleTeamFav(match.homeTeamRaw, match.homeTeam, homeLbl) }
+                                                )
+                                                RemoteCrestBadge(
+                                                    crestUrl = match.homeCrestUrl,
+                                                    fallbackLabel = homeLbl,
+                                                    modifier = Modifier.size(24.dp)
+                                                )
+                                                Text(
+                                                    text = homeLbl,
+                                                    color = TextWhite,
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 12.sp,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
                                             }
+
                                             Text(
                                                 text = centerDisplay,
                                                 color = if (isStartedOrFinished) appTheme.accent else TextWhite,
                                                 fontWeight = FontWeight.ExtraBold,
                                                 fontSize = 12.sp,
-                                                modifier = Modifier.padding(horizontal = 6.dp).clip(RoundedCornerShape(8.dp)).background(appTheme.tile).border(1.dp, appTheme.border, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 3.dp)
+                                                modifier = Modifier
+                                                    .padding(horizontal = 6.dp)
+                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .background(appTheme.tile)
+                                                    .border(1.dp, appTheme.border, RoundedCornerShape(8.dp))
+                                                    .padding(horizontal = 8.dp, vertical = 3.dp)
                                             )
-                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.weight(1f)) {
-                                                Text(text = awayLbl, color = TextWhite, fontWeight = FontWeight.Bold, fontSize = 12.sp, textAlign = TextAlign.End, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                                                RemoteCrestBadge(crestUrl = match.awayCrestUrl, fallbackLabel = awayLbl, modifier = Modifier.size(24.dp))
-                                                FavoriteStarIcon(isFavorite = awayFav, modifier = Modifier.size(15.dp), onClick = { toggleTeamFav(match.awayTeamRaw, match.awayTeam, awayLbl) })
+
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Text(
+                                                    text = awayLbl,
+                                                    color = TextWhite,
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 12.sp,
+                                                    textAlign = TextAlign.End,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                RemoteCrestBadge(
+                                                    crestUrl = match.awayCrestUrl,
+                                                    fallbackLabel = awayLbl,
+                                                    modifier = Modifier.size(24.dp)
+                                                )
+                                                FavoriteStarIcon(
+                                                    isFavorite = awayFav,
+                                                    modifier = Modifier.size(15.dp),
+                                                    onClick = { toggleTeamFav(match.awayTeamRaw, match.awayTeam, awayLbl) }
+                                                )
                                             }
                                         }
                                     }
@@ -1552,63 +1044,98 @@ internal fun MatchesAndStandingsView(
 
             1 -> {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        val isCurrentLeagueFav = isLeagueFavorite(favLeagues, selectedStandingLeague.code, selectedStandingLeague.shortLabelAr, selectedStandingLeague.shortLabelEn)
-                        Box(
-                            modifier = Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(appTheme.panel).border(1.dp, if (isCurrentLeagueFav) FavoriteStarGold else appTheme.border, RoundedCornerShape(10.dp)).clickable { toggleLeagueFav(selectedStandingLeague.code, selectedStandingLeague.shortLabelAr, selectedStandingLeague.shortLabelEn) },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            FavoriteStarIcon(isFavorite = isCurrentLeagueFav, modifier = Modifier.size(18.dp), onClick = { toggleLeagueFav(selectedStandingLeague.code, selectedStandingLeague.shortLabelAr, selectedStandingLeague.shortLabelEn) })
-                        }
-
-                        standingLeagues.forEach { league ->
-                            val selected = league.code == selectedStandingLeague.code
-                            val labelTxt = if (isArabic) league.shortLabelAr else league.shortLabelEn
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(if (selected) appTheme.accent else appTheme.panel).border(1.dp, if (selected) appTheme.accent else appTheme.border, RoundedCornerShape(12.dp)).clickable { selectedStandingLeague = league }.padding(horizontal = 12.dp, vertical = 8.dp)
-                            ) {
-                                RemoteCrestBadge(crestUrl = resolveLeagueLogoUrl(league.code, manualSportsData.extraLeagues + remoteConfig.extraLeagues), fallbackLabel = labelTxt, modifier = Modifier.size(18.dp), leagueCode = league.code)
-                                Text(text = labelTxt, color = if (selected) Color.White else TextMuted, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            }
-                        }
-                    }
-
+                    val isCurrentLeagueFav = isLeagueFavorite(
+                        favLeagues,
+                        selectedStandingLeague.code,
+                        selectedStandingLeague.shortLabelAr,
+                        selectedStandingLeague.shortLabelEn
+                    )
                     Box(
-                        modifier = Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(appTheme.panel).border(1.dp, appTheme.border, RoundedCornerShape(10.dp)).clickable {
-                            scope.launch { refreshManualSports(); loadStandings(selectedStandingLeague.code) }
-                        },
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(appTheme.panel)
+                            .border(1.dp, if (isCurrentLeagueFav) FavoriteStarGold else appTheme.border, RoundedCornerShape(10.dp))
+                            .clickable {
+                                toggleLeagueFav(
+                                    selectedStandingLeague.code,
+                                    selectedStandingLeague.shortLabelAr,
+                                    selectedStandingLeague.shortLabelEn
+                                )
+                            },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Default.Refresh, contentDescription = null, tint = appTheme.accent, modifier = Modifier.size(17.dp))
+                        FavoriteStarIcon(
+                            isFavorite = isCurrentLeagueFav,
+                            modifier = Modifier.size(18.dp),
+                            onClick = {
+                                toggleLeagueFav(
+                                    selectedStandingLeague.code,
+                                    selectedStandingLeague.shortLabelAr,
+                                    selectedStandingLeague.shortLabelEn
+                                )
+                            }
+                        )
+                    }
+
+                    standingLeagues.forEach { league ->
+                        val selected = league.code == selectedStandingLeague.code
+                        val labelTxt = if (isArabic) league.shortLabelAr else league.shortLabelEn
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (selected) appTheme.accent else appTheme.panel)
+                                .border(1.dp, if (selected) appTheme.accent else appTheme.border, RoundedCornerShape(12.dp))
+                                .clickable { selectedStandingLeague = league }
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                        ) {
+                            RemoteCrestBadge(
+                                crestUrl = resolveLeagueLogoUrl(
+                                    league.code,
+                                    manualSportsData.extraLeagues + remoteConfig.extraLeagues
+                                ),
+                                fallbackLabel = labelTxt,
+                                modifier = Modifier.size(18.dp),
+                                leagueCode = league.code
+                            )
+                            Text(
+                                text = labelTxt,
+                                color = if (selected) Color.White else TextMuted,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp
+                            )
+                        }
                     }
                 }
 
                 val manualTeamsForLeague: List<ManualTeamStanding> = remember(manualSportsData, selectedStandingLeague.code) {
-                    if (!manualSportsData.showManualStandings) emptyList()
-                    else {
-                        val code = selectedStandingLeague.code.lowercase(Locale.ROOT)
+                    if (!manualSportsData.showManualStandings) {
+                        emptyList()
+                    } else {
+                        val code = selectedStandingLeague.code.lowercase()
                         when {
-                            code.contains("irq") || code.contains("iraq") -> manualSportsData.standings["iraqi_league"].orEmpty()
-                            code.contains("sau") || code.contains("saudi") || code.contains("spl") -> manualSportsData.standings["saudi_pro"].orEmpty()
-                            else -> manualSportsData.standings[selectedStandingLeague.code].orEmpty()
+                            code.contains("irq") || code.contains("iraq") ->
+                                manualSportsData.standings["iraqi_league"].orEmpty()
+                            code.contains("sau") || code.contains("saudi") || code.contains("spl") ->
+                                manualSportsData.standings["saudi_pro"].orEmpty()
+                            else ->
+                                manualSportsData.standings[selectedStandingLeague.code].orEmpty()
                         }
                     }
                 }
 
                 val manualFallbackRows: List<StandingRowItem> = remember(manualTeamsForLeague) {
-                    manualTeamsForLeague.mapNotNull { m ->
+                    manualTeamsForLeague.map { m ->
                         val parsedGd = m.gd.trim().toIntOrNull() ?: (m.gf - m.ga)
-                        buildStandingRowSafe(
+                        StandingRowItem(
                             position = m.rank,
                             teamName = m.team,
                             rawTeamName = m.team,
@@ -1625,19 +1152,48 @@ internal fun MatchesAndStandingsView(
                     }
                 }
 
-                val displayedStandingsRows = if (standingsRows.isNotEmpty()) standingsRows else manualFallbackRows
+                val displayedStandingsRows: List<StandingRowItem> = remember(standingsRows, manualFallbackRows) {
+                    if (standingsRows.isNotEmpty()) standingsRows else manualFallbackRows
+                }
+
                 Spacer(modifier = Modifier.height(10.dp))
 
                 if (isLoadingStandings && displayedStandingsRows.isEmpty()) {
-                    Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
                         CircularProgressIndicator(color = appTheme.accent)
                     }
                 } else if (displayedStandingsRows.isEmpty()) {
-                    Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(appTheme.panel).border(1.dp, appTheme.border, RoundedCornerShape(16.dp)).padding(24.dp), contentAlignment = Alignment.Center) {
-                        Text(text = if (isArabic) "لا توجد بيانات ترتيب متاحة لهذه البطولة حالياً" else "No standings data available", color = TextMuted, fontSize = 13.sp)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(appTheme.panel)
+                            .border(1.dp, appTheme.border, RoundedCornerShape(16.dp))
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (isArabic) "لا توجد بيانات ترتيب متاحة لهذه البطولة حالياً" else "No standings data available for this league",
+                            color = TextMuted,
+                            fontSize = 13.sp,
+                            textAlign = TextAlign.Center
+                        )
                     }
                 } else {
-                    Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(appTheme.tile).border(1.dp, appTheme.border, RoundedCornerShape(12.dp)).padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(appTheme.tile)
+                            .border(1.dp, appTheme.border, RoundedCornerShape(12.dp))
+                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Text("#", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(18.dp))
                         Text(if (isArabic) "الفريق" else "Team", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                         Text(if (isArabic) "لعب" else "P", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(24.dp), textAlign = TextAlign.Center)
@@ -1649,8 +1205,14 @@ internal fun MatchesAndStandingsView(
                         Text(if (isArabic) "فارق" else "GD", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
                         Text(if (isArabic) "نقاط" else "PTS", color = appTheme.accent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.width(30.dp), textAlign = TextAlign.Center)
                     }
+
                     Spacer(modifier = Modifier.height(6.dp))
-                    LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
+
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        contentPadding = PaddingValues(bottom = 20.dp)
+                    ) {
                         items(displayedStandingsRows, key = { "${it.position}_${it.teamName}" }) { row ->
                             val gdLabel = if (row.goalDiff > 0) "+${row.goalDiff}" else "${row.goalDiff}"
                             val gdColor = when {
@@ -1661,15 +1223,46 @@ internal fun MatchesAndStandingsView(
                             val teamLbl = translateTeamName(row.rawTeamName ?: row.teamName, remoteConfig.teamOverrides, isArabic)
                             val teamFav = isTeamFavorite(favTeams, remoteConfig, row.rawTeamName, row.teamName, teamLbl)
                             Row(
-                                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(appTheme.panel).border(1.dp, if (teamFav) FavoriteStarGold.copy(alpha = 0.55f) else appTheme.border, RoundedCornerShape(12.dp)).clickable { selectedTeamForSchedule = row }.padding(horizontal = 8.dp, vertical = 10.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(appTheme.panel)
+                                    .border(1.dp, if (teamFav) FavoriteStarGold.copy(alpha = 0.55f) else appTheme.border, RoundedCornerShape(12.dp))
+                                    .clickable { selectedTeamForSchedule = row }
+                                    .padding(horizontal = 8.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("${row.position}", color = if (row.position <= 4) appTheme.accent else TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(18.dp))
-                                FavoriteStarIcon(isFavorite = teamFav, modifier = Modifier.size(15.dp), onClick = { toggleTeamFav(row.rawTeamName, row.teamName, teamLbl) })
+                                Text(
+                                    text = "${row.position}",
+                                    color = if (row.position <= 4) appTheme.accent else TextMuted,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.width(18.dp)
+                                )
+                                FavoriteStarIcon(
+                                    isFavorite = teamFav,
+                                    modifier = Modifier.size(15.dp),
+                                    onClick = { toggleTeamFav(row.rawTeamName, row.teamName, teamLbl) }
+                                )
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.weight(1f)) {
-                                    RemoteCrestBadge(crestUrl = row.crestUrl, fallbackLabel = teamLbl, modifier = Modifier.size(18.dp))
-                                    Text(text = teamLbl, color = TextWhite, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    RemoteCrestBadge(
+                                        crestUrl = row.crestUrl,
+                                        fallbackLabel = teamLbl,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        text = teamLbl,
+                                        color = TextWhite,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
                                 Text("${row.played}", color = TextMuted, fontSize = 11.sp, modifier = Modifier.width(24.dp), textAlign = TextAlign.Center)
                                 Text("${row.won}", color = TextMuted, fontSize = 11.sp, modifier = Modifier.width(20.dp), textAlign = TextAlign.Center)
@@ -1678,7 +1271,58 @@ internal fun MatchesAndStandingsView(
                                 Text("${row.goalsFor}", color = TextWhite, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(24.dp), textAlign = TextAlign.Center)
                                 Text("${row.goalsAgainst}", color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
                                 Text(gdLabel, color = gdColor, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
-                                Text("${row.points}", color = appTheme.accent, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.width(30.dp), textAlign = TextAlign.Center)
+                                Text(
+                                    text = "${row.points}",
+                                    color = appTheme.accent,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    modifier = Modifier.width(30.dp),
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+                    }
+
+                    if (manualSportsData.showManualStandings && manualTeamsForLeague.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = if (isArabic) "ترتيب محدث يدوياً" else "Manual Standings",
+                            color = appTheme.accent,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(bottom = 6.dp)
+                        )
+                        manualTeamsForLeague.forEach { team ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 3.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(appTheme.panel)
+                                    .border(1.dp, appTheme.border, RoundedCornerShape(10.dp))
+                                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "${team.rank}. ${team.team}",
+                                    color = TextWhite,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp,
+                                    modifier = Modifier.weight(1.6f)
+                                )
+                                Text(text = "${team.played}", color = TextMuted, fontSize = 11.sp, modifier = Modifier.weight(0.5f))
+                                Text(text = "${team.won}", color = TextMuted, fontSize = 11.sp, modifier = Modifier.weight(0.5f))
+                                Text(text = "${team.draw}", color = TextMuted, fontSize = 11.sp, modifier = Modifier.weight(0.5f))
+                                Text(text = "${team.loss}", color = TextMuted, fontSize = 11.sp, modifier = Modifier.weight(0.5f))
+                                Text(text = team.gd, color = TextMuted, fontSize = 11.sp, modifier = Modifier.weight(0.6f))
+                                Text(
+                                    text = "${team.points}",
+                                    color = appTheme.accent,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 12.sp,
+                                    modifier = Modifier.weight(0.6f)
+                                )
                             }
                         }
                     }
@@ -1687,46 +1331,83 @@ internal fun MatchesAndStandingsView(
 
             else -> {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        scorerLeagues.forEach { league ->
-                            val selected = league.code == selectedScorerLeague.code
-                            val labelTxt = if (isArabic) league.shortLabelAr else league.shortLabelEn
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(if (selected) appTheme.accent else appTheme.panel).border(1.dp, if (selected) appTheme.accent else appTheme.border, RoundedCornerShape(12.dp)).clickable { selectedScorerLeague = league }.padding(horizontal = 12.dp, vertical = 8.dp)
-                            ) {
-                                RemoteCrestBadge(crestUrl = resolveLeagueLogoUrl(league.code, remoteConfig.extraLeagues), fallbackLabel = labelTxt, modifier = Modifier.size(18.dp), leagueCode = league.code)
-                                Text(text = labelTxt, color = if (selected) Color.White else TextMuted, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            }
+                    scorerLeagues.forEach { league ->
+                        val selected = league.code == selectedScorerLeague.code
+                        val labelTxt = if (isArabic) league.shortLabelAr else league.shortLabelEn
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (selected) appTheme.accent else appTheme.panel)
+                                .border(1.dp, if (selected) appTheme.accent else appTheme.border, RoundedCornerShape(12.dp))
+                                .clickable { selectedScorerLeague = league }
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                        ) {
+                            RemoteCrestBadge(
+                                crestUrl = resolveLeagueLogoUrl(league.code, remoteConfig.extraLeagues),
+                                fallbackLabel = labelTxt,
+                                modifier = Modifier.size(18.dp),
+                                leagueCode = league.code
+                            )
+                            Text(
+                                text = labelTxt,
+                                color = if (selected) Color.White else TextMuted,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp
+                            )
                         }
-                    }
-                    Box(
-                        modifier = Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(appTheme.panel).border(1.dp, appTheme.border, RoundedCornerShape(10.dp)).clickable {
-                            if (showAssistsMode) loadAssisters(selectedScorerLeague.code) else loadScorers(selectedScorerLeague.code)
-                        },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Default.Refresh, contentDescription = null, tint = appTheme.accent, modifier = Modifier.size(17.dp))
                     }
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(appTheme.panel).border(1.dp, appTheme.border, RoundedCornerShape(12.dp)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(modifier = Modifier.weight(1f).clip(RoundedCornerShape(9.dp)).background(if (!showAssistsMode) appTheme.accent else Color.Transparent).clickable { showAssistsMode = false }.padding(vertical = 7.dp), contentAlignment = Alignment.Center) {
-                        Text(if (isArabic) "الهدافون" else "Top Scorers", color = if (!showAssistsMode) Color.White else TextMuted, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(appTheme.panel)
+                        .border(1.dp, appTheme.border, RoundedCornerShape(12.dp))
+                        .padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(if (!showAssistsMode) appTheme.accent else Color.Transparent)
+                            .clickable { showAssistsMode = false }
+                            .padding(vertical = 7.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (isArabic) "الهدافون" else "Top Scorers",
+                            color = if (!showAssistsMode) Color.White else TextMuted,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp
+                        )
                     }
-                    Box(modifier = Modifier.weight(1f).clip(RoundedCornerShape(9.dp)).background(if (showAssistsMode) appTheme.accent else Color.Transparent).clickable { showAssistsMode = true }.padding(vertical = 7.dp), contentAlignment = Alignment.Center) {
-                        Text(if (isArabic) "الأسيست" else "Top Assists", color = if (showAssistsMode) Color.White else TextMuted, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(if (showAssistsMode) appTheme.accent else Color.Transparent)
+                            .clickable { showAssistsMode = true }
+                            .padding(vertical = 7.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (isArabic) "الأسيست" else "Top Assists",
+                            color = if (showAssistsMode) Color.White else TextMuted,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp
+                        )
                     }
                 }
 
@@ -1736,39 +1417,126 @@ internal fun MatchesAndStandingsView(
                 val activeLoading = if (showAssistsMode) isLoadingAssisters else isLoadingScorers
 
                 if (activeLoading && activeList.isEmpty()) {
-                    Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
                         CircularProgressIndicator(color = appTheme.accent)
                     }
                 } else if (activeList.isEmpty()) {
-                    Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(appTheme.panel).border(1.dp, appTheme.border, RoundedCornerShape(16.dp)).padding(24.dp), contentAlignment = Alignment.Center) {
-                        Text(text = if (showAssistsMode) (if (isArabic) "لا توجد بيانات صناعة أهداف متاحة حالياً" else "No assists data available") else (if (isArabic) "لا توجد بيانات هدافين متاحة حالياً" else "No top scorers data available"), color = TextMuted, fontSize = 13.sp)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(appTheme.panel)
+                            .border(1.dp, appTheme.border, RoundedCornerShape(16.dp))
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (showAssistsMode) {
+                                if (isArabic) "لا توجد بيانات صناعة أهداف متاحة حالياً" else "No assists data available"
+                            } else {
+                                if (isArabic) "لا توجد بيانات هدافين متاحة حالياً" else "No top scorers data available"
+                            },
+                            color = TextMuted,
+                            fontSize = 13.sp,
+                            textAlign = TextAlign.Center
+                        )
                     }
                 } else {
-                    LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        contentPadding = PaddingValues(bottom = 20.dp)
+                    ) {
                         items(activeList, key = { "${it.rank}_${it.playerName}_${it.teamName}" }) { scorer ->
                             val playerLbl = translatePlayerName(scorer.rawPlayerName ?: scorer.playerName, remoteConfig.playerOverrides, remoteConfig.teamOverrides, isArabic)
                             val teamLbl = translateTeamName(scorer.rawTeamName ?: scorer.teamName, remoteConfig.teamOverrides, isArabic)
                             val metricValue = if (showAssistsMode) scorer.assists else scorer.goals
-                            val metricLabel = if (showAssistsMode) (if (isArabic) "أسيست" else "AST") else (if (isArabic) "أهداف" else "GLS")
+                            val metricLabel = if (showAssistsMode) {
+                                if (isArabic) "أسيست" else "AST"
+                            } else {
+                                if (isArabic) "أهداف" else "GLS"
+                            }
 
                             Row(
-                                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(appTheme.panel).border(1.dp, appTheme.border, RoundedCornerShape(14.dp)).clickable {
-                                    selectedPlayerQuery = SelectedPlayerQuery(scorer.playerId, scorer.rawPlayerName ?: scorer.playerName, scorer.rawTeamName ?: scorer.teamName, selectedScorerLeague.code)
-                                }.padding(horizontal = 12.dp, vertical = 10.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(appTheme.panel)
+                                    .border(1.dp, appTheme.border, RoundedCornerShape(14.dp))
+                                    .clickable {
+                                        selectedPlayerQuery = SelectedPlayerQuery(
+                                            playerId = scorer.playerId,
+                                            rawPlayerName = scorer.rawPlayerName ?: scorer.playerName,
+                                            rawTeamName = scorer.rawTeamName ?: scorer.teamName,
+                                            leagueCode = selectedScorerLeague.code
+                                        )
+                                    }
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
-                                    Text("${scorer.rank}", color = if (scorer.rank <= 3) appTheme.accent else TextMuted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, modifier = Modifier.width(22.dp))
-                                    RemoteCrestBadge(crestUrl = scorer.teamCrestUrl, fallbackLabel = teamLbl, modifier = Modifier.size(22.dp))
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(
+                                        text = "${scorer.rank}",
+                                        color = if (scorer.rank <= 3) appTheme.accent else TextMuted,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 13.sp,
+                                        modifier = Modifier.width(22.dp)
+                                    )
+
+                                    RemoteCrestBadge(
+                                        crestUrl = scorer.teamCrestUrl,
+                                        fallbackLabel = teamLbl,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(text = playerLbl, color = TextWhite, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(text = teamLbl, color = TextMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(
+                                            text = playerLbl,
+                                            color = TextWhite,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 11.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = teamLbl,
+                                            color = TextMuted,
+                                            fontSize = 11.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
                                     }
                                 }
-                                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(appTheme.tile).border(1.dp, appTheme.border, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 5.dp)) {
-                                    Text("$metricValue", color = appTheme.accent, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                                    Text(metricLabel, color = TextMuted, fontSize = 10.sp)
+
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(appTheme.tile)
+                                        .border(1.dp, appTheme.border, RoundedCornerShape(10.dp))
+                                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                                ) {
+                                    Text(
+                                        text = "$metricValue",
+                                        color = appTheme.accent,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 14.sp
+                                    )
+                                    Text(
+                                        text = metricLabel,
+                                        color = TextMuted,
+                                        fontSize = 10.sp
+                                    )
                                 }
                             }
                         }
