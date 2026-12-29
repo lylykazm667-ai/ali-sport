@@ -2691,7 +2691,7 @@ private fun translateCompetitionName(
     }
 }
 
-private fun translateTeamName(
+internal fun translateTeamName(
     rawTeam: String,
     teamOverrides: Map<String, String> = emptyMap(),
     isArabic: Boolean = true
@@ -2720,7 +2720,7 @@ private fun translateTeamName(
     return if (hasArabic) clean else transliterateToArabic(clean)
 }
 
-private fun translatePlayerName(
+internal fun translatePlayerName(
     rawPlayer: String,
     playerOverrides: Map<String, String> = emptyMap(),
     teamOverrides: Map<String, String> = emptyMap(),
