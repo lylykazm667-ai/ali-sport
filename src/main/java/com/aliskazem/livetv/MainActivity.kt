@@ -2957,7 +2957,7 @@ private suspend fun fetchRegionalMatchesForLeague(
     }
 }
 
-private suspend fun fetchMatchesFiltered(
+internal suspend fun fetchMatchesFiltered(
     dateFrom: String,
     dateTo: String,
     teamOverrides: Map<String, String> = emptyMap(),
@@ -3088,7 +3088,7 @@ private suspend fun fetchMatchesFiltered(
     }
 }
 
-private suspend fun fetchStandingsForLeague(
+internal suspend fun fetchStandingsForLeague(
     leagueCode: String,
     teamOverrides: Map<String, String> = emptyMap(),
     customStandings: Map<String, List<StandingRowItem>> = emptyMap()
@@ -3247,7 +3247,7 @@ private suspend fun fetchStandingsForLeague(
     }
 }
 
-private suspend fun fetchTopScorersForLeague(
+internal suspend fun fetchTopScorersForLeague(
     leagueCode: String,
     playerOverrides: Map<String, String> = emptyMap(),
     teamOverrides: Map<String, String> = emptyMap()
@@ -4221,7 +4221,7 @@ private suspend fun fetchPlayerProfileAndStats(
     }
 }
 
-private fun groupMatchesByLeagueOrdered(
+internal fun groupMatchesByLeagueOrdered(
     dayMatches: List<LiveMatchItem>,
     extraLeagues: List<ExtraLeagueConfig> = emptyList()
 ): List<MatchFeedListEntry> {
