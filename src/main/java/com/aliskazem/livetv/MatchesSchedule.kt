@@ -13,7 +13,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -39,6 +38,20 @@ private val FavoriteStarGold = Color(0xFFFFC107)
 private const val PREFS_FAVORITES = "ali_sport_favorites_365"
 private const val KEY_FAV_TEAMS = "fav_teams"
 private const val KEY_FAV_LEAGUES = "fav_leagues"
+
+@Composable
+private fun FavoriteStarIcon(
+    isFavorite: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Icon(
+        imageVector = Icons.Default.Star,
+        contentDescription = null,
+        tint = if (isFavorite) FavoriteStarGold else TextMuted.copy(alpha = 0.35f),
+        modifier = modifier.clickable(onClick = onClick)
+    )
+}
 
 private object Favorites365Store {
     fun normalizeKey(value: String): String =
@@ -751,11 +764,10 @@ internal fun MatchesAndStandingsView(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                Icon(
-                                    imageVector = if (favoritesOnlyFilter) Icons.Filled.Star else Icons.Outlined.StarOutline,
-                                    contentDescription = null,
-                                    tint = FavoriteStarGold,
-                                    modifier = Modifier.size(14.dp)
+                                FavoriteStarIcon(
+                                    isFavorite = favoritesOnlyFilter,
+                                    modifier = Modifier.size(14.dp),
+                                    onClick = { favoritesOnlyFilter = !favoritesOnlyFilter }
                                 )
                                 Text(
                                     text = if (isArabic) "مفضلتي" else "Favs",
@@ -863,15 +875,12 @@ internal fun MatchesAndStandingsView(
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                                             modifier = Modifier.weight(1f)
                                         ) {
-                                            Icon(
-                                                imageVector = if (favLeague) Icons.Filled.Star else Icons.Outlined.StarOutline,
-                                                contentDescription = null,
-                                                tint = if (favLeague) FavoriteStarGold else TextMuted,
-                                                modifier = Modifier
-                                                    .size(19.dp)
-                                                    .clickable {
-                                                        toggleLeagueFav(entry.leagueCode, entry.leagueKey, entry.leagueNameAr, entry.leagueNameEn)
-                                                    }
+                                            FavoriteStarIcon(
+                                                isFavorite = favLeague,
+                                                modifier = Modifier.size(19.dp),
+                                                onClick = {
+                                                    toggleLeagueFav(entry.leagueCode, entry.leagueKey, entry.leagueNameAr, entry.leagueNameEn)
+                                                }
                                             )
                                             RemoteCrestBadge(
                                                 crestUrl = entry.leagueLogoUrl,
@@ -965,13 +974,10 @@ internal fun MatchesAndStandingsView(
                                                 horizontalArrangement = Arrangement.spacedBy(5.dp),
                                                 modifier = Modifier.weight(1f)
                                             ) {
-                                                Icon(
-                                                    imageVector = if (homeFav) Icons.Filled.Star else Icons.Outlined.StarOutline,
-                                                    contentDescription = null,
-                                                    tint = if (homeFav) FavoriteStarGold else TextMuted.copy(alpha = 0.65f),
-                                                    modifier = Modifier
-                                                        .size(15.dp)
-                                                        .clickable { toggleTeamFav(match.homeTeamRaw, match.homeTeam, homeLbl) }
+                                                FavoriteStarIcon(
+                                                    isFavorite = homeFav,
+                                                    modifier = Modifier.size(15.dp),
+                                                    onClick = { toggleTeamFav(match.homeTeamRaw, match.homeTeam, homeLbl) }
                                                 )
                                                 RemoteCrestBadge(
                                                     crestUrl = match.homeCrestUrl,
@@ -1021,13 +1027,10 @@ internal fun MatchesAndStandingsView(
                                                     fallbackLabel = awayLbl,
                                                     modifier = Modifier.size(24.dp)
                                                 )
-                                                Icon(
-                                                    imageVector = if (awayFav) Icons.Filled.Star else Icons.Outlined.StarOutline,
-                                                    contentDescription = null,
-                                                    tint = if (awayFav) FavoriteStarGold else TextMuted.copy(alpha = 0.65f),
-                                                    modifier = Modifier
-                                                        .size(15.dp)
-                                                        .clickable { toggleTeamFav(match.awayTeamRaw, match.awayTeam, awayLbl) }
+                                                FavoriteStarIcon(
+                                                    isFavorite = awayFav,
+                                                    modifier = Modifier.size(15.dp),
+                                                    onClick = { toggleTeamFav(match.awayTeamRaw, match.awayTeam, awayLbl) }
                                                 )
                                             }
                                         }
@@ -1068,11 +1071,16 @@ internal fun MatchesAndStandingsView(
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = if (isCurrentLeagueFav) Icons.Filled.Star else Icons.Outlined.StarOutline,
-                            contentDescription = null,
-                            tint = if (isCurrentLeagueFav) FavoriteStarGold else TextMuted,
-                            modifier = Modifier.size(18.dp)
+                        FavoriteStarIcon(
+                            isFavorite = isCurrentLeagueFav,
+                            modifier = Modifier.size(18.dp),
+                            onClick = {
+                                toggleLeagueFav(
+                                    selectedStandingLeague.code,
+                                    selectedStandingLeague.shortLabelAr,
+                                    selectedStandingLeague.shortLabelEn
+                                )
+                            }
                         )
                     }
 
@@ -1231,13 +1239,10 @@ internal fun MatchesAndStandingsView(
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.width(18.dp)
                                 )
-                                Icon(
-                                    imageVector = if (teamFav) Icons.Filled.Star else Icons.Outlined.StarOutline,
-                                    contentDescription = null,
-                                    tint = if (teamFav) FavoriteStarGold else TextMuted.copy(alpha = 0.65f),
-                                    modifier = Modifier
-                                        .size(15.dp)
-                                        .clickable { toggleTeamFav(row.rawTeamName, row.teamName, teamLbl) }
+                                FavoriteStarIcon(
+                                    isFavorite = teamFav,
+                                    modifier = Modifier.size(15.dp),
+                                    onClick = { toggleTeamFav(row.rawTeamName, row.teamName, teamLbl) }
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Row(
