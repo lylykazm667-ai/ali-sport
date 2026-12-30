@@ -5682,10 +5682,15 @@ DisposableEffect(exoPlayer, mediaKey) {
         }
 
         override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
-            isBuffering = false
-            if (!fallbackTriggered && onFallbackToOnline != null) {
-                fallbackTriggered = true
-                onFallbackToOnline.invoke()
+    isBuffering = false
+    val cause = error.cause
+    android.util.Log.e(
+        "MediaPlayerErr",
+        "code=${error.errorCodeName} msg=${error.message} cause=${cause?.javaClass?.simpleName}: ${cause?.message}"
+    )
+    if (!fallbackTriggered && onFallbackToOnline != null) {
+        fallbackTriggered = true
+        onFallbackToOnline.invoke()
             }
         }
     }
