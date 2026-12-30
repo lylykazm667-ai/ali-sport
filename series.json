@@ -29,6 +29,79 @@
             { "episode": 13, "title": "الحلقة 13", "url": "https://s3.vdesk.live:8080/files/0/g9rhawusdame38/video.mp4" },
             { "episode": 14, "title": "الحلقة 14", "url": "https://s3.vdesk.live:8080/files/0/qmna86byrcg1dz/video.mp4" }
           ]
+        },
+        {
+          "id": "al_ahd",
+          "title": "العهد",
+          "subtitle": "أكشن 2017",
+          "badge": "HD",
+          "image": "https://raw.githubusercontent.com/lylykazm667-ai/ali-sport/main/series_images/The%20Promise%20series.png",
+          "url": "https://s18.grzcdn.com/hls/,yqdzvjbby3ypzfhh35mqym2zwqlzwgrxjisoe6en5sog7vkgqfnd4ny6s5ua,.urlset/master.m3u8",
+          "landscape": false,
+          "seasons": [
+            {
+              "season": 1,
+              "title": "الموسم الأول",
+              "episodes": [
+                { "episode": 1, "title": "الحلقة 1", "url": "https://s18.grzcdn.com/hls/,yqdzvjbby3ypzfhh35mqym2zwqlzwgrxjisoe6en5sog7vkgqfnd4ny6s5ua,.urlset/master.m3u8", "image": "" },
+                { "episode": 2, "title": "الحلقة 2", "url": "https://s16.grzcdn.com/hls/,yqdzvjjby3ypzfhh35mqyiq4uiucqv7riffs7qptijunllxnfvlzoclaiqkq,.urlset/master.m3u8", "image": "" },
+                { "episode": 3, "title": "الحلقة 3", "url": "https://s31.grzcdn.com/hls/,yqdzvjrby3ypzfhh35mqy3a3xenapbs2smi3uz2chqiq6nvbqmriclkyzbmq,.urlset/master.m3u8", "image": "" },
+                { "episode": 4, "title": "الحلقة 4", "url": "https://s30.grzcdn.com/hls/,yqdzvjzby3ypzfhh35mqyoiawo3j4ahcgnj57qrkv6gqte6nybigo7s26zgq,.urlset/master.m3u8", "image": "" },
+                { "episode": 5, "title": "الحلقة 5", "url": "https://s27.grzcdn.com/hls/,yqdzvibby3ypzfhh35mqypaw5qbg3qtf5uiyghgnip6ktcigsz2pzimipl4a,.urlset/master.m3u8", "image": "" },
+                { "episode": 6, "title": "الحلقة 6", "url": "https://s47.grzcdn.com/hls/,yqdzvijby3ypzfhh35mqymy35fcvt2lh7y2ckqg3hdtruyai7xcljgz2knuq,.urlset/master.m3u8", "image": "" },
+                { "episode": 7, "title": "الحلقة 7", "url": "https://s44.grzcdn.com/hls/,yqdzvirby3ypzfhh35mqyks6wnybin22zhm6fobbmmlpst5m6moszo55okea,.urlset/master.m3u8", "image": "" },
+                { "episode": 8, "title": "الحلقة 8", "url": "https://s35.grzcdn.com/hls/,yqdzvizby3ypzfhh35mqynk6wwjztinhb2ssrtlqxprh2kqdymwyib3sveea,.urlset/master.m3u8", "image": "" },
+                { "episode": 9, "title": "الحلقة 9", "url": "https://s28.grzcdn.com/hls/,yqdzvlbby3ypzfhh35mqyoyc5he3dussjhoaygnv734fokowyviepx6mz7jq,.urlset/master.m3u8", "image": "" },
+                { "episode": 10, "title": "الحلقة 10", "url": "https://s40.grzcdn.com/hls/,yqdzvljby3ypzfhh35mqyok3vy2ydyvqhglfpszyjo7g4swnmhkxxizh4euq,.urlset/master.m3u8", "image": "" },
+                { "episode": 11, "title": "الحلقة 11", "url": "https://s20.grzcdn.com/hls/,yqdzvlrby3ypzfhh35mqylqpv4adyif4rsaf4ke4y5rzecd4eleo3jeqhsjq,.urlset/master.m3u8", "image": "" },
+                { "episode": 12, "title": "الحلقة 12", "url": "https://s40.grzcdn.com/hls/,yqdzvlzby3ypzfhh35mqynizvffcirludykvwesuzl6resas26szhsjwk2ea,.urlset/master.m3u8", "image": "" }
+              ]
+            },
+            {
+              "season": 2,
+              "title": "الموسم الثاني",
+              "episodes": [
+                { "episode": 1, "title": "الحلقة 1", "url": "https://s18.grzcdn.com/hls/,yqdzvjbby3ypzfhh35mqym2zwqlzwgrxjisoe6en5sog7vkgqfnm4mi6s5ua,.urlset/master.m3u8", "image": "" },
+                { "episode": 2, "title": "الحلقة 2", "url": "https://s16.grzcdn.com/hls/,yqdzvjjby3ypzfhh35mqyiq4uiucqv7riffs7qptijunllxnfvlzoclaiqkq,.urlset/master.m3u8", "image": "" },
+                { "episode": 3, "title": "الحلقة 3", "url": "https://s31.grzcdn.com/hls/,yqdzvjrby3ypzfhh35mqy3a3xenapbs2smi3uz2chqiq6nvbqmriclkyzbmq,.urlset/master.m3u8", "image": "" },
+                { "episode": 4, "title": "الحلقة 4", "url": "https://s30.grzcdn.com/hls/,yqdzvjzby3ypzfhh35mqyoiawo3j4ahcgnj57qrkv6gqte6nybigo7s26zgq,.urlset/master.m3u8", "image": "" },
+                { "episode": 5, "title": "الحلقة 5", "url": "https://s27.grzcdn.com/hls/,yqdzvibby3ypzfhh35mqypaw5qbg3qtf5uiyghgnip6ktcigsz2pzimipl4a,.urlset/master.m3u8", "image": "" },
+                { "episode": 6, "title": "الحلقة 6", "url": "https://s47.grzcdn.com/hls/,yqdzvijby3ypzfhh35mqymy35fcvt2lh7y2ckqg3hdtruyai7xcljgz2knuq,.urlset/master.m3u8", "image": "" },
+                { "episode": 7, "title": "الحلقة 7", "url": "https://s45.grzcdn.com/hls/,yqdzvvzby3ypzfhh35mqylalwidlzrfm6yaoude77ipauz5nnhmatkkb7rnq,.urlset/master.m3u8", "image": "" },
+                { "episode": 8, "title": "الحلقة 8", "url": "https://s12.grzcdn.com/hls/,yqdzvvrby3ypzfhh35mqymal4apstmfthvkxvgiva6gjgmuar3wnnp2okxvq,.urlset/master.m3u8", "image": "" },
+                { "episode": 9, "title": "الحلقة 9", "url": "https://s45.grzcdn.com/hls/,yqdzvubby3ypzfhh35mqykquwpb4xkos7jqqbyyrtw6dahwnw6narzpunzqq,.urlset/master.m3u8", "image": "" },
+                { "episode": 10, "title": "الحلقة 10", "url": "https://s45.grzcdn.com/hls/,yqdzvurby3ypzfhh35mqykaixfr2gnavk77txhdrhc4k2oggwrxtoe6qylua,.urlset/master.m3u8", "image": "" },
+                { "episode": 11, "title": "الحلقة 11", "url": "https://s46.grzcdn.com/hls/,yqdzvujby3ypzfhh35mqynyzwlqduv2gwr6hto5xei2ouesgd6c365metwja,.urlset/master.m3u8", "image": "" },
+                { "episode": 12, "title": "الحلقة 12", "url": "https://s11.grzcdn.com/hls/,yqdzvuzby3ypzfhh35mqy3awwxeb3rzpyyj6kr7vgxnzs2y3loi6msvs4udq,.urlset/master.m3u8", "image": "" },
+                { "episode": 13, "title": "الحلقة 13", "url": "https://s46.grzcdn.com/hls/,yqdzvxjby3ypzfhh35mqy3i4xqzo5birvg3qzru2bvsd4p7t6waodfirh5uq,.urlset/master.m3u8", "image": "" },
+                { "episode": 14, "title": "الحلقة 14", "url": "https://s35.grzcdn.com/hls/,yqdzvxbby3ypzfhh35mqykilvpfcx4o5jevspcavcfsfuyinl6ar42rtowha,.urlset/master.m3u8", "image": "" },
+                { "episode": 15, "title": "الحلقة 15", "url": "https://s31.grzcdn.com/hls/,yqdzvxrby3ypzfhh35mqyls35ti65orzamqo7khsdh6ex5bg26c5fsfycrba,.urlset/master.m3u8", "image": "" },
+                { "episode": 16, "title": "الحلقة 16", "url": "https://s31.grzcdn.com/hls/,yqdzvwbby3ypzfhh35mqy3qlxqqpwljuicijyioggaotnun4x4tbmkimupqa,.urlset/master.m3u8", "image": "" },
+                { "episode": 17, "title": "الحلقة 17", "url": "https://s9.grzcdn.com/hls/,yqdzvxzby3ypzfhh35mqymazwvqbe4yhgjqjazb25qgtnxqbpbycu2wkfy5q,.urlset/master.m3u8", "image": "" },
+                { "episode": 18, "title": "الحلقة 18", "url": "https://s12.grzcdn.com/hls/,yqdzvwjby3ypzfhh35mqyp23x4xku2xapbeiibbkdk2p47szcefkd5t6e7ia,.urlset/master.m3u8", "image": "" },
+                { "episode": 19, "title": "الحلقة 19", "url": "https://s32.grzcdn.com/hls/,yqdzvwrby3ypzfhh35mqyiqlvdfzhid7koyg3xjkdf24zkchl2gwezlvj32a,.urlset/master.m3u8", "image": "" },
+                { "episode": 20, "title": "الحلقة 20", "url": "https://s25.grzcdn.com/hls/,yqdzvwzby3ypzfhh35mqylyfw5xdqzwcrze7z7kagfkqxqkl4u3oqkg4fbaa,.urlset/master.m3u8", "image": "" },
+                { "episode": 21, "title": "الحلقة 21", "url": "https://s24.grzcdn.com/hls/,yqdzvrbby3ypzfhh35mqynqf5v6m4rkw6wf4qd3u7nwi2oafdfyjpedct56a,.urlset/master.m3u8", "image": "" },
+                { "episode": 22, "title": "الحلقة 22", "url": "https://s23.grzcdn.com/hls/,yqdzvrjby3ypzfhh35mqyiq7wrcislm2nx4tqj4b5svmyk5sw3gf3rp2szua,.urlset/master.m3u8", "image": "" },
+                { "episode": 23, "title": "الحلقة 23", "url": "https://s12.grzcdn.com/hls/,yqdzvrrby3ypzfhh35mqy2ibxubuj3yyy2mrvijnq2juptdcqj4klus2hfzq,.urlset/master.m3u8", "image": "" },
+                { "episode": 24, "title": "الحلقة 24", "url": "https://s15.grzcdn.com/hls/,yqdzvrzby3ypzfhh35mqym22vvpbxe7ohxfjiyrz2qmayowkdqs7cflgq7jq,.urlset/master.m3u8", "image": "" },
+                { "episode": 25, "title": "الحلقة 25", "url": "https://s17.grzcdn.com/hls/,yqdzvqbby3ypzfhh35mqylqavzwatk34bvlmkkot6mqwu6l5l6zhus65sahq,.urlset/master.m3u8", "image": "" },
+                { "episode": 26, "title": "الحلقة 26", "url": "https://s19.grzcdn.com/hls/,yqdzvqjby3ypzfhh35mqyok65gcv4rpghqbzcvde7r4wyovu6wmwhhrntlvq,.urlset/master.m3u8", "image": "" },
+                { "episode": 27, "title": "الحلقة 27", "url": "https://s19.grzcdn.com/hls/,yqdzvqrby3ypzfhh35mqy3ia5nngblxjqnnkxivi3cavabqtnb3k3n6sulua,.urlset/master.m3u8", "image": "" },
+                { "episode": 28, "title": "الحلقة 28", "url": "https://s16.grzcdn.com/hls/,yqdzvqzby3ypzfhh35mqym2yxkdtcvtdr5rt3hq376obozou3lamczjprzwq,.urlset/master.m3u8", "image": "" },
+                { "episode": 29, "title": "الحلقة 29", "url": "https://s16.grzcdn.com/hls/,yqdzvtbby3ypzfhh35mqy3qwwx2oilw5ufzgm4ktt4qk4ognmzwunq4jbp4q,.urlset/master.m3u8", "image": "" },
+                { "episode": 30, "title": "الحلقة 30", "url": "https://s26.grzcdn.com/hls/,yqdzvtjby3ypzfhh35mqyks5vbl7rrws6p4cklktknofqicrh4pubx2l7fwa,.urlset/master.m3u8", "image": "" },
+                { "episode": 31, "title": "الحلقة 31", "url": "https://s20.grzcdn.com/hls/,yqdzubray3ypzfhh35mqynafvrx46ikn5dv2syp2fxlhnlwbu7jngvqzruoa,.urlset/master.m3u8", "image": "" },
+                { "episode": 32, "title": "الحلقة 32", "url": "https://s41.grzcdn.com/hls/,yqdzvtrby3ypzfhh35mqynqpw77sungpdlv7ithvdyudskzs2e2zpidxevpa,.urlset/master.m3u8", "image": "" },
+                { "episode": 33, "title": "الحلقة 33", "url": "https://s33.grzcdn.com/hls/,yqdzvtzby3ypzfhh35mqyiaexromki4azko2hwc67xmukv7oziy7itjexbzq,.urlset/master.m3u8", "image": "" },
+                { "episode": 34, "title": "الحلقة 34", "url": "https://s36.grzcdn.com/hls/,yqdzvsbby3ypzfhh35mqy2a4vhlyrsf2slb7cvbs4zqduoe2hyovrewewq6a,.urlset/master.m3u8", "image": "" },
+                { "episode": 35, "title": "الحلقة 35", "url": "https://s27.grzcdn.com/hls/,yqdzvsjby3ypzfhh35mqy2agx6ynhhiog5xdvh5gzwkcz22favlec2bvmfta,.urlset/master.m3u8", "image": "" },
+                { "episode": 36, "title": "الحلقة 36", "url": "https://s44.grzcdn.com/hls/,yqdzvsrby3ypzfhh35mqyis64ayqk3fmylsl2sm6v3lzr2rq4n3tkvksfaaa,.urlset/master.m3u8", "image": "" },
+                { "episode": 37, "title": "الحلقة 37", "url": "https://s8.grzcdn.com/hls/,yqdzvszby3ypzfhh35mqyiqyxxplyrmleyzsnhbt47dklh6y2kcsrym5nyza,.urlset/master.m3u8", "image": "" },
+                { "episode": 38, "title": "الحلقة 38", "url": "https://s43.grzcdn.com/hls/,yqdzv5bby3ypzfhh35mqyoyyw3kx3qtfz44dfz3o6mwp5chtgfdfrjkv4qva,.urlset/master.m3u8", "image": "" }
+              ]
+            }
+          ]
         }
       ]
     }
