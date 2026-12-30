@@ -443,6 +443,8 @@ private fun SeriesEpisodesDialog(
                 }
             }
         }
+      } 
+   }
 }
 @Composable
 fun RemoteMediaTabScreen(
