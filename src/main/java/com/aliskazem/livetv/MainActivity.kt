@@ -5554,17 +5554,19 @@ private fun buildCustomMediaSourceForNewFormats(
                 .setReadTimeoutMs(20000)
                 .setAllowCrossProtocolRedirects(true)
         } else if (isGrzCdn) {
-            DefaultHttpDataSource.Factory()
-                .setUserAgent("Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36")
-                .setDefaultRequestProperties(
-                    mapOf(
-                        "Referer" to "https://grzcdn.com/",
-                        "Origin" to "https://grzcdn.com"
-                    )
-                )
-                .setConnectTimeoutMs(15000)
-                .setReadTimeoutMs(20000)
-                .setAllowCrossProtocolRedirects(true)
+    DefaultHttpDataSource.Factory()
+        .setUserAgent("Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36")
+        .setDefaultRequestProperties(
+            buildMap {
+                if (!remoteReferer.isNullOrBlank()) put("Referer", remoteReferer)
+                if (!remoteOrigin.isNullOrBlank()) put("Origin", remoteOrigin)
+                put("Accept", "*/*")
+            }
+        )
+        .setConnectTimeoutMs(15000)
+        .setReadTimeoutMs(25000)
+        .setAllowCrossProtocolRedirects(true)
+}
         } else if (isHtmlStreamPage || matchesRemotePattern) {
             DefaultHttpDataSource.Factory()
                 .setUserAgent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36")
