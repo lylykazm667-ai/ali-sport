@@ -597,10 +597,16 @@ Text(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-            Box(
+            val isLandscapeHighlight = item.title.contains("ضد", ignoreCase = true) ||
+    currentCategoryName.contains("ملخص", ignoreCase = true)
+
+Box(
     modifier = Modifier
         .fillMaxWidth()
-        .height(120.dp)
+        .then(
+            if (isLandscapeHighlight) Modifier.aspectRatio(16f / 10f)
+            else Modifier.height(145.dp)
+        )
         .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))
         .background(appTheme.tile),
     contentAlignment = Alignment.Center
@@ -610,7 +616,7 @@ Text(
             crestUrl = item.image,
             fallbackLabel = item.title,
             modifier = Modifier.fillMaxSize(),
-            fillPoster = true
+            fillPoster = !isLandscapeHighlight
         )
     } else {
         Text(
@@ -8003,14 +8009,14 @@ internal fun RemoteCrestBadge(
 ) {
                     val loaded = bitmap
                 if (loaded != null) {
-                    val autoScale = if (!fillPoster) {
-                        ContentScale.Fit
-                    } else if (loaded.width > 0 && loaded.height > 0) {
+                                    val autoScale = when {
+                    !fillPoster -> ContentScale.Fit
+                    loaded.width <= 0 || loaded.height <= 0 -> ContentScale.Crop
+                    else -> {
                         val ratio = loaded.width.toFloat() / loaded.height.toFloat()
-                        if (ratio < 0.85f) ContentScale.Fit else ContentScale.Crop
-                    } else {
-                        ContentScale.Crop
+                        if (ratio > 1.35f) ContentScale.Fit else ContentScale.Crop
                     }
+                }
                     Image(
                         bitmap = loaded.asImageBitmap(),
                         contentDescription = fallbackLabel,
