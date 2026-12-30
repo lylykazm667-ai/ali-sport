@@ -5514,8 +5514,6 @@ private fun buildCustomMediaSourceForNewFormats(
     val clean = streamUrl.trim()
     if (clean.isBlank()) return null
     val lower = clean.lowercase(Locale.ROOT)
-val isUqload = lower.contains("uqload.")
-if (isUqload) return null
     val matchesRemotePattern = remoteExtraPatterns
         .map { it.trim().lowercase(Locale.ROOT) }
         .filter { it.isNotEmpty() }
@@ -5561,6 +5559,21 @@ if (isUqload) return null
             buildMap {
                 if (!remoteReferer.isNullOrBlank()) put("Referer", remoteReferer)
                 if (!remoteOrigin.isNullOrBlank()) put("Origin", remoteOrigin)
+                put("Accept", "*/*")
+            }
+        )
+        .setConnectTimeoutMs(15000)
+        .setReadTimeoutMs(25000)
+        .setAllowCrossProtocolRedirects(true)
+        } else if (lower.contains("uqload.")) {
+    DefaultHttpDataSource.Factory()
+        .setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
+        .setDefaultRequestProperties(
+            buildMap {
+                val ref = remoteReferer?.takeIf { it.isNotBlank() } ?: "https://uqload.vc/"
+                val org = remoteOrigin?.takeIf { it.isNotBlank() } ?: "https://uqload.vc"
+                put("Referer", ref)
+                put("Origin", org)
                 put("Accept", "*/*")
             }
         )
@@ -5667,7 +5680,7 @@ private fun StandardMediaPlayerOverlay(
     }
 
         var fallbackTriggered by remember(mediaKey) { mutableStateOf(false) }
-
+        
 DisposableEffect(exoPlayer, mediaKey) {
     val listener = object : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) {
