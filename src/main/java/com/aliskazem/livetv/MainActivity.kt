@@ -651,7 +651,7 @@ if (item.subtitle.isNotBlank()) {
         maxLines = 2
                  )       
                 }
-val isSeriesWithEpisodes = item.episodes.isNotEmpty()
+val isSeriesWithEpisodes = item.episodes.isNotEmpty() || item.seasons.isNotEmpty()
 val downloadableUrl = if (isSeriesWithEpisodes) "" else item.url.trim()
 if (downloadableUrl.isNotBlank()) {
     Spacer(modifier = Modifier.height(6.dp))
