@@ -8001,17 +8001,25 @@ internal fun RemoteCrestBadge(
         .background(Color.Transparent),
     contentAlignment = Alignment.Center
 ) {
-    val loaded = bitmap
-    if (loaded != null) {
-        Image(
-            bitmap = loaded.asImageBitmap(),
-            contentDescription = fallbackLabel,
-            contentScale = if (fillPoster) ContentScale.Crop else ContentScale.Fit,
-            modifier = Modifier
-           .fillMaxSize()
-           .then(if (fillPoster) Modifier else Modifier.padding(3.dp))
-        )
-    } else {
+                    val loaded = bitmap
+                if (loaded != null) {
+                    val autoScale = if (!fillPoster) {
+                        ContentScale.Fit
+                    } else if (loaded.width > 0 && loaded.height > 0) {
+                        val ratio = loaded.width.toFloat() / loaded.height.toFloat()
+                        if (ratio < 0.85f) ContentScale.Fit else ContentScale.Crop
+                    } else {
+                        ContentScale.Crop
+                    }
+                    Image(
+                        bitmap = loaded.asImageBitmap(),
+                        contentDescription = fallbackLabel,
+                        contentScale = autoScale,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(if (fillPoster) Modifier else Modifier.padding(3.dp))
+                    )
+                } else {
         LeagueFallbackMark(
             leagueCode = resolvedCode,
             fallbackLabel = fallbackLabel
