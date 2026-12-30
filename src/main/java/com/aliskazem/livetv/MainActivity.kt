@@ -9787,9 +9787,35 @@ private fun parseRemoteMediaEntry(obj: JSONObject?): RemoteMediaEntry? {
 )
         }
     }
+        val seasonsList = mutableListOf<SeasonEntry>()
+    val sArr = obj.optJSONArray("seasons")
+    if (sArr != null) {
+        for (s in 0 until sArr.length()) {
+            val sObj = sArr.optJSONObject(s) ?: continue
+            val sNum = sObj.optInt("season", s + 1)
+            val sTitle = sObj.optString("title", "الموسم $sNum").trim()
+            val sEpArr = sObj.optJSONArray("episodes") ?: JSONArray()
+            val sEpisodes = mutableListOf<EpisodeEntry>()
+            for (e in 0 until sEpArr.length()) {
+                val epObj = sEpArr.optJSONObject(e) ?: continue
+                val epUrl = epObj.optString("url", "").trim()
+                if (epUrl.isBlank()) continue
+                sEpisodes.add(
+                    EpisodeEntry(
+                        episode = epObj.optInt("episode", e + 1),
+                        title = epObj.optString("title", "الحلقة ${e + 1}").trim(),
+                        url = epUrl,
+                        image = epObj.optString("image", "").trim()
+                    )
+                )
+            }
+            if (sEpisodes.isNotEmpty()) {
+                seasonsList.add(SeasonEntry(season = sNum, title = sTitle, episodes = sEpisodes))
+            }
+        }
+    }
 
-    if (title.isBlank() && url.isBlank() && episodesList.isEmpty()) return null
-
+        if (title.isBlank() && url.isBlank() && episodesList.isEmpty() && seasonsList.isEmpty()) return null
     return RemoteMediaEntry(
         id = id,
         title = title,
@@ -9798,7 +9824,9 @@ private fun parseRemoteMediaEntry(obj: JSONObject?): RemoteMediaEntry? {
         image = image,
         url = url,
         landscape = landscape,
-        episodes = episodesList
+       episodes = episodesList,
+      seasons = seasonsList
+
     )
 }
 private fun parseRemoteMediaCategories(rawText: String): List<RemoteMediaCategory> {
