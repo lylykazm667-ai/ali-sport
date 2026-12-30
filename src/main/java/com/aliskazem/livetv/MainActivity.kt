@@ -5514,7 +5514,8 @@ private fun buildCustomMediaSourceForNewFormats(
     val clean = streamUrl.trim()
     if (clean.isBlank()) return null
     val lower = clean.lowercase(Locale.ROOT)
-
+val isUqload = lower.contains("uqload.")
+if (isUqload) return null
     val matchesRemotePattern = remoteExtraPatterns
         .map { it.trim().lowercase(Locale.ROOT) }
         .filter { it.isNotEmpty() }
