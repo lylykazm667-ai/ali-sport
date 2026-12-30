@@ -5567,15 +5567,14 @@ private fun buildCustomMediaSourceForNewFormats(
         .setAllowCrossProtocolRedirects(true)
         } else if (lower.contains("uqload.")) {
     DefaultHttpDataSource.Factory()
-        .setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
+        .setUserAgent("Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36")
         .setDefaultRequestProperties(
-            buildMap {
-                val ref = remoteReferer?.takeIf { it.isNotBlank() } ?: "https://uqload.vc/"
-                val org = remoteOrigin?.takeIf { it.isNotBlank() } ?: "https://uqload.vc"
-                put("Referer", ref)
-                put("Origin", org)
-                put("Accept", "*/*")
-            }
+            mapOf(
+                "Referer" to "https://uqload.vc/",
+                "Origin" to "https://uqload.vc",
+                "Accept" to "*/*",
+                "Accept-Language" to "en-US,en;q=0.9"
+            )
         )
         .setConnectTimeoutMs(15000)
         .setReadTimeoutMs(25000)
@@ -5609,7 +5608,7 @@ private fun buildCustomMediaSourceForNewFormats(
                 .createMediaSource(mediaItem)
         } else {
             HlsMediaSource.Factory(factoryToUse)
-                .setAllowChunklessPreparation(true)
+                .setAllowChunklessPreparation(!lower.contains("uqload."))
                 .createMediaSource(mediaItem)
         }
     }
