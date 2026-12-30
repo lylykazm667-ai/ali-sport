@@ -597,32 +597,30 @@ Text(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-            val isSummaryCard = currentCategoryName.contains("ملخص", ignoreCase = true) ||
-                item.title.contains("ضد", ignoreCase = true)
-
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(if (isSummaryCard) 96.dp else 120.dp)
-                    .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                if (item.image.isNotBlank()) {
-                    RemoteCrestBadge(
-                        crestUrl = item.image,
-                        fallbackLabel = item.title,
-                        modifier = Modifier.fillMaxSize(),
-                        fillPoster = true
-                    )
-                } else {
-                    Text(
-                        text = item.title.take(2),
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
-                    )
-                }
-            }
+    modifier = Modifier
+        .fillMaxWidth()
+        .height(120.dp)
+        .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))
+        .background(appTheme.tile),
+    contentAlignment = Alignment.Center
+) {
+    if (item.image.isNotBlank()) {
+        RemoteCrestBadge(
+            crestUrl = item.image,
+            fallbackLabel = item.title,
+            modifier = Modifier.fillMaxSize(),
+            fillPoster = true
+        )
+    } else {
+        Text(
+            text = item.title.take(2),
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp
+        )
+    }
+}
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
     text = item.title,
