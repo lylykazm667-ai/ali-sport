@@ -288,89 +288,161 @@ private fun SeriesEpisodesDialog(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                modifier = Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                items(series.episodes, key = { "${it.episode}_${it.url}" }) { ep ->
-                    val epImg = ep.image.ifBlank { series.image }
-                    Surface(
+                    val effectiveSeasons = remember(series) {
+            if (series.seasons.isNotEmpty()) {
+                series.seasons
+            } else if (series.episodes.isNotEmpty()) {
+                listOf(SeasonEntry(season = 1, title = "الحلقات", episodes = series.episodes))
+            } else {
+                emptyList()
+            }
+        }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(bottom = 12.dp)
+        ) {
+            effectiveSeasons.forEachIndexed { seasonIdx, season ->
+                val seasonLabel = season.title.trim().ifBlank { "الموسم ${season.season}" }
+
+                item(key = "season_header_${season.season}_$seasonIdx") {
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .clickable {
-                                onDismiss()
-                                onSelectEpisode(ep, series.title)
-                            },
-                        color = appTheme.tile,
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, appTheme.border)
+                            .padding(top = if (seasonIdx == 0) 2.dp else 6.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(150.dp)
-                            ) {
-                                if (epImg.isNotBlank()) {
-                                    RemoteCrestBadge(
-                                        crestUrl = epImg,
-                                        fallbackLabel = ep.title,
-                                        modifier = Modifier.fillMaxSize(),
-                                        fillPoster = true
-                                    )
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .align(Alignment.BottomEnd)
-                                        .padding(6.dp)
-                                        .size(32.dp)
-                                        .clip(CircleShape)
-                                        .background(Color.Black.copy(alpha = 0.65f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(Icons.Default.PlayArrow, contentDescription = null, tint = appTheme.accent)
-                                }
+                        Text(
+                            text = seasonLabel,
+                            color = appTheme.accent,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 14.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = "${season.episodes.size} حلقة",
+                            color = Color(0xFFB0C4DE),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+
+                val rows = season.episodes.chunked(3)
+                items(
+                    count = rows.size,
+                    key = { rowIdx -> "s_${season.season}_${seasonIdx}_row_$rowIdx" }
+                ) { rowIdx ->
+                    val rowEpisodes = rows[rowIdx]
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        rowEpisodes.forEach { ep ->
+                            val epImg = ep.image.ifBlank { series.image }
+                            val displaySeriesTitle = if (effectiveSeasons.size > 1) {
+                                "${series.title} - $seasonLabel"
+                            } else {
+                                series.title
                             }
-                            Text(
-                                text = ep.title,
-                                color = TextWhite,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 11.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
-                            )
-                            if (ep.url.isNotBlank()) {
-                                Surface(
-                                    modifier = Modifier
-                                        .padding(bottom = 8.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .clickable { onDownloadEpisode(ep, series) },
-                                    color = appTheme.accent.copy(alpha = 0.22f),
-                                    shape = RoundedCornerShape(8.dp),
-                                    border = BorderStroke(1.dp, appTheme.accent)
+
+                            Surface(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .clickable {
+                                        onDismiss()
+                                        onSelectEpisode(ep, displaySeriesTitle)
+                                    },
+                                color = appTheme.tile,
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.dp, appTheme.border)
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(150.dp)
+                                    ) {
+                                        if (epImg.isNotBlank()) {
+                                            RemoteCrestBadge(
+                                                crestUrl = epImg,
+                                                fallbackLabel = ep.title,
+                                                modifier = Modifier.fillMaxSize(),
+                                                fillPoster = true
+                                            )
+                                        }
+                                        Box(
+                                            modifier = Modifier
+                                                .align(Alignment.BottomEnd)
+                                                .padding(6.dp)
+                                                .size(32.dp)
+                                                .clip(CircleShape)
+                                                .background(Color.Black.copy(alpha = 0.65f)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                Icons.Default.PlayArrow,
+                                                contentDescription = null,
+                                                tint = appTheme.accent
+                                            )
+                                        }
+                                    }
                                     Text(
-                                        text = "⬇",
-                                        color = Color.White,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                        text = ep.title,
+                                        color = TextWhite,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 11.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
                                     )
+                                    if (ep.url.isNotBlank()) {
+                                        Surface(
+                                            modifier = Modifier.padding(bottom = 8.dp),
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = appTheme.accent.copy(alpha = 0.22f),
+                                            border = BorderStroke(1.dp, appTheme.accent)
+                                        ) {
+                                            Text(
+                                                text = "↓",
+                                                color = Color.White,
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                modifier = Modifier
+                                                    .clickable { onDownloadEpisode(ep, series) }
+                                                    .padding(horizontal = 8.dp, vertical = 2.dp)
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
+
+                        repeat(3 - rowEpisodes.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+
+                if (seasonIdx < effectiveSeasons.lastIndex) {
+                    item(key = "season_divider_${season.season}_$seasonIdx") {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(top = 4.dp),
+                            thickness = 1.dp,
+                            color = appTheme.border.copy(alpha = 0.7f)
+                        )
                     }
                 }
             }
         }
-    }
 }
 @Composable
 fun RemoteMediaTabScreen(
