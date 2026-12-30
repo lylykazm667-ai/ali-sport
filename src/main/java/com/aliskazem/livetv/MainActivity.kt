@@ -583,10 +583,10 @@ Text(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
                 .clickable {
-    if (item.episodes.isNotEmpty()) {
-        selectedSeriesForEpisodes = item
-    } else {
-        onItemClick(item)
+    if (item.episodes.isNotEmpty() || item.seasons.isNotEmpty()) {
+    selectedSeriesForEpisodes = item
+} else {
+    onItemClick(item)
     }
 },
             color = appTheme.panel,
