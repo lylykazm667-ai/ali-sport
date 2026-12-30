@@ -807,7 +807,8 @@ data class RemoteMediaEntry(
     val image: String = "",
     val url: String = "",
     val landscape: Boolean = true,
-    val episodes: List<EpisodeEntry> = emptyList()
+    val episodes: List<EpisodeEntry> = emptyList(),
+    val seasons: List<SeasonEntry> = emptyList()
 )
 
 data class RemoteMediaCategory(
@@ -974,6 +975,11 @@ data class SocialAccountItem(
     val fallbackGlyph: String,
     val badgeBg: Color,
     val badgeTextColor: Color = Color.White
+)
+data class SeasonEntry(
+    val season: Int = 1,
+    val title: String = "",
+    val episodes: List<EpisodeEntry> = emptyList()
 )
 enum class AppThemeColor(val id: String, val accent: Color, val panel: Color, val border: Color) {
     SKY("sky", Color(0xFF0EA5E9), Color(0xFF0A1633), Color(0xFF1E3A6E)),
