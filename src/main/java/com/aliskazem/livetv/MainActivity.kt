@@ -5515,6 +5515,16 @@ private fun isWebEmbedStreamUrl(url: String): Boolean {
         cleanPath.endsWith(".php") ||
         lower.contains("/embed")
 }
+private fun isDashManifestUrl(url: String): Boolean {
+    val clean = url.trim().lowercase(Locale.ROOT).substringBefore("?")
+    return clean.endsWith(".mpd")
+}
+
+private fun isEmbedPageUrl(url: String): Boolean {
+    val lower = url.trim().lowercase(Locale.ROOT)
+    val clean = lower.substringBefore("?")
+    return clean.endsWith(".html") || clean.endsWith(".htm") || clean.endsWith(".php") || lower.contains("/embed")
+}
 
 private fun isUnsupportedManifestJson(url: String): Boolean {
     val lower = url.trim().lowercase(Locale.ROOT)
