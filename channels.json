@@ -508,10 +508,10 @@
         {
   "id": "adb-1",
   "name": "Abu Dhabi Premium 1",
-  "url": "https://sps1.starzplayarabia.com/out/v1/41ff8fde1cd84ed5b30ab8198755356b/index.mpd",
+  "url": "https://fastlyrwb-live.cdn.intigral-ott.net/bpk-tv/ADSP1_HEVC/wv-pr/manifest.mpd",
   "backupUrl": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290560.m3u8",
   "servers": [
-    { "url": "https://sps1.starzplayarabia.com/out/v1/41ff8fde1cd84ed5b30ab8198755356b/index.mpd", "active": true },
+    { "url": "https://fastlyrwb-live.cdn.intigral-ott.net/bpk-tv/ADSP1_HEVC/wv-pr/manifest.mpd", "active": true },
     { "url": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290560.m3u8", "active": true }
   ],
   "logoAssetName": "adb1",
