@@ -43,7 +43,7 @@
               "season": 1,
               "title": "الموسم الأول",
               "episodes": [
-                { "episode": 1, "title": "الحلقة 1", "url": "https://s18.grzcdn.com/hls/,yqdzvjbby3ypzfhh35mqym2zwqlzwgrxjisoe6en5sog7vkgqfnd4ny6s5ua,.urlset/master.m3u8", "image": "" },
+                { "episode": 1, "title": "الحلقة 1", "url": "https://s18.grzcdn.com/hls/yqdzvjbby3ypzfhh35mqym2zwqlzwgrxjisoe6en5sog7vkgqfnjbha6s5ua/index-v1-a1.m3u8", "image": "" },
                 { "episode": 2, "title": "الحلقة 2", "url": "https://s16.grzcdn.com/hls/,yqdzvjjby3ypzfhh35mqyiq4uiucqv7riffs7qptijunllxnfvlzoclaiqkq,.urlset/master.m3u8", "image": "" },
                 { "episode": 3, "title": "الحلقة 3", "url": "https://s31.grzcdn.com/hls/,yqdzvjrby3ypzfhh35mqy3a3xenapbs2smi3uz2chqiq6nvbqmriclkyzbmq,.urlset/master.m3u8", "image": "" },
                 { "episode": 4, "title": "الحلقة 4", "url": "https://s30.grzcdn.com/hls/,yqdzvjzby3ypzfhh35mqyoiawo3j4ahcgnj57qrkv6gqte6nybigo7s26zgq,.urlset/master.m3u8", "image": "" },
