@@ -6961,77 +6961,90 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
 }
 
 LaunchedEffect(activeStreamUrl, reloadNonce) {
-    val currentUrl = activeStreamUrl
-    if (!currentUrl.isNullOrBlank()) {
-        val isLocalFile = currentUrl.startsWith("file://", ignoreCase = true) ||
-            currentUrl.startsWith("content://", ignoreCase = true) ||
-            currentUrl.startsWith("/", ignoreCase = true)
-
-        if (isLocalFile) {
-            val localUri = when {
-                currentUrl.startsWith("content://", ignoreCase = true) -> android.net.Uri.parse(currentUrl)
-                currentUrl.startsWith("file://", ignoreCase = true) -> android.net.Uri.parse(currentUrl)
-                else -> {
-                    val file = java.io.File(currentUrl)
-                    if (!file.exists() || !file.isFile || file.length() <= 0L) {
-                        sharedExoPlayer.stop()
-                        val fallbackUrl = activeMediaChannel?.backupUrl?.trim().orEmpty()
-                        if (fallbackUrl.isNotBlank() && fallbackUrl != currentUrl) {
-                            activeMediaChannel = activeMediaChannel?.copy(
-                                url = fallbackUrl,
-                                backupUrl = null
-                            )
-                            reloadNonce++
-                        }
-                        return@LaunchedEffect
-                    }
-                    android.net.Uri.fromFile(file)
-                }
-            }
-
-            val isLocalHls = currentUrl.substringBefore("?").endsWith(".m3u8", ignoreCase = true)
-            val localMediaItem = MediaItem.Builder()
-                .setUri(localUri)
-                .apply {
-                    if (isLocalHls) {
-                        setMimeType(MimeTypes.APPLICATION_M3U8)
-                    }
-                }
-                .build()
-
-            val localDataSourceFactory = androidx.media3.datasource.DefaultDataSource.Factory(context)
-            val localSource = if (isLocalHls) {
-                HlsMediaSource.Factory(localDataSourceFactory)
-                    .setAllowChunklessPreparation(true)
-                    .createMediaSource(localMediaItem)
-            } else {
-                DefaultMediaSourceFactory(context)
-                    .setDataSourceFactory(localDataSourceFactory)
-                    .createMediaSource(localMediaItem)
-            }
-
-            sharedExoPlayer.setMediaSource(localSource)
-        val customSource = buildUniversalMediaSource(
-    context = context,
-    streamUrl = currentUrl,
-    baseHttpFactory = httpDataSourceFactory,
-    remoteExtraPatterns = remoteConfig.extraStreamPatterns,
-    remoteReferer = remoteConfig.customStreamReferer,
-    remoteOrigin = remoteConfig.customStreamOrigin
-)
-if (customSource != null) {
-    sharedExoPlayer.setMediaSource(customSource)
-} else {
-    sharedExoPlayer.setMediaItem(MediaItem.fromUri(currentUrl))
-}
-    }
-        sharedExoPlayer.volume = if (isMuted) 0f else 1f
-        sharedExoPlayer.prepare()
-        sharedExoPlayer.playWhenReady = true
-    } else {
+    val currentUrl = activeStreamUrl?.trim().orEmpty()
+    if (currentUrl.isBlank()) {
         sharedExoPlayer.stop()
+        return@LaunchedEffect
     }
+
+    val isLocalFile = currentUrl.startsWith("file://", ignoreCase = true) ||
+        currentUrl.startsWith("content://", ignoreCase = true) ||
+        currentUrl.startsWith("/", ignoreCase = true)
+
+    if (isLocalFile) {
+        val localUri = when {
+            currentUrl.startsWith("content://", ignoreCase = true) -> Uri.parse(currentUrl)
+            currentUrl.startsWith("file://", ignoreCase = true) -> Uri.parse(currentUrl)
+            else -> {
+                val file = java.io.File(currentUrl)
+                if (!file.exists() || !file.isFile || file.length() <= 0L) {
+                    sharedExoPlayer.stop()
+                    val fallbackUrl = activeMediaChannel?.backupUrl?.trim().orEmpty()
+                    if (fallbackUrl.isNotBlank() && fallbackUrl != currentUrl) {
+                        activeMediaChannel = activeMediaChannel?.copy(
+                            url = fallbackUrl,
+                            backupUrl = null
+                        )
+                        reloadNonce++
+                    }
+                    return@LaunchedEffect
+                }
+                Uri.fromFile(file)
+            }
+        }
+
+        val isLocalHls = currentUrl.substringBefore("?").endsWith(".m3u8", ignoreCase = true)
+        val localMediaItem = MediaItem.Builder()
+            .setUri(localUri)
+            .apply {
+                if (isLocalHls) setMimeType(MimeTypes.APPLICATION_M3U8)
+            }
+            .build()
+
+        val localDataSourceFactory = androidx.media3.datasource.DefaultDataSource.Factory(context)
+        val localSource = if (isLocalHls) {
+            HlsMediaSource.Factory(localDataSourceFactory)
+                .setAllowChunklessPreparation(true)
+                .createMediaSource(localMediaItem)
+        } else {
+            DefaultMediaSourceFactory(context)
+                .setDataSourceFactory(localDataSourceFactory)
+                .createMediaSource(localMediaItem)
+        }
+
+        sharedExoPlayer.setMediaSource(localSource)
+    } else {
+        if (isWebEmbedStreamUrl(currentUrl)) {
+            sharedExoPlayer.stop()
+            return@LaunchedEffect
+        }
+
+        val customSource = buildUniversalMediaSource(
+            context = context,
+            streamUrl = currentUrl,
+            baseHttpFactory = httpDataSourceFactory,
+            remoteExtraPatterns = remoteConfig.extraStreamPatterns,
+            remoteReferer = remoteConfig.customStreamReferer,
+            remoteOrigin = remoteConfig.customStreamOrigin
+        )
+
+        if (customSource != null) {
+            sharedExoPlayer.setMediaSource(customSource)
+        } else {
+     
+            sharedExoPlayer.setMediaSource(
+                DefaultMediaSourceFactory(context)
+                    .setDataSourceFactory(httpDataSourceFactory)
+                    .createMediaSource(MediaItem.fromUri(currentUrl))
+            )
+        }
+    }
+
+    sharedExoPlayer.volume = if (isMuted) 0f else 1f
+    sharedExoPlayer.prepare()
+    sharedExoPlayer.playWhenReady = true
 }
+
     DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUrl) {
         var sameServerRetryCount = 0
 
