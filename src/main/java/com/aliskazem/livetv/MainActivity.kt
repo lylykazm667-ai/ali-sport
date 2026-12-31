@@ -5521,11 +5521,10 @@ private fun buildCustomMediaSourceForNewFormats(
 
         val isMp4 = lower.substringBefore("?").endsWith(".mp4")
         val isHtmlStreamPage = lower.contains("/index.html") || lower.endsWith(".html") || lower.contains("/pages/")
-        val isHlsOrProxy = lower.contains(".m3u8") || lower.contains("/api/proxy") || isMp4 || matchesRemotePattern
-
-        if (!isHtmlStreamPage && !isHlsOrProxy) {
-            return null
-        }
+        val pathOnly = lower.substringBefore("?")
+val isTs = pathOnly.endsWith(".ts")
+val isMpd = pathOnly.endsWith(".mpd")
+val isHlsOrProxy = lower.contains(".m3u8") || lower.contains("/api/proxy") || isMp4 || isTs || isMpd || matchesRemotePattern
 
         val uri = Uri.parse(clean)
         val isDailymotion = lower.contains("dailymotion.com")
