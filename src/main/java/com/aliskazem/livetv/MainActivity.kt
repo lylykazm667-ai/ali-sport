@@ -5650,6 +5650,96 @@ enum class MediaResizeOption(val mode: Int, val label: String) {
 private enum class MediaSettingsSubMenu {
     MAIN, QUALITY, ASPECT, SEEK, SPEED
 }
+data class VideoQualityOption(
+    val id: String,
+    val label: String,
+    val height: Int,
+    val bitrate: Int = 0,
+    val isAuto: Boolean = false
+)
+
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+private fun extractAvailableQualities(
+    player: androidx.media3.exoplayer.ExoPlayer
+): List<VideoQualityOption> {
+    val found = linkedMapOf<Int, VideoQualityOption>()
+
+    for (group in player.currentTracks.groups) {
+        if (group.type != androidx.media3.common.C.TRACK_TYPE_VIDEO) continue
+        for (i in 0 until group.length) {
+            if (!group.isTrackSupported(i)) continue
+            val format = group.getTrackFormat(i)
+            val h = format.height
+            if (h <= 0) continue
+
+            val label = "${h}p"
+            val candidate = VideoQualityOption(
+                id = label,
+                label = label,
+                height = h,
+                bitrate = format.bitrate,
+                isAuto = false
+            )
+            val existing = found[h]
+            if (existing == null || candidate.bitrate > existing.bitrate) {
+                found[h] = candidate
+            }
+        }
+    }
+
+    val sorted = found.values.sortedBy { it.height }
+    return when {
+        sorted.isEmpty() -> emptyList()
+        sorted.size == 1 -> sorted
+        else -> listOf(
+            VideoQualityOption(id = "auto", label = "تلقائي", height = 0, isAuto = true)
+        ) + sorted
+    }
+}
+
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+private fun applyVideoQualityOption(
+    player: androidx.media3.exoplayer.ExoPlayer,
+    option: VideoQualityOption
+) {
+    val currentParams = player.trackSelectionParameters
+    if (option.isAuto) {
+        player.trackSelectionParameters = currentParams
+            .buildUpon()
+            .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_VIDEO)
+            .clearVideoSizeConstraints()
+            .build()
+        return
+    }
+
+    val targetGroup = player.currentTracks.groups.firstOrNull { g ->
+        g.type == androidx.media3.common.C.TRACK_TYPE_VIDEO &&
+            (0 until g.length).any { g.isTrackSupported(it) && g.getTrackFormat(it).height == option.height }
+    }
+
+    if (targetGroup != null) {
+        val trackIndex = (0 until targetGroup.length).first {
+            targetGroup.isTrackSupported(it) && targetGroup.getTrackFormat(it).height == option.height
+        }
+        player.trackSelectionParameters = currentParams
+            .buildUpon()
+            .clearVideoSizeConstraints()
+            .setOverrideForType(
+                androidx.media3.common.TrackSelectionOverride(
+                    targetGroup.mediaTrackGroup,
+                    listOf(trackIndex)
+                )
+            )
+            .build()
+    } else {
+        player.trackSelectionParameters = currentParams
+            .buildUpon()
+            .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_VIDEO)
+            .setMaxVideoSize(Int.MAX_VALUE, option.height)
+            .setMinVideoSize(Int.MAX_VALUE, option.height)
+            .build()
+    }
+}
 
 @OptIn(
     androidx.media3.common.util.UnstableApi::class,
@@ -5674,12 +5764,24 @@ private fun StandardMediaPlayerOverlay(
     var showSettingsSheet by remember { mutableStateOf(false) }
     var activeSubMenu by remember { mutableStateOf(MediaSettingsSubMenu.MAIN) }
 
-    var selectedQuality by remember { mutableStateOf("720p") }
     var selectedResize by remember { mutableStateOf(MediaResizeOption.FILL) }
-    var selectedSeek by remember { mutableStateOf(MediaSeekStep.SEC_10) }
-    var selectedSpeed by remember { mutableStateOf(MediaPlaybackSpeed.NORMAL) }
+var selectedSeek by remember { mutableStateOf(MediaSeekStep.SEC_10) }
+var selectedSpeed by remember { mutableStateOf(MediaPlaybackSpeed.NORMAL) }
 
-    val availableQualities = listOf("240p", "360p", "480p", "720p", "1080p")
+var availableQualities by remember(mediaKey) {
+    mutableStateOf(extractAvailableQualities(exoPlayer))
+}
+var selectedQualityId by remember(mediaKey) {
+    mutableStateOf(
+        availableQualities.firstOrNull { it.isAuto }?.id
+            ?: availableQualities.firstOrNull()?.id
+            ?: "auto"
+    )
+}
+val currentQualityLabel = availableQualities
+    .firstOrNull { it.id == selectedQualityId }?.label
+    ?: availableQualities.firstOrNull()?.label
+    ?: "تلقائي"
 
     val context = LocalContext.current
     val activity = context as? Activity
@@ -5695,6 +5797,15 @@ private fun StandardMediaPlayerOverlay(
         var fallbackTriggered by remember(mediaKey) { mutableStateOf(false) }
         
 DisposableEffect(exoPlayer, mediaKey) {
+ fun refreshQualities() {
+    val extracted = extractAvailableQualities(exoPlayer)
+    availableQualities = extracted
+    if (extracted.size == 1) {
+        selectedQualityId = extracted.first().id
+    } else if (extracted.none { it.id == selectedQualityId }) {
+        selectedQualityId = extracted.firstOrNull()?.id ?: "auto"
+    }
+}
     val listener = object : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) {
             isBuffering = playbackState == androidx.media3.common.Player.STATE_BUFFERING
@@ -5721,6 +5832,9 @@ DisposableEffect(exoPlayer, mediaKey) {
         onFallbackToOnline.invoke()
             }
         }
+        override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+    refreshQualities()
+}
     }
     exoPlayer.addListener(listener)
     onDispose {
