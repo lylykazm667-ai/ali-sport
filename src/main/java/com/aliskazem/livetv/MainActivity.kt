@@ -6170,12 +6170,14 @@ IconButton(
                                     .fillMaxWidth()
                                     .padding(bottom = 20.dp)
                             ) {
-                                MediaSettingRow(
-                                    label = "دقة الفيديو",
-                                    valueText = "<  $selectedQuality",
-                                    iconGlyph = "⚙",
-                                    onClick = { activeSubMenu = MediaSettingsSubMenu.QUALITY }
-                                )
+                                if (availableQualities.isNotEmpty()) {
+    MediaSettingRow(
+        label = "دقة الفيديو",
+        valueText = "< $currentQualityLabel",
+        iconGlyph = "⚙",
+        onClick = { activeSubMenu = MediaSettingsSubMenu.QUALITY }
+    )
+}
                                 MediaSettingRow(
                                     label = "أبعاد الشاشة",
                                     valueText = "<  ${selectedResize.label}",
@@ -6198,19 +6200,28 @@ IconButton(
                         }
 
                         MediaSettingsSubMenu.QUALITY -> {
-                            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
-                                availableQualities.forEach { q ->
-                                    MediaChoiceRow(
-                                        title = q,
-                                        selected = selectedQuality == q,
-                                        onClick = {
-                                            applyQualityConstraint(q)
-                                            activeSubMenu = MediaSettingsSubMenu.MAIN
-                                        }
-                                    )
-                                }
-                            }
-                        }
+    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
+        if (availableQualities.isEmpty()) {
+            MediaChoiceRow(
+                title = "تلقائي",
+                selected = true,
+                onClick = { activeSubMenu = MediaSettingsSubMenu.MAIN }
+            )
+        } else {
+            availableQualities.forEach { option ->
+                MediaChoiceRow(
+                    title = option.label,
+                    selected = option.id == selectedQualityId,
+                    onClick = {
+                        selectedQualityId = option.id
+                        applyVideoQualityOption(exoPlayer, option)
+                        activeSubMenu = MediaSettingsSubMenu.MAIN
+                    }
+                )
+            }
+        }
+    }
+}
 
                         MediaSettingsSubMenu.ASPECT -> {
                             Column(modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
