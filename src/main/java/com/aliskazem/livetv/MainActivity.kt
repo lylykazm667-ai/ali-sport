@@ -5601,6 +5601,14 @@ private const val TARGET_ALWAN_URL =
 private fun isRapidApiCloudEmbed(url: String): Boolean =
     url.trim().equals(TARGET_ALWAN_URL, ignoreCase = true) ||
         url.contains("rapidapicloud.shop/alwan4k/", ignoreCase = true)
+private fun buildRapidApiCloudHeaders(url: String, referer: String?): Map<String, String> {
+    val base = if (!referer.isNullOrBlank()) mapOf("Referer" to referer) else emptyMap()
+    if (!isRapidApiCloudEmbed(url)) return base
+    return base + mapOf(
+        "Referer" to (referer?.takeIf { it.isNotBlank() } ?: "https://rap23.rapidapicloud.shop/"),
+        "Origin" to "https://rap23.rapidapicloud.shop"
+    )
+}
 
 @Composable
 internal fun WebEmbedStreamPlayer(
@@ -5625,13 +5633,13 @@ internal fun WebEmbedStreamPlayer(
                         request: android.webkit.WebResourceRequest?
                     ): Boolean = false
                 }
-                val extraHeaders = if (!referer.isNullOrBlank()) mapOf("Referer" to referer) else emptyMap()
+                val extraHeaders = buildRapidApiCloudHeaders(url = url, referer = referer)
                 loadUrl(url, extraHeaders)
             }
         },
         update = { webView ->
             if (webView.url != url) {
-                val extraHeaders = if (!referer.isNullOrBlank()) mapOf("Referer" to referer) else emptyMap()
+                val extraHeaders = buildRapidApiCloudHeaders(url = url, referer = referer)
                 webView.loadUrl(url, extraHeaders)
             }
         },
@@ -7021,6 +7029,7 @@ LaunchedEffect(activeStreamUrl, reloadNonce) {
         sharedExoPlayer.setMediaSource(localSource)
     } else {
         if (isWebEmbedStreamUrl(currentUrl)) {
+         if (isRapidApiCloudEmbed(currentUrl)) {
             sharedExoPlayer.stop()
             return@LaunchedEffect
         }
