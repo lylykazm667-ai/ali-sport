@@ -9568,9 +9568,13 @@ private fun FullScreenStreamPlayer(
           }
         }
 
-        override fun onPlayerError(error: PlaybackException) {
-          hasError = true
-          isBuffering = false
+                override fun onPlayerError(error: Player.PlaybackException) {
+            android.util.Log.e(
+                "StreamDiag",
+                "code=${error.errorCodeName} (${error.errorCode}) msg=${error.message} cause=${error.cause?.javaClass?.simpleName}: ${error.cause?.message}"
+            )
+            hasError = true
+            isBuffering = false
         }
       }
       exoPlayer.addListener(listener)
