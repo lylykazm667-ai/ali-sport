@@ -9550,8 +9550,12 @@ private fun FullScreenStreamPlayer(
       }
     }
 
-    LaunchedEffect(controlsVisible, isBuffering, hasError) {
-        if (controlsVisible && !isBuffering && !hasError) {
+        val currentServerUrl = serverOptions.getOrNull(selectedServerIndex)?.url?.trim().orEmpty()
+    val isWebEmbed = currentServerUrl.isNotBlank() && isWebEmbedStreamUrl(currentServerUrl)
+    val isRapidApiCloudEmbed = currentServerUrl.contains("rapidapicloud.shop", ignoreCase = true)
+
+    LaunchedEffect(controlsVisible, isBuffering, hasError, isRapidApiCloudEmbed) {
+        if (controlsVisible && !isBuffering && !hasError && !isRapidApiCloudEmbed) {
             delay(4500)
             controlsVisible = false
         }
@@ -9561,8 +9565,6 @@ private fun FullScreenStreamPlayer(
         PlayerScaleMode.STRETCH -> AspectRatioFrameLayout.RESIZE_MODE_FILL
         PlayerScaleMode.FIT_16_9 -> AspectRatioFrameLayout.RESIZE_MODE_FIT
     }
-    val currentServerUrl = serverOptions.getOrNull(selectedServerIndex)?.url?.trim().orEmpty()
-val isWebEmbed = currentServerUrl.isNotBlank() && isWebEmbedStreamUrl(currentServerUrl)
 
     Box(
         modifier = Modifier
@@ -9575,12 +9577,12 @@ val isWebEmbed = currentServerUrl.isNotBlank() && isWebEmbedStreamUrl(currentSer
             }
     ) {
         if (isWebEmbed) {
-    WebEmbedStreamPlayer(
-        url = currentServerUrl,
-        referer = null,
-        modifier = Modifier.fillMaxSize()
-    )
-} else {
+            WebEmbedStreamPlayer(
+                url = currentServerUrl,
+                referer = if (isRapidApiCloudEmbed) "https://rap23.rapidapicloud.shop/" else null,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
     AndroidView(
         factory = { ctx ->
             PlayerView(ctx).apply {
