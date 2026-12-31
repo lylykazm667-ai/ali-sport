@@ -5507,6 +5507,138 @@ setContent {
 }
 }
     }
+private fun isWebEmbedStreamUrl(url: String): Boolean {
+    val lower = url.trim().lowercase(Locale.ROOT)
+    val cleanPath = lower.substringBefore("?")
+    return cleanPath.endsWith(".html") ||
+        cleanPath.endsWith(".htm") ||
+        cleanPath.endsWith(".php") ||
+        lower.contains("/embed")
+}
+
+private fun isUnsupportedManifestJson(url: String): Boolean {
+    val lower = url.trim().lowercase(Locale.ROOT)
+    return lower.substringBefore("?").endsWith(".json")
+}
+
+@androidx.annotation.OptIn(UnstableApi::class)
+private fun buildUniversalMediaSource(
+    context: Context,
+    streamUrl: String,
+    baseHttpFactory: DefaultHttpDataSource.Factory,
+    remoteExtraPatterns: List<String> = emptyList(),
+    remoteReferer: String? = null,
+    remoteOrigin: String? = null
+): androidx.media3.exoplayer.source.MediaSource? {
+    val clean = streamUrl.trim()
+    if (clean.isBlank() || isWebEmbedStreamUrl(clean) || isUnsupportedManifestJson(clean)) {
+        return null
+    }
+
+    buildCustomMediaSourceForNewFormats(
+        context = context,
+        streamUrl = clean,
+        baseHttpFactory = baseHttpFactory,
+        remoteExtraPatterns = remoteExtraPatterns,
+        remoteReferer = remoteReferer,
+        remoteOrigin = remoteOrigin
+    )?.let { return it }
+
+    val lower = clean.lowercase(Locale.ROOT)
+    val path = lower.substringBefore("?")
+    val uri = Uri.parse(clean)
+
+    val headers = buildMap {
+        put(
+            "User-Agent",
+            "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+        )
+        if (!remoteReferer.isNullOrBlank()) {
+            put("Referer", remoteReferer)
+        } else if (!uri.scheme.isNullOrBlank() && !uri.host.isNullOrBlank()) {
+            put("Referer", "${uri.scheme}://${uri.host}/")
+        }
+        if (!remoteOrigin.isNullOrBlank()) {
+            put("Origin", remoteOrigin)
+        }
+        put("Accept", "*/*")
+    }
+
+    val factory = DefaultHttpDataSource.Factory()
+        .setUserAgent(headers["User-Agent"])
+        .setDefaultRequestProperties(headers)
+        .setConnectTimeoutMs(15000)
+        .setReadTimeoutMs(25000)
+        .setAllowCrossProtocolRedirects(true)
+
+    return when {
+        path.endsWith(".mpd") -> {
+            val mediaItem = MediaItem.Builder()
+                .setUri(clean)
+                .setMimeType(MimeTypes.APPLICATION_MPD)
+                .build()
+            DashMediaSource.Factory(factory).createMediaSource(mediaItem)
+        }
+        path.endsWith(".m3u8") -> {
+            val mediaItem = MediaItem.Builder()
+                .setUri(clean)
+                .setMimeType(MimeTypes.APPLICATION_M3U8)
+                .build()
+            HlsMediaSource.Factory(factory)
+                .setAllowChunklessPreparation(true)
+                .createMediaSource(mediaItem)
+        }
+        path.endsWith(".ts") -> {
+            val extractors = DefaultExtractorsFactory()
+                .setTsExtractorFlags(
+                    TsExtractor.FLAG_MODE_SINGLE_PMT or TsExtractor.FLAG_DETECT_ACCESS_UNITS
+                )
+            val mediaItem = MediaItem.fromUri(clean)
+            DefaultMediaSourceFactory(context, extractors)
+                .setDataSourceFactory(factory)
+                .createMediaSource(mediaItem)
+        }
+        else -> null
+    }
+}
+
+@Composable
+internal fun WebEmbedStreamPlayer(
+    url: String,
+    referer: String? = null,
+    modifier: Modifier = Modifier
+) {
+    AndroidView(
+        factory = { ctx ->
+            WebView(ctx).apply {
+                setBackgroundColor(android.graphics.Color.BLACK)
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.mediaPlaybackRequiresUserGesture = false
+                settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                settings.userAgentString =
+                    "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+                webChromeClient = WebChromeClient()
+                webViewClient = object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(
+                        view: WebView?,
+                        request: android.webkit.WebResourceRequest?
+                    ): Boolean = false
+                }
+                val extraHeaders = if (!referer.isNullOrBlank()) mapOf("Referer" to referer) else emptyMap()
+                loadUrl(url, extraHeaders)
+            }
+        },
+        update = { webView ->
+            if (webView.url != url) {
+                val extraHeaders = if (!referer.isNullOrBlank()) mapOf("Referer" to referer) else emptyMap()
+                webView.loadUrl(url, extraHeaders)
+            }
+        },
+        modifier = modifier.fillMaxSize()
+    )
+}
+
 @androidx.annotation.OptIn(UnstableApi::class)
 private fun buildCustomMediaSourceForNewFormats(
     context: Context,
