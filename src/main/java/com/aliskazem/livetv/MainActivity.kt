@@ -5884,23 +5884,6 @@ DisposableEffect(exoPlayer, mediaKey) {
         }
     }
 
-    fun applyQualityConstraint(qualityLabel: String) {
-        val maxHeight = when (qualityLabel) {
-            "240p" -> 240
-            "360p" -> 360
-            "480p" -> 480
-            "720p" -> 720
-            "1080p" -> 1080
-            else -> Int.MAX_VALUE
-        }
-        exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters
-            .buildUpon()
-            .clearVideoSizeConstraints()
-            .setMaxVideoSize(Int.MAX_VALUE, maxHeight)
-            .build()
-        selectedQuality = qualityLabel
-    }
-
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box(
             modifier = modifier
