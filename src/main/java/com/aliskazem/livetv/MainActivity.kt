@@ -9568,7 +9568,7 @@ private fun FullScreenStreamPlayer(
           }
         }
 
-                override fun onPlayerError(error: Player.PlaybackException) {
+                override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
             android.util.Log.e(
                 "StreamDiag",
                 "code=${error.errorCodeName} (${error.errorCode}) msg=${error.message} cause=${error.cause?.javaClass?.simpleName}: ${error.cause?.message}"
