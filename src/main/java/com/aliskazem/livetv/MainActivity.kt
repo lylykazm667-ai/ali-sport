@@ -7027,9 +7027,13 @@ LaunchedEffect(activeStreamUrl, reloadNonce) {
         }
 
         sharedExoPlayer.setMediaSource(localSource)
-    } else {
+        } else {
+        if (isRapidApiCloudEmbed(currentUrl)) {
+            sharedExoPlayer.stop()
+            return@LaunchedEffect
+        }
+
         if (isWebEmbedStreamUrl(currentUrl)) {
-         if (isRapidApiCloudEmbed(currentUrl)) {
             sharedExoPlayer.stop()
             return@LaunchedEffect
         }
