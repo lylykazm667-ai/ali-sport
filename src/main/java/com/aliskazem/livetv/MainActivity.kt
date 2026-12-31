@@ -5548,21 +5548,18 @@ private fun buildUniversalMediaSource(
     val path = lower.substringBefore("?")
     val uri = Uri.parse(clean)
 
-    val headers = buildMap {
-        put(
-            "User-Agent",
-            "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
-        )
-        if (!remoteReferer.isNullOrBlank()) {
-            put("Referer", remoteReferer)
-        } else if (!uri.scheme.isNullOrBlank() && !uri.host.isNullOrBlank()) {
-            put("Referer", "${uri.scheme}://${uri.host}/")
-        }
-        if (!remoteOrigin.isNullOrBlank()) {
-            put("Origin", remoteOrigin)
-        }
-        put("Accept", "*/*")
+    val headers: Map<String, String> = buildMap {
+    put("User-Agent", "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36")
+    if (!remoteReferer.isNullOrBlank()) {
+        put("Referer", remoteReferer)
+    } else if (!uri.scheme.isNullOrBlank() && !uri.host.isNullOrBlank()) {
+        put("Referer", "${uri.scheme}://${uri.host}/")
     }
+    if (!remoteOrigin.isNullOrBlank()) {
+        put("Origin", remoteOrigin)
+    }
+    put("Accept", "*/*")
+}
 
     val factory = DefaultHttpDataSource.Factory()
         .setUserAgent(headers["User-Agent"])
@@ -5589,15 +5586,12 @@ private fun buildUniversalMediaSource(
                 .createMediaSource(mediaItem)
         }
         path.endsWith(".ts") -> {
-            val extractors = DefaultExtractorsFactory()
-                .setTsExtractorFlags(
-                    TsExtractor.FLAG_MODE_SINGLE_PMT or TsExtractor.FLAG_DETECT_ACCESS_UNITS
-                )
-            val mediaItem = MediaItem.fromUri(clean)
-            DefaultMediaSourceFactory(context, extractors)
-                .setDataSourceFactory(factory)
-                .createMediaSource(mediaItem)
-        }
+    val extractors = DefaultExtractorsFactory()
+    val mediaItem = MediaItem.fromUri(clean)
+    DefaultMediaSourceFactory(context, extractors)
+        .setDataSourceFactory(factory)
+        .createMediaSource(mediaItem)
+}
         else -> null
     }
 }
