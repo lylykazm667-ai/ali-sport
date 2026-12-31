@@ -5837,6 +5837,7 @@ DisposableEffect(exoPlayer, mediaKey) {
 }
     }
     exoPlayer.addListener(listener)
+    refreshQualities()
     onDispose {
         exoPlayer.removeListener(listener)
     }
