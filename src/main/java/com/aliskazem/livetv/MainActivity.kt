@@ -9554,6 +9554,8 @@ private fun FullScreenStreamPlayer(
         PlayerScaleMode.STRETCH -> AspectRatioFrameLayout.RESIZE_MODE_FILL
         PlayerScaleMode.FIT_16_9 -> AspectRatioFrameLayout.RESIZE_MODE_FIT
     }
+    val currentServerUrl = serverOptions.getOrNull(selectedServerIndex)?.url?.trim().orEmpty()
+val isWebEmbed = currentServerUrl.isNotBlank() && isWebEmbedStreamUrl(currentServerUrl)
 
     Box(
         modifier = Modifier
@@ -9565,22 +9567,30 @@ private fun FullScreenStreamPlayer(
                 )
             }
     ) {
-        AndroidView(
-            factory = { ctx ->
-                PlayerView(ctx).apply {
-                    player = exoPlayer
-                    useController = false
-                    resizeMode = resizeModeValue
-                    setKeepContentOnPlayerReset(true)
-                    setShutterBackgroundColor(android.graphics.Color.BLACK)
-                }
-            },
-            update = { playerView ->
-                playerView.player = exoPlayer
-                playerView.resizeMode = resizeModeValue
-            },
-            modifier = Modifier.fillMaxSize()
-        )
+        if (isWebEmbed) {
+    WebEmbedStreamPlayer(
+        url = currentServerUrl,
+        referer = null,
+        modifier = Modifier.fillMaxSize()
+    )
+} else {
+    AndroidView(
+        factory = { ctx ->
+            PlayerView(ctx).apply {
+                player = exoPlayer
+                useController = false
+                resizeMode = resizeModeValue
+                setKeepContentOnPlayerReset(true)
+                setShutterBackgroundColor(android.graphics.Color.BLACK)
+            }
+        },
+        update = { playerView ->
+            playerView.player = exoPlayer
+            playerView.resizeMode = resizeModeValue
+        },
+        modifier = Modifier.fillMaxSize()
+    )
+}
 
         if (isBuffering && !hasError) {
             CircularProgressIndicator(
