@@ -9586,6 +9586,11 @@ private fun FullScreenStreamPlayer(
         val currentServerUrl = serverOptions.getOrNull(selectedServerIndex)?.url?.trim().orEmpty()
     val isWebEmbed = currentServerUrl.isNotBlank() && isWebEmbedStreamUrl(currentServerUrl)
     val isRapidApiCloudEmbed = currentServerUrl.contains("rapidapicloud.shop", ignoreCase = true)
+    LaunchedEffect(isWebEmbed, exoPlayer) {
+        if (isWebEmbed) {
+            exoPlayer.stop()
+        }
+    }
 
     LaunchedEffect(controlsVisible, isBuffering, hasError, isRapidApiCloudEmbed) {
         if (controlsVisible && !isBuffering && !hasError && !isRapidApiCloudEmbed) {
