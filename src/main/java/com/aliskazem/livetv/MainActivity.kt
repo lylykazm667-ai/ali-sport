@@ -7017,22 +7017,20 @@ LaunchedEffect(activeStreamUrl, reloadNonce) {
             }
 
             sharedExoPlayer.setMediaSource(localSource)
-        } else {
-            val customSource = buildCustomMediaSourceForNewFormats(
-                context = context,
-                streamUrl = currentUrl,
-                baseHttpFactory = httpDataSourceFactory,
-                remoteExtraPatterns = remoteConfig.extraStreamPatterns,
-                remoteReferer = remoteConfig.customStreamReferer,
-                remoteOrigin = remoteConfig.customStreamOrigin
-            )
-            if (customSource != null) {
-                sharedExoPlayer.setMediaSource(customSource)
-            } else {
-                sharedExoPlayer.setMediaItem(MediaItem.fromUri(currentUrl))
-            }
-        }
-
+        val customSource = buildUniversalMediaSource(
+    context = context,
+    streamUrl = currentUrl,
+    baseHttpFactory = httpDataSourceFactory,
+    remoteExtraPatterns = remoteConfig.extraStreamPatterns,
+    remoteReferer = remoteConfig.customStreamReferer,
+    remoteOrigin = remoteConfig.customStreamOrigin
+)
+if (customSource != null) {
+    sharedExoPlayer.setMediaSource(customSource)
+} else {
+    sharedExoPlayer.setMediaItem(MediaItem.fromUri(currentUrl))
+}
+    }
         sharedExoPlayer.volume = if (isMuted) 0f else 1f
         sharedExoPlayer.prepare()
         sharedExoPlayer.playWhenReady = true
@@ -7053,14 +7051,14 @@ LaunchedEffect(activeStreamUrl, reloadNonce) {
 
     if (sameServerRetryCount < 1) {
                     sameServerRetryCount++
-                    val retrySource = buildCustomMediaSourceForNewFormats(
-                        context = context,
-                        streamUrl = url,
-                        baseHttpFactory = httpDataSourceFactory,
-                        remoteExtraPatterns = remoteConfig.extraStreamPatterns,
-                        remoteReferer = remoteConfig.customStreamReferer,
-                        remoteOrigin = remoteConfig.customStreamOrigin
-                    )
+val retrySource = buildUniversalMediaSource(
+    context = context,
+    streamUrl = url,
+    baseHttpFactory = httpDataSourceFactory,
+    remoteExtraPatterns = remoteConfig.extraStreamPatterns,
+    remoteReferer = remoteConfig.customStreamReferer,
+    remoteOrigin = remoteConfig.customStreamOrigin
+)
                     sharedExoPlayer.stop()
                     if (retrySource != null) {
                         sharedExoPlayer.setMediaSource(retrySource)
