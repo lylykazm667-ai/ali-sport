@@ -508,10 +508,10 @@
         {
   "id": "adb-1",
   "name": "Abu Dhabi Premium 1",
-  "url": "https://fastlyrwb-live.cdn.intigral-ott.net/bpk-tv/ADSP1_HEVC/wv-pr/manifest.mpd",
+  "url": "http://31.43.191.154:8008/sunshine/4TP7IReK8T1rlvnSK7DHzum0rHf2ZSHmOL664PmrRG2yXD-8ETs45Ic-wV6q1XOQe49iQZGunsc04_9t-CGCP-WhCFll23j6T4umBuT3t9633A90KnLZFoiEiKSkPAAkYb-VAZbbWE0557ez_wLx39svlayBTFNE6PCeLeP3hNlbR1W0cf1vJ5EvGR_5NxYsb2peRxQ1hl68Vr5cHIVEaz7VNuLHbF9gI9Y-H1Uuf03LRpdlPt5wcysPfYgYFnlO/hls/index.m3u8",
   "backupUrl": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290560.m3u8",
   "servers": [
-    { "url": "https://fastlyrwb-live.cdn.intigral-ott.net/bpk-tv/ADSP1_HEVC/wv-pr/manifest.mpd", "active": true },
+    { "url": "http://31.43.191.154:8008/sunshine/4TP7IReK8T1rlvnSK7DHzum0rHf2ZSHmOL664PmrRG2yXD-8ETs45Ic-wV6q1XOQe49iQZGunsc04_9t-CGCP-WhCFll23j6T4umBuT3t9633A90KnLZFoiEiKSkPAAkYb-VAZbbWE0557ez_wLx39svlayBTFNE6PCeLeP3hNlbR1W0cf1vJ5EvGR_5NxYsb2peRxQ1hl68Vr5cHIVEaz7VNuLHbF9gI9Y-H1Uuf03LRpdlPt5wcysPfYgYFnlO/hls/index.m3u8", "active": true },
     { "url": "http://51.89.21.69:2052/live/1270166211266434/3b772d4a5827/290560.m3u8", "active": true }
   ],
   "logoAssetName": "adb1",
