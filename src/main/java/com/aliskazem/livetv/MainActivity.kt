@@ -5595,6 +5595,12 @@ private fun buildUniversalMediaSource(
         else -> null
     }
 }
+private const val TARGET_ALWAN_URL =
+    "https://rap23.rapidapicloud.shop/alwan4k/pvuvwlimilfp/index.html"
+
+private fun isRapidApiCloudEmbed(url: String): Boolean =
+    url.trim().equals(TARGET_ALWAN_URL, ignoreCase = true) ||
+        url.contains("rapidapicloud.shop/alwan4k/", ignoreCase = true)
 
 @Composable
 internal fun WebEmbedStreamPlayer(
