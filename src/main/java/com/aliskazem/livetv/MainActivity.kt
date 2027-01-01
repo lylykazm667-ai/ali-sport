@@ -5594,6 +5594,52 @@ private fun buildStreamCandidates(
 
     return candidates.distinctBy { "${it.url}|${it.forceTs}|${it.forceHls}" }
 }
+@androidx.annotation.OptIn(UnstableApi::class)
+private fun buildCandidateMediaSource(
+    context: Context,
+    candidate: StreamCandidate,
+    fallbackHttpFactory: DefaultHttpDataSource.Factory,
+    remoteExtraPatterns: List<String>,
+    remoteReferer: String?,
+    remoteOrigin: String?
+): androidx.media3.exoplayer.source.MediaSource {
+    val factory = DefaultHttpDataSource.Factory()
+        .setUserAgent(candidate.headers["User-Agent"] ?: "IPTVSmartersPlayer")
+        .setDefaultRequestProperties(candidate.headers)
+        .setConnectTimeoutMs(6000)
+        .setReadTimeoutMs(12000)
+        .setAllowCrossProtocolRedirects(true)
+
+    if (candidate.forceTs) {
+        val extractors = DefaultExtractorsFactory().setTsExtractorFlags(
+            TsExtractor.FLAG_MODE_SINGLE_PMT or TsExtractor.FLAG_DETECT_ACCESS_UNITS
+        )
+        return DefaultMediaSourceFactory(context, extractors)
+            .setDataSourceFactory(factory)
+            .createMediaSource(MediaItem.fromUri(candidate.url))
+    }
+
+    if (candidate.forceHls) {
+        val item = MediaItem.Builder()
+            .setUri(candidate.url)
+            .setMimeType(MimeTypes.APPLICATION_M3U8)
+            .build()
+        return HlsMediaSource.Factory(factory)
+            .setAllowChunklessPreparation(true)
+            .createMediaSource(item)
+    }
+
+    return buildUniversalMediaSource(
+        context = context,
+        streamUrl = candidate.url,
+        baseHttpFactory = fallbackHttpFactory,
+        remoteExtraPatterns = remoteExtraPatterns,
+        remoteReferer = remoteReferer,
+        remoteOrigin = remoteOrigin
+    ) ?: DefaultMediaSourceFactory(context, DefaultExtractorsFactory())
+        .setDataSourceFactory(factory)
+        .createMediaSource(MediaItem.fromUri(candidate.url))
+}
 
 @androidx.annotation.OptIn(UnstableApi::class)
 private fun buildUniversalMediaSource(
