@@ -5530,6 +5530,70 @@ private fun isUnsupportedManifestJson(url: String): Boolean {
     val lower = url.trim().lowercase(Locale.ROOT)
     return lower.substringBefore("?").endsWith(".json")
 }
+@androidx.annotation.OptIn(UnstableApi::class)
+private fun createBaseHttpDataSourceFactory(
+    userAgent: String = "IPTVSmartersPlayer"
+): DefaultHttpDataSource.Factory {
+    return DefaultHttpDataSource.Factory()
+        .setUserAgent(userAgent)
+        .setConnectTimeoutMs(6000)
+        .setReadTimeoutMs(12000)
+        .setAllowCrossProtocolRedirects(true)
+}
+
+@androidx.annotation.OptIn(UnstableApi::class)
+private data class StreamCandidate(
+    val url: String,
+    val headers: Map<String, String>,
+    val forceTs: Boolean = false,
+    val forceHls: Boolean = false
+)
+
+private fun buildStreamCandidates(
+    channel: ChannelItem?,
+    primaryUrl: String,
+    remoteReferer: String?,
+    remoteOrigin: String?
+): List<StreamCandidate> {
+    val rawUrls = buildList {
+        if (primaryUrl.isNotBlank()) add(primaryUrl.trim())
+        channel?.effectiveServers()?.forEach { srv ->
+            if (srv.active && srv.url.isNotBlank()) add(srv.url.trim())
+        }
+        channel?.backupUrl?.trim()?.takeIf { it.isNotBlank() }?.let { add(it) }
+    }.distinct()
+
+    val candidates = mutableListOf<StreamCandidate>()
+
+    for (u in rawUrls) {
+        val uri = Uri.parse(u)
+        val host = uri.host.orEmpty()
+        val scheme = uri.scheme.orEmpty()
+        val baseOrigin = if (scheme.isNotBlank() && host.isNotBlank()) "$scheme://$host" else ""
+        val referer = remoteReferer?.takeIf { it.isNotBlank() } ?: if (baseOrigin.isNotBlank()) "$baseOrigin/" else ""
+        val origin = remoteOrigin?.takeIf { it.isNotBlank() } ?: baseOrigin
+
+        val headers = buildMap {
+            put("User-Agent", "IPTVSmartersPlayer")
+            put("Accept", "*/*")
+            put("Connection", "keep-alive")
+            if (referer.isNotBlank()) put("Referer", referer)
+            if (origin.isNotBlank()) put("Origin", origin)
+        }
+
+        val lower = u.lowercase(Locale.ROOT)
+        val isXtreamNumeric = Regex(".*/[^/]+/[^/]+/\\d+$").matches(lower.substringBefore("?"))
+
+        candidates.add(StreamCandidate(url = u, headers = headers))
+
+        if (isXtreamNumeric) {
+            candidates.add(StreamCandidate(url = "$u.ts", headers = headers, forceTs = true))
+            candidates.add(StreamCandidate(url = "$u.m3u8", headers = headers, forceHls = true))
+        }
+    }
+
+    return candidates.distinctBy { "${it.url}|${it.forceTs}|${it.forceHls}" }
+}
 
 @androidx.annotation.OptIn(UnstableApi::class)
 private fun buildUniversalMediaSource(
