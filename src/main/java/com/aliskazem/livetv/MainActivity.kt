@@ -5610,10 +5610,8 @@ private fun buildCandidateMediaSource(
         .setReadTimeoutMs(12000)
         .setAllowCrossProtocolRedirects(true)
 
-    if (candidate.forceTs) {
-        val extractors = DefaultExtractorsFactory().setTsExtractorFlags(
-            TsExtractor.FLAG_MODE_SINGLE_PMT or TsExtractor.FLAG_DETECT_ACCESS_UNITS
-        )
+        if (candidate.forceTs) {
+        val extractors = DefaultExtractorsFactory()
         return DefaultMediaSourceFactory(context, extractors)
             .setDataSourceFactory(factory)
             .createMediaSource(MediaItem.fromUri(candidate.url))
