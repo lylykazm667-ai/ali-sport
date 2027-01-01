@@ -7091,6 +7091,25 @@ LaunchedEffect(isMediaMiniWindow, miniMediaKey, miniMediaTitle, activeMediaChann
     LaunchedEffect(sharedExoPlayer, isMuted) {
     sharedExoPlayer.volume = if (isMuted) 0f else 1f
 }
+var activeCandidates by remember { mutableStateOf<List<StreamCandidate>>(emptyList()) }
+var candidateIndex by remember { mutableIntStateOf(0) }
+
+fun playCandidateAt(index: Int) {
+    val candidate = activeCandidates.getOrNull(index) ?: return
+    val mediaSource = buildCandidateMediaSource(
+        context = context,
+        candidate = candidate,
+        fallbackHttpFactory = createBaseHttpDataSourceFactory(),
+        remoteExtraPatterns = emptyList(),
+        remoteReferer = null,
+        remoteOrigin = null
+    )
+    sharedExoPlayer.stop()
+    sharedExoPlayer.clearMediaItems()
+    sharedExoPlayer.setMediaSource(mediaSource)
+    sharedExoPlayer.prepare()
+    sharedExoPlayer.playWhenReady = true
+}
 
 LaunchedEffect(activeStreamUrl, reloadNonce) {
     val currentUrl = activeStreamUrl?.trim().orEmpty()
@@ -7155,31 +7174,20 @@ LaunchedEffect(activeStreamUrl, reloadNonce) {
             sharedExoPlayer.stop()
             return@LaunchedEffect
         }
-
-        val customSource = buildUniversalMediaSource(
-            context = context,
-            streamUrl = currentUrl,
-            baseHttpFactory = httpDataSourceFactory,
-            remoteExtraPatterns = remoteConfig.extraStreamPatterns,
-            remoteReferer = remoteConfig.customStreamReferer,
-            remoteOrigin = remoteConfig.customStreamOrigin
-        )
-
-        if (customSource != null) {
-            sharedExoPlayer.setMediaSource(customSource)
-        } else {
-     
-            sharedExoPlayer.setMediaSource(
-                DefaultMediaSourceFactory(context)
-                    .setDataSourceFactory(httpDataSourceFactory)
-                    .createMediaSource(MediaItem.fromUri(currentUrl))
-            )
-        }
+if (!isLocalFile) {
+    candidateIndex = 0
+    activeCandidates = buildStreamCandidates(
+        channel = selectedChannel,
+        primaryUrl = currentUrl,
+        remoteReferer = null,
+        remoteOrigin = null
+    )
+    if (activeCandidates.isNotEmpty()) {
+        playCandidateAt(0)
     }
+    return@LaunchedEffect
+}
 
-    sharedExoPlayer.volume = if (isMuted) 0f else 1f
-    sharedExoPlayer.prepare()
-    sharedExoPlayer.playWhenReady = true
 }
 
     DisposableEffect(sharedExoPlayer, safeServerIndex, serverOptions, activeStreamUrl) {
@@ -7192,6 +7200,12 @@ LaunchedEffect(activeStreamUrl, reloadNonce) {
         url.startsWith("content://", ignoreCase = true) ||
         url.startsWith("/", ignoreCase = true)
     if (isLocalFile) return
+val nextCandidateIndex = candidateIndex + 1
+if (nextCandidateIndex < activeCandidates.size) {
+    candidateIndex = nextCandidateIndex
+    playCandidateAt(nextCandidateIndex)
+    return
+}
 
     if (sameServerRetryCount < 1) {
                     sameServerRetryCount++
