@@ -147,6 +147,8 @@ import androidx.compose.foundation.BorderStroke
 import android.app.PictureInPictureParams
 import android.util.Rational
 import androidx.compose.ui.graphics.compositeOver
+import android.util.Log
+import androidx.media3.exoplayer.source.MediaSource
 
 private const val FOOTBALL_DATA_API_KEY = "b11ae4a8257e485a83389f1ef51b8df8"
 private val REGIONAL_API_FOOTBALL_KEYS = listOf(
@@ -5637,6 +5639,32 @@ private fun buildCandidateMediaSource(
     ) ?: DefaultMediaSourceFactory(context, DefaultExtractorsFactory())
         .setDataSourceFactory(factory)
         .createMediaSource(MediaItem.fromUri(candidate.url))
+}
+@androidx.annotation.OptIn(UnstableApi::class)
+fun createDashPlayer(
+    context: Context,
+    dashUri: String,
+    headers: Map<String, String> = emptyMap(),
+): ExoPlayer {
+    val httpFactory = DefaultHttpDataSource.Factory()
+        .setAllowCrossProtocolRedirects(true)
+        .apply {
+            if (headers.isNotEmpty()) setDefaultRequestProperties(headers)
+        }
+
+    val mediaSource: MediaSource = DashMediaSource.Factory(httpFactory)
+        .createMediaSource(MediaItem.fromUri(dashUri))
+
+    return ExoPlayer.Builder(context).build().apply {
+        setMediaSource(mediaSource)
+        addListener(object : Player.Listener {
+            override fun onPlayerError(error: PlaybackException) {
+                Log.e("DashPlayer", "Error code=${error.errorCodeName}", error)
+            }
+        })
+        playWhenReady = true
+        prepare()
+    }
 }
 
 @androidx.annotation.OptIn(UnstableApi::class)
