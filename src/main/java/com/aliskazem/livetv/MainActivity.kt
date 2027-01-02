@@ -5628,6 +5628,10 @@ private fun buildCandidateMediaSource(
             .setAllowChunklessPreparation(true)
             .createMediaSource(item)
     }
+    if (candidate.url.substringBefore("?").endsWith(".mpd", ignoreCase = true)) {
+        return DashMediaSource.Factory(factory)
+            .createMediaSource(MediaItem.fromUri(candidate.url))
+    }
 
     return buildUniversalMediaSource(
         context = context,
